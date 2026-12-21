@@ -311,6 +311,26 @@
                        shrink))))
 
 
+(deftest empty-rss-description-roundtrip
+  (let [xml      (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                      "<rss version=\"2.0\"><channel>"
+                      "<title>Feed title</title>"
+                      "<link>https://example.com</link>"
+                      "<description></description>"
+                      "<item><title>Entry title</title>"
+                      "<description>Entry description</description></item>"
+                      "</channel></rss>")
+        parsed   (consume xml)
+        produced (produce {:feed            parsed
+                           :pretty-print    false
+                           :throw-exception true})
+        reparsed (consume produced)]
+    (is (nil? (get-in parsed [:info :description])))
+    (is (string? produced))
+    (is (nil? (get-in reparsed [:info :description])))
+    (is (= parsed reparsed))))
+
+
 (deftest feed-utilities
   (is (= 2 (count (:entries (filter-entries #(= "Bob" (:author %)) real-feed)))))
   (is (= ["Bob" "Bob" "Jim"] (->> (sort-entries-by :author real-feed)

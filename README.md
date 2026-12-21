@@ -245,6 +245,20 @@ Non-standard feed and entry elements are exposed as `:foreign-markup`, a vector 
 - `produce` accepts the same shape back (a vector of forms or `nil`; `[]` means no foreign markup).
 - Processing instructions and entity references are not preserved.
 
+## Integration tests
+
+Roundtrip tests use offline snapshots of real RSS/Atom feeds in `test/buran/fixtures`.
+
+The full suite, including integration tests, runs with:
+
+`lein test`
+
+Run only the integration tests with:
+
+`lein integration-test`
+
+Integration tests use `^:integration` metadata and CI runs the complete suite with `lein test :all`.
+
 ## License
 
 Copyright © 2018-2026 Aleksei Sotnikov

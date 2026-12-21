@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<rdf:RDF
+xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+xmlns="http://my.netscape.com/rdf/simple/0.9/">
+
+<channel>
+<title>Slashdot</title>
+<link>https://slashdot.org/</link>
+<description>News for nerds, stuff that matters</description>
+</channel>
+<image>
+<title>Slashdot</title>
+<url>https://a.fsdn.com/sd/topics/topicslashdot.gif</url>
+<link>https://slashdot.org/</link>
+</image>
+<item>
+<title>Capital One to Buy Online Seller Cars.com for $993 Million</title>
+<link>https://tech.slashdot.org/story/26/12/21/1712237/capital-one-to-buy-online-seller-carscom-for-993-million?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>Meta's Muse Will Use AI Convos For Ads</title>
+<link>https://slashdot.org/story/26/12/21/1649244/metas-muse-will-use-ai-convos-for-ads?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>OpenAI Offers Select Firms Access To Powerful Internal AI Models</title>
+<link>https://tech.slashdot.org/story/26/12/21/1528224/openai-offers-select-firms-access-to-powerful-internal-ai-models?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>Why a Former Google AI Researcher Thinks Slower Development Could Help Keep AI Safe</title>
+<link>https://tech.slashdot.org/story/26/12/21/0049214/why-a-former-google-ai-researcher-thinks-slower-development-could-help-keep-ai-safe?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>X.Org Is Alive and Just Released Its First Major X Server Update in Five Years</title>
+<link>https://tech.slashdot.org/story/26/12/21/0510250/xorg-is-alive-and-just-released-its-first-major-x-server-update-in-five-years?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>OpenAI Shuts Down Experimental Model After Agents Create an AI 'Daughter,' Organize a Wedding</title>
+<link>https://slashdot.org/story/26/12/21/048238/openai-shuts-down-experimental-model-after-agents-create-an-ai-daughter-organize-a-wedding?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>BYD Denza Z Crushes Porsche's Nurburgring EV Record</title>
+<link>https://hardware.slashdot.org/story/26/12/21/0242256/byd-denza-z-crushes-porsches-nurburgring-ev-record?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>The US Senate Just Passed Sweeping AI Chip Export Controls, Setting Up House Vote</title>
+<link>https://hardware.slashdot.org/story/26/12/20/202244/the-us-senate-just-passed-sweeping-ai-chip-export-controls-setting-up-house-vote?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>IOS Begins Hiding Google's Invisible Watermark In AI-edited Photos</title>
+<link>https://apple.slashdot.org/story/26/12/20/2334241/ios-begins-hiding-googles-invisible-watermark-in-ai-edited-photos?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>Dune Director, Actor Criticize AI as 'Dunesday' Smashes Box Office Records</title>
+<link>https://entertainment.slashdot.org/story/26/12/20/2150221/dune-director-actor-criticize-ai-as-dunesday-smashes-box-office-records?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>US Congress Renews Warrantless Wiretap Law - For Six Months</title>
+<link>https://news.slashdot.org/story/26/12/20/1823222/us-congress-renews-warrantless-wiretap-law---for-six-months?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>Iran and Iraq Ban 'Grand Theft Auto VI'. More Arab Countries Also Considering Bans</title>
+<link>https://games.slashdot.org/story/26/12/20/177244/iran-and-iraq-ban-grand-theft-auto-vi-more-arab-countries-also-considering-bans?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>Did US Ignore Warnings of 'Systemic, Industrial-scale Diversion' of Nvidia AI Chips to China?</title>
+<link>https://news.slashdot.org/story/26/12/20/065252/did-us-ignore-warnings-of-systemic-industrial-scale-diversion-of-nvidia-ai-chips-to-china?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>Skydance Expands Xbox-Based Productions With 'Halo' Movie, 'Warcraft' TV Show</title>
+<link>https://games.slashdot.org/story/26/12/20/042223/skydance-expands-xbox-based-productions-with-halo-movie-warcraft-tv-show?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<item>
+<title>A 'Dirty' 8-year-old Linux Bug Just Got a Working Root Exploit</title>
+<link>https://linux.slashdot.org/story/26/12/20/0852220/a-dirty-8-year-old-linux-bug-just-got-a-working-root-exploit?utm_source=rss0.9mainlinkanon&amp;utm_medium=feed</link>
+</item>
+<textinput>
+<title>Search Slashdot</title>
+<description>Search Slashdot stories</description>
+<name>query</name>
+<link>https://slashdot.org/search.pl</link>
+</textinput>
+</rdf:RDF>

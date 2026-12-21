@@ -13,7 +13,9 @@
                                       [jonase/eastwood "0.3.6"]]}}
   :deploy-repositories {"clojars" {:url           "https://clojars.org/repo"
                                    :sign-releases false}}
-  :aliases {"deploy"   ["deploy" "clojars"]
-            "kibit"    ["with-profile" "+linters" "kibit"]
-            "eastwood" ["with-profile" "+linters" "eastwood" "{:continue-on-exception true :namespaces [:source-paths]}"]
-            "kondo"    ["with-profile" "+linters" "run" "-m" "clj-kondo.main" "--lint" "src"]})
+  :test-selectors {:integration :integration}
+  :aliases {"deploy"           ["deploy" "clojars"]
+            "kibit"            ["with-profile" "+linters" "kibit"]
+            "eastwood"         ["with-profile" "+linters" "eastwood" "{:continue-on-exception true :namespaces [:source-paths]}"]
+            "kondo"            ["with-profile" "+linters" "run" "-m" "clj-kondo.main" "--lint" "src"]
+            "integration-test" ["test" ":integration"]})

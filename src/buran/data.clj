@@ -396,6 +396,16 @@
     entry))
 
 
+(defn- rss-description [info]
+  (let [description (:description info)
+        feed-type   (:feed-type info)]
+    (if (and (nil? description)
+             (string? feed-type)
+             (.startsWith ^String feed-type "rss_"))
+      ""
+      description)))
+
+
 (defn ^SyndFeed clj->feed [{:keys [info entries foreign-markup]}]
   (doto
     (SyndFeedImpl.)
@@ -414,7 +424,7 @@
     (.setUri            (:uri info))
     (.setLinks          (map clj->link (:links info)))
     (.setAuthor         (:author info))
-    (.setDescription    (:description info))
+    (.setDescription    (rss-description info))
     (.setDocs           (:docs info))
     (.setStyleSheet     (:style-sheet info))
     (.setAuthors        (map clj->person (:authors info)))
