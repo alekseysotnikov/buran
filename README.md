@@ -18,10 +18,10 @@ Buran can be used as an aggregator for various feed formats, converting them int
 ## Quick Start
 ````clojure
 ;; Add to deps.edn
-{:deps {buran/buran {:mvn/version "0.1.4"}}}
+{:deps {buran/buran {:mvn/version "0.2.0"}}}
 
 ;; Or to project.clj
-[buran "0.1.4"]
+[buran "0.2.0"]
 
 ;; In your namespace
 (ns your.app
@@ -228,6 +228,22 @@ Remove nil values and empty collections from feed data.
 ```clojure
 (shrink feed)
 ```
+
+### Foreign markup
+
+Non-standard feed and entry elements are exposed as `:foreign-markup`, a vector of Hiccup forms `[tag attrs & children]` (or `nil` when there is no foreign markup).
+
+**Breaking change in 0.2.0:** `:foreign-markup` replaced the previous raw list of Rome/JDOM elements with Hiccup data as described below.
+
+```clojure
+[:dc/creator {:xmlns/dc "http://purl.org/dc/elements/1.1/"} "Author"]
+```
+
+- Element text, including whitespace, and child order are preserved; CDATA is returned as plain text.
+- Comments are represented as `[:!-- "comment"]`.
+- Prefixed tags and attributes use qualified keywords (`:dc/creator`, `:xlink/href`), while namespace declarations are ordinary attributes (`:xmlns "uri"`, `:xmlns/dc "uri"`).
+- `produce` accepts the same shape back (a vector of forms or `nil`; `[]` means no foreign markup).
+- Processing instructions and entity references are not preserved.
 
 ## License
 

@@ -227,3 +227,125 @@
   (is (= ["Bob" "Bob" "Jim"] (->> (sort-entries-by :author real-feed)
                                   :entries
                                   (map :author)))))
+
+
+(def foreign-markup-feed-str
+  (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+       "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:foo=\"urn:foo\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">"
+       "<title>Feed</title>"
+       "<foo:feed-extra foo:a=\"1\">hello</foo:feed-extra>"
+       "<entry><title>Entry</title>"
+       "<foo:entry-extra xlink:href=\"http://example.com\">"
+       "before<foo:child>inside</foo:child>after<!-- comment --><![CDATA[cdata<text>]]>"
+       "</foo:entry-extra>"
+       "<foo:empty/>"
+       "<group xmlns=\"urn:grp\"><inner>hi</inner></group>"
+       "</entry></feed>"))
+
+
+(def expected-feed-foreign-markup
+  [[:foo/feed-extra {:foo/a "1" :xmlns/foo "urn:foo"} "hello"]])
+
+
+(def expected-entry-foreign-markup
+  [[:foo/entry-extra {:xlink/href  "http://example.com"
+                      :xmlns/foo   "urn:foo"
+                      :xmlns/xlink "http://www.w3.org/1999/xlink"}
+    "before"
+    [:foo/child {} "inside"]
+    "after"
+    [:!-- " comment "]
+    "cdata<text>"]
+   [:foo/empty {:xmlns/foo "urn:foo"}]
+   [:group {:xmlns "urn:grp"} [:inner {} "hi"]]])
+
+
+(deftest foreign-markup-convert
+  (testing "consume converts feed and entry foreign markup to Hiccup"
+    (let [parsed (consume foreign-markup-feed-str)]
+      (is (= expected-feed-foreign-markup (:foreign-markup parsed)))
+      (is (= expected-entry-foreign-markup
+             (:foreign-markup (first (:entries parsed)))))))
+  (testing "produce converts Hiccup back and round-trips"
+    (let [parsed   (consume foreign-markup-feed-str)
+          reparsed (consume (produce {:feed         parsed
+                                      :pretty-print false}))]
+      (is (= expected-feed-foreign-markup (:foreign-markup reparsed)))
+      (is (= expected-entry-foreign-markup
+             (:foreign-markup (first (:entries reparsed)))))))
+  (testing "consume preserves whitespace text nodes exactly"
+    (let [xml    (str "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:w=\"urn:w\">"
+                      "<title>T</title><entry><title>E</title>"
+                      "<w:block>\n  <w:child/>\n</w:block>"
+                      "</entry></feed>")
+          parsed (consume xml)]
+      (is (= [[:w/block {:xmlns/w "urn:w"} "\n  " [:w/child {}] "\n"]]
+             (:foreign-markup (first (:entries parsed))))))))
+
+
+(deftest foreign-markup-dropped-content
+  (let [xml    (str "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:w=\"urn:w\">"
+                    "<title>T</title><entry><title>E</title>"
+                    "<w:block><?pi data?><w:child/></w:block>"
+                    "</entry></feed>")
+        parsed (consume xml)]
+    (is (= [[:w/block {:xmlns/w "urn:w"} [:w/child {}]]]
+           (:foreign-markup (first (:entries parsed)))))))
+
+
+(deftest foreign-markup-produce
+  (let [feed-with #(hash-map :info           {:feed-type "atom_1.0"
+                                              :title     "Feed"}
+                             :entries        []
+                             :foreign-markup %)]
+    (testing "nil and empty vector mean no foreign markup"
+      (doseq [value [nil []]]
+        (is (nil? (:foreign-markup
+                    (consume (produce {:feed (feed-with value)})))))))
+    (testing "attrs map is optional in Hiccup forms"
+      (let [parsed (consume (produce {:feed (feed-with [[:plain "text"]
+                                                        [:empty]])}))]
+        (is (= [[:plain {} "text"] [:empty {}]]
+               (:foreign-markup parsed)))))
+    (testing "attribute values are coerced and nil values omitted"
+      (let [parsed (consume (produce {:feed (feed-with [[:plain {:a nil
+                                                                 :b 1
+                                                                 :c true}]])}))]
+        (is (= [[:plain {:b "1" :c "true"}]]
+               (:foreign-markup parsed)))))
+    (testing "Hiccup comments and mixed content"
+      (let [form   [[:block {} "a" [:!-- " note "] "b"]]
+            parsed (consume (produce {:feed         (feed-with form)
+                                      :pretty-print false}))]
+        (is (= form (:foreign-markup parsed)))))))
+
+
+(deftest foreign-markup-after-shrink
+  (let [shrunk (shrink {:foreign-markup [[:plain {} "text"] [:empty {}]]})]
+    (is (= {:foreign-markup [[:plain "text"] [:empty]]} shrunk))
+    (let [parsed (consume (produce {:feed {:info           {:feed-type "atom_1.0"
+                                                            :title     "Feed"}
+                                           :entries        []
+                                           :foreign-markup (:foreign-markup shrunk)}}))]
+      (is (= [[:plain {} "text"] [:empty {}]]
+             (:foreign-markup parsed))))))
+
+
+(deftest foreign-markup-validation
+  (let [feed-with #(hash-map :info           {:feed-type "atom_1.0"
+                                              :title     "Feed"}
+                             :entries        []
+                             :foreign-markup %)]
+    (testing "malformed foreign markup fails fast"
+      (doseq [value [[:plain {} "text"]
+                     [["plain" {} "text"]]
+                     [[:plain {:x [1 2]}]]
+                     [[:foo/bar {} "text"]]
+                     [[:plain {:foo/attr "v"}]]
+                     [[:!-- "top-level comment"]]]]
+        (is (thrown? clojure.lang.ExceptionInfo
+                     (produce {:feed            (feed-with value)
+                               :throw-exception true})))
+        (let [{:keys [error message]} (produce {:feed (feed-with value)})]
+          (is (instance? Throwable error))
+          (is (string? message)))))))
