@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:https://github.com/alekseysotnikov/buran/releases</id>
+  <link type="text/html" rel="alternate" href="https://github.com/alekseysotnikov/buran/releases"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/alekseysotnikov/buran/releases.atom"/>
+  <title>Release notes from buran</title>
+  <updated>2020-02-22T16:41:11Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Repository/144896043/1.3.4</id>
+    <updated>2020-02-22T16:46:15Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/alekseysotnikov/buran/releases/tag/1.3.4"/>
+    <title>Bugfixing</title>
+    <content type="html">&lt;ul&gt;
+&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;
+&lt;/ul&gt;</content>
+    <author>
+      <name>alekseysotnikov</name>
+    </author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4"/>
+  </entry>
+</feed>

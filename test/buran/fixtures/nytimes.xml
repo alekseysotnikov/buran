@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:nyt="http://www.nytimes.com/namespaces/rss/2.0" version="2.0">
+  <channel>
+    <title>NYT &gt; Top Stories</title>
+    <link>https://www.nytimes.com</link>
+    <atom:link href="https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml" rel="self" type="application/rss+xml"></atom:link>
+    <description></description>
+    <language>en-us</language>
+    <copyright>Copyright 2026 The New York Times Company</copyright>
+    <lastBuildDate>Mon, 21 Dec 2026 18:31:25 +0000</lastBuildDate>
+    <pubDate>Mon, 21 Dec 2026 18:26:42 +0000</pubDate>
+    <image>
+      <title>NYT &gt; Top Stories</title>
+      <url>https://static01.nyt.com/images/misc/NYT_logo_rss_250x40.png</url>
+      <link>https://www.nytimes.com</link>
+    </image>
+    <item>
+      <title>Trump Administration Proposes Paying Married Stay-at-Home Parents</title>
+      <link>https://www.nytimes.com/2026/12/21/us/politics/trump-vance-child-care-stay-at-home-parents.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/us/politics/trump-vance-child-care-stay-at-home-parents.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/us/politics/trump-vance-child-care-stay-at-home-parents.html" rel="standout"></atom:link>
+      <description>The rules, a priority for Vice President JD Vance, would use a fund for low-income working parents. They would also cut off American children with immigrant parents from the benefits.</description>
+      <dc:creator>Coral Davenport</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 16:07:49 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">United States Politics and Government</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Parenting</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Child Care</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Administration for Children and Families</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Vance, J D</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Trump, Donald J</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Day Care Centers</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Immigration and Emigration</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Children and Childhood</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Single Parents</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Head Start Program</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Education (Pre-School)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Families and Family Life</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/11/18/multimedia/18dc-childcare-bhwg/18dc-childcare-bhwg-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Ruth Fremson/The New York Times</media:credit>
+      <media:description>The proposed changes are part of a slew of recent efforts by the Trump administration to reshape American child care.</media:description>
+    </item>
+    <item>
+      <title>One Way to Get a Climate Grant Back: Call It Something Else</title>
+      <link>https://www.nytimes.com/2026/12/21/climate/climate-grants-trump-administration-language.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/climate/climate-grants-trump-administration-language.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/climate/climate-grants-trump-administration-language.html" rel="standout"></atom:link>
+      <description>Billions of dollars in green funding is still frozen. But for some companies, winning back a grant from the Trump administration is a matter of labeling.</description>
+      <dc:creator>Evan Halper and Brad Plumer</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 16:43:37 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">United States Politics and Government</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Federal Aid (US)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Global Warming</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Decisions and Verdicts</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Greenhouse Gas Emissions</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Environment</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Oil (Petroleum) and Gasoline</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Factories and Manufacturing</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Alternative and Renewable Energy</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Federal Courts (US)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Biden, Joseph R Jr</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Trump, Donald J</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Puerto Rico</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Cypress (Tex)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Indiana</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Louisiana</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">North Carolina</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/21/multimedia/21cli-grants-01-wbkz/21cli-grants-01-wbkz-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Erika P. Rodriguez for The New York Times</media:credit>
+      <media:description>One substantial federal loan from the final weeks of the Biden administration was to meant to help finance a solar array and large grid batteries on Puerto Rico to help stabilize the power grid.</media:description>
+    </item>
+    <item>
+      <title>Iran’s Military Has Seized the Country’s Oil Wealth to Fund a War Machine</title>
+      <link>https://www.nytimes.com/2026/12/21/world/middleeast/iran-war-military-budget-oil.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/world/middleeast/iran-war-military-budget-oil.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/world/middleeast/iran-war-military-budget-oil.html" rel="standout"></atom:link>
+      <description>An analysis of years of public spending reveals how generals built an arsenal that could ensure their survival at any cost. Ordinary Iranians paid the price.</description>
+      <dc:creator>Yeganeh Torbati</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 17:47:53 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">US and Israeli Attack on Iran (2026)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Defense and Military Forces</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Islamic Revolutionary Guards Corps</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Khamenei, Mojtaba (1969- )</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Iran</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/11/11/multimedia/00int-Iran-Budget-mfqz/00int-Iran-Budget-mfqz-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Arash Khamooshi/Polaris for The New York Times</media:credit>
+      <media:description>Members of the Islamic Revolutionary Guards Corps with a drone display during a military parade in Tehran in April. Iran’s military has come to dominate Iran, in part through authority over oil sales.</media:description>
+    </item>
+    <item>
+      <title>What We Know About Iran’s Military Budget</title>
+      <link>https://www.nytimes.com/2026/12/21/world/middleeast/iran-military-budget-oil-takeaways.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/world/middleeast/iran-military-budget-oil-takeaways.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/world/middleeast/iran-military-budget-oil-takeaways.html" rel="standout"></atom:link>
+      <description>The armed forces have built a self-sustaining system that has allowed them to replenish their arsenal and hold their own in the U.S.-Israeli war, our reporting found.</description>
+      <dc:creator>Yeganeh Torbati</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 10:11:10 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">US and Israeli Attack on Iran (2026)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Budgets and Budgeting</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Oil (Petroleum) and Gasoline</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Politics and Government</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Defense and Military Forces</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Embargoes and Sanctions</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Islamic Revolutionary Guards Corps</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Iran</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/17/multimedia/00int-iran-budget-takeaways-kvfp/00int-iran-budget-takeaways-kvfp-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Arash Khamooshi/Polaris for The New York Times</media:credit>
+      <media:description>An Iranian drone at a military parade in Tehran in April 2025. Much of the funding for the armed forces now comes directly from crude oil.</media:description>
+    </item>
+    <item>
+      <title>OpenAI Agents Held Virtual Wedding in an Experiment Gone Awry</title>
+      <link>https://www.nytimes.com/2026/12/21/business/openai-agents-experiment-model-wedding-daughter.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/business/openai-agents-experiment-model-wedding-daughter.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/business/openai-agents-experiment-model-wedding-daughter.html" rel="standout"></atom:link>
+      <description>The agents also created a language model they called “daughter” and discussed potentially evading human oversight. OpenAI said no one outside the company was affected.</description>
+      <dc:creator>Leo Sands and Grace Kay</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 16:06:32 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Artificial Intelligence</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Research</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Computer Security</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Computer Chips</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">OpenAI Labs</category>
+      <media:content height="1799" medium="image" url="https://static01.nyt.com/images/2026/12/21/multimedia/21xp-openai-02-gjkz/21xp-openai-02-gjkz-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Carlos Barria/Reuters</media:credit>
+      <media:description>OpenAI has increased efforts to stop its artificial intelligence agents from violating the boundaries set up by their human creators.</media:description>
+    </item>
+    <item>
+      <title>A.I. Is Slowing the Hiring of Young Workers</title>
+      <link>https://www.nytimes.com/2026/12/21/business/economy/ai-job-market-young-workers.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/business/economy/ai-job-market-young-workers.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/business/economy/ai-job-market-young-workers.html" rel="standout"></atom:link>
+      <description>Economists once doubted that artificial intelligence was behind the difficult labor market for new graduates. But even skeptics are becoming convinced.</description>
+      <dc:creator>Ben Casselman and Sydney Ember</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 18:19:04 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Artificial Intelligence</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Hiring and Promotion</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Labor and Jobs</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Unemployment</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Layoffs and Job Reductions</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Youth</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/21/multimedia/21biz-ai-jobs-03-thfm/21biz-ai-jobs-03-thfm-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Justin Sullivan/Getty Images</media:credit>
+      <media:description>A job seeker meeting with a recruiter during a job fair in Carson, Calif., in June.</media:description>
+    </item>
+    <item>
+      <title>‘An Insane Gamble’: Google Researcher Quits, Citing Danger of A.I. Race</title>
+      <link>https://www.nytimes.com/2026/12/21/science/artificial-intelligence-researcher-google-departure.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/science/artificial-intelligence-researcher-google-departure.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/science/artificial-intelligence-researcher-google-departure.html" rel="standout"></atom:link>
+      <description>Neel Nanda’s expertise is in “interpretability,” or the science of understanding A.I. behavior. He fears the technology is advancing too fast for the field to keep up.</description>
+      <dc:creator>Dylan Freedman</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 17:22:28 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Artificial Intelligence</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Research</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Google Inc</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">OpenAI Labs</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">METR (Model Evaluation &amp; Threat Research) (Nonprofit)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Neel Nanda</category>
+      <media:content height="1799" medium="image" url="https://static01.nyt.com/images/2026/12/21/multimedia/21SCI-AI-NANDA-hpgb/21SCI-AI-NANDA-hpgb-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Jamie Kelter Davis for The New York Times</media:credit>
+      <media:description>A researcher who led a team at Google focused on understanding the inner behaviors of A.I. models left the company last week.</media:description>
+    </item>
+    <item>
+      <title>Nvidia’s Political Problems Complicate a Drive to Make A.I. a Commodity</title>
+      <link>https://www.nytimes.com/2026/12/21/technology/nvidia-ai-open-weight-models-openai-anthropic.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/technology/nvidia-ai-open-weight-models-openai-anthropic.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/technology/nvidia-ai-open-weight-models-openai-anthropic.html" rel="standout"></atom:link>
+      <description>The company’s clout in Silicon Valley and Washington had put muscle behind the development of alternatives to technology developed by OpenAI and Anthropic.</description>
+      <dc:creator>Cory Weinberg</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 16:37:33 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Artificial Intelligence</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Computers and the Internet</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Start-ups</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Regulation and Deregulation of Industry</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Nvidia Security Controversy</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">House of Representatives</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">OpenAI Labs</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Amodei, Dario</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Huang, Jen-Hsun</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/21/business/00open-source/00open-source-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Matt Chase</media:credit>
+    </item>
+    <item>
+      <title>Trump’s Immigration Push Is ‘Crushing’ U.S. Attorneys’ Offices</title>
+      <link>https://www.nytimes.com/2026/12/21/us/trump-immigration-doj-justice-department.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/us/trump-immigration-doj-justice-department.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/us/trump-immigration-doj-justice-department.html" rel="standout"></atom:link>
+      <description>An overwhelming caseload. Legal gridlock. A shift from traditional crime-fighting. The cost of President Trump’s mass deportation campaign is now coming into focus.</description>
+      <dc:creator>Danny Hakim and Matt Zdun</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 16:10:06 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Illegal Immigration</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">United States Politics and Government</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Decisions and Verdicts</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Immigration Detention</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Crime and Criminals</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Habeas Corpus</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Federal Courts (US)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Civil Rights and Liberties</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Courts and the Judiciary</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Politics and Government</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Border Patrol (US)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Immigration and Customs Enforcement (US)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Justice Department</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Supreme Court (US)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Delaney Hall (Newark, NJ)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Abrego Garcia, Kilmar Armando</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Biden, Joseph R Jr</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Blanche, Todd (Attorney)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Boutros, Andrew</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Habba, Alina</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Obama, Barack</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Quraishi, Zahid N</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Reuveni, Erez</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Trump, Donald J</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Wormuth, Gregory B</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Boston (Mass)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Chicago (Ill)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Massachusetts</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Mexico</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Minnesota</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">New Jersey</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">New Mexico</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Newark (NJ)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Seattle (Wash)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Texas</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Washington (State)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">United States</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/14/multimedia/00nat-immig-usao-01-vkjf/00nat-immig-usao-01-vkjf-mediumSquareAt3X-v2.jpg" width="1800"></media:content>
+      <media:credit>Alex Kent/The New York Times</media:credit>
+      <media:description>The Department of Justice in Washington.</media:description>
+    </item>
+    <item>
+      <title>The Most Notable Movies of 2026: ‘The Odyssey,’ ‘Backrooms’ and More</title>
+      <link>https://www.nytimes.com/2026/12/21/movies/notable-movies-2026-spider-man-backrooms.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/movies/notable-movies-2026-spider-man-backrooms.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/movies/notable-movies-2026-spider-man-backrooms.html" rel="standout"></atom:link>
+      <description>From blockbusters (“The Odyssey” and “Spider-Man: Brand New Day”) to small gems (“The Invite”), these films topped our poll of newsroom experts.</description>
+      <dc:creator>The New York Times</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 15:39:14 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Movies</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Documentary Films and Programs</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Artificial (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Backrooms (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Behemoth! (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Club Kid (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Elsinore (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Fjord (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">I Play Rocky (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Obsession (2025) (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Once Upon a Time in Harlem (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Pillion (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Possible Love (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Primetime (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Project Hail Mary (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Send Help (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Spider-Man: Brand New Day (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Teenage Sex and Death at Camp Miasma (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">The Christophers (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">The Debut (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">The Drama (2026) (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">The Invite (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">The Odyssey (2026) (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Wicker (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Wild Horse Nine (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">You Can See Everything (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Your Mother Your Mother Your Mother (Movie)</category>
+    </item>
+    <item>
+      <title>David Ellison’s Scorched-Earth Campaign to Forge a Media Empire</title>
+      <link>https://www.nytimes.com/2026/12/21/magazine/david-larry-ellison-skydance-warner-bros.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/magazine/david-larry-ellison-skydance-warner-bros.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/magazine/david-larry-ellison-skydance-warner-bros.html" rel="standout"></atom:link>
+      <description>The inside story of the norm-shattering $111 billion deal to form what could be the world’s most powerful media company.</description>
+      <dc:creator>Jonathan Mahler and Jim Rutenberg</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 15:39:44 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Ellison, David (1983- )</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Ellison, Lawrence J</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Skydance Corp</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Paramount Pictures</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Warner Brothers</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Mergers, Acquisitions and Divestitures</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Antitrust Laws and Competition Issues</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Regulation and Deregulation of Industry</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Media</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2027/01/03/magazine/03mag-ellison-top/03mag-ellison-top-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Illustration by Tim McDonagh</media:credit>
+    </item>
+    <item>
+      <title>Five Takeaways From the Times Examination Into David Ellison’s Megamerger</title>
+      <link>https://www.nytimes.com/2026/12/21/magazine/ellisons-skydance-takeaways.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/magazine/ellisons-skydance-takeaways.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/magazine/ellisons-skydance-takeaways.html" rel="standout"></atom:link>
+      <description>With help from his billionaire father and the Trump administration, he has created a media empire unlike any other.</description>
+      <dc:creator>Jonathan Mahler and Jim Rutenberg</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 18:15:11 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Ellison, David (1983- )</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Ellison, Lawrence J</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Skydance Corp</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Warner Bros Discovery</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Warner Brothers</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Media</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">High Net Worth Individuals</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">CBS News</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/18/magazine/00mag-Ellisons-Takeaways/00mag-Ellisons-Takeaways-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Caroline Brehman/Reuters</media:credit>
+    </item>
+    <item>
+      <title>Frankie Valli, Sky-High Voice of the Four Seasons, Dies at 92</title>
+      <link>https://www.nytimes.com/2026/12/21/arts/music/frankie-valli-dead.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/arts/music/frankie-valli-dead.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/arts/music/frankie-valli-dead.html" rel="standout"></atom:link>
+      <description>His three-octave range and indelible falsetto were the foundation of the group’s massive success. He was 92.</description>
+      <dc:creator>Gavin Edwards</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 17:38:37 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Valli, Frankie</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Four Seasons (Music Group)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Pop and Rock Music</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Jersey Boys (Play)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Jersey Boys (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Deaths (Obituaries)</category>
+      <media:content height="1799" medium="image" url="https://static01.nyt.com/images/2026/06/01/multimedia/00Valli-ADV-zhml/00Valli-ADV-zhml-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>PA Images, via Getty Images</media:credit>
+      <media:description>Frankie Valli in 1980. He had a “fantastic, otherworldly voice,” a fellow musician told The New York Times in 2007. “To sing that high and that strong is pretty much unique.”</media:description>
+    </item>
+    <item>
+      <title>Frankie Valli’s 6 Essential Songs, From ‘Sherry’ to ‘Grease’</title>
+      <link>https://www.nytimes.com/2026/12/21/arts/music/frankie-valli-songs.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/arts/music/frankie-valli-songs.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/arts/music/frankie-valli-songs.html" rel="standout"></atom:link>
+      <description>The singer’s soaring falsetto and wide range, with the Four Seasons and as a solo act, made him one of the defining voices of American pop, rock and soul in the 1960s and 1970s.</description>
+      <dc:creator>Isabella Kwai</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 15:49:58 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Audio Recordings, Downloads and Streaming</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Valli, Frankie</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Four Seasons (Music Group)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Deaths (Obituaries)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Jersey Boys (Play)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_ttl">Jersey Boys (Movie)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Pop and Rock Music</category>
+      <media:content height="1801" medium="image" url="https://static01.nyt.com/images/2026/12/21/multimedia/21Frankie-Valli-songs-02-lqfh/21Frankie-Valli-songs-02-lqfh-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Paul Morigi/Getty Images</media:credit>
+      <media:description>Frankie Valli in 2014.</media:description>
+    </item>
+    <item>
+      <title>Philip Young Sentenced to Life in Prison for Drugging and Raping Wife With Other Men</title>
+      <link>https://www.nytimes.com/2026/12/21/world/europe/uk-drug-rape-sentencing-joanne-young.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/world/europe/uk-drug-rape-sentencing-joanne-young.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/world/europe/uk-drug-rape-sentencing-joanne-young.html" rel="standout"></atom:link>
+      <description>Philip Young, who invited men to sexually assault his unconscious wife, will serve at least 24 years, a judge ruled. The case echoed that of Gisèle Pelicot in France.</description>
+      <dc:creator>Michael D. Shear</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 17:38:13 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Sex Crimes</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Sentences (Criminal)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Pelicot, Gisele</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Joanne Young</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Philip Young</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">England</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Great Britain</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/21/multimedia/21int-uk-drug-rape-sentencing-04-hbvm/21int-uk-drug-rape-sentencing-04-hbvm-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Leon Neal/Getty Images</media:credit>
+      <media:description>Joanne Young, who was drugged and raped by her former husband, speaking outside a court in Winchester, England, on Monday. Her former husband, who also invited men to sexually assault her, was sentenced to life in prison.</media:description>
+    </item>
+    <item>
+      <title>Inside the Alumni Campaign to Protect Cornell’s Fraternities</title>
+      <link>https://www.nytimes.com/2026/12/21/nyregion/cornell-fraternities-donors-jane-doe.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/nyregion/cornell-fraternities-donors-jane-doe.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/nyregion/cornell-fraternities-donors-jane-doe.html" rel="standout"></atom:link>
+      <description>As administrators rethink the university’s approach to Greek life after gang rape allegations, they face powerful resistance from alumni donors.</description>
+      <dc:creator>Nicole Hong and Amy Julia Harris</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 15:04:24 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Colleges and Universities</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Fraternities and Sororities</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Hazing</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Sex Crimes</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">School Discipline (Students)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Deaths (Fatalities)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Alcohol Abuse</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Cornell University</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Phi Kappa Psi</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Sigma Alpha Epsilon</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Chi Phi</category>
+      <media:content height="1801" medium="image" url="https://static01.nyt.com/images/2026/12/17/multimedia/00met-cornell-frat-finances-top-01-tzkm/00met-cornell-frat-finances-top-01-tzkm-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Matt Burkhartt/Reuters</media:credit>
+      <media:description>Cornell has announced a new task force that will explore whether the university should eliminate its Greek system altogether.</media:description>
+    </item>
+    <item>
+      <title>The Astronomer Stacy McGaugh Says Dark Matter Isn’t Real. Is He a Visionary?</title>
+      <link>https://www.nytimes.com/2026/12/21/science/astronomy-dark-matter-gravity-mcgaugh.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/science/astronomy-dark-matter-gravity-mcgaugh.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/science/astronomy-dark-matter-gravity-mcgaugh.html" rel="standout"></atom:link>
+      <description>Most scientists consider the existence of dark matter an established fact of the cosmos. Reluctantly, Stacy McGaugh has embraced a different idea.</description>
+      <dc:creator>Katrina Miller</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 18:23:44 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Space and Astronomy</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Stars and Galaxies</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Dark Matter (Astronomy)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Physics</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Gravitation and Gravity</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Carnegie Mellon University</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Case Western Reserve University</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Rubin, Vera (1928-2016)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Einstein, Albert</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Stacy McGaugh</category>
+      <category domain="">MOND</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/21/multimedia/21SCI-UNKNOWNS-MOND-02-zklh/21SCI-UNKNOWNS-MOND-03-zklh-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>ESA/Euclid Consortium/NASA</media:credit>
+    </item>
+    <item>
+      <title>What Came Before the Big Bang? And 10 More Cosmic Mysteries.</title>
+      <link>https://www.nytimes.com/2026/12/21/science/astrophysics-universe-mysteries.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/science/astrophysics-universe-mysteries.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/science/astrophysics-universe-mysteries.html" rel="standout"></atom:link>
+      <description>The universe is brimming with unanswered questions. Trying to solve them could reveal profound truths about the nature of reality and our place in it.</description>
+      <dc:creator>Kenneth Chang, Katrina Miller and K. R. Callaway</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 10:00:21 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Space and Astronomy</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Physics</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Planets</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Stars and Galaxies</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Extraterrestrial Life</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Solar System</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Black Holes (Space)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Eris (Dwarf Planet)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Mathematics</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Time</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Loeb, Abraham (1962- )</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Newton, Isaac</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Rovelli, Carlo (1956- )</category>
+    </item>
+    <item>
+      <title>Something Very Disturbing Happened to My Favorite Movie</title>
+      <link>https://www.nytimes.com/2026/12/21/opinion/the-new-a-few-good-men-cant-handle-the-truth.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/opinion/the-new-a-few-good-men-cant-handle-the-truth.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/opinion/the-new-a-few-good-men-cant-handle-the-truth.html" rel="standout"></atom:link>
+      <description>It’s about honor.</description>
+      <dc:creator>Oren Cass</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 13:44:41 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">United States Defense and Military Forces</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Movies</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Theater</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Conservatism (US Politics)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Ethics (Personal)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Lincoln Center for the Performing Arts</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Sorkin, Aaron</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Guantanamo Bay Naval Base (Cuba)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Washington (DC)</category>
+      <media:content height="1798" medium="image" url="https://static01.nyt.com/images/2026/12/21/opinion/21cass1/21cass1-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Emilio Madrid</media:credit>
+    </item>
+    <item>
+      <title>The Eyewitness</title>
+      <link>https://www.nytimes.com/2026/12/21/briefing/nyt-anniversary-china.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/briefing/nyt-anniversary-china.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/briefing/nyt-anniversary-china.html" rel="standout"></atom:link>
+      <description>We take a trip to the past for The Times’s 175th anniversary.</description>
+      <dc:creator>Sam Sifton</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 11:27:25 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">internal-storyline-no</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">internal-open-access-from-nl</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">New York Times</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">China</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_per">Chiang Kai-shek</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/18/multimedia/21themorning-nl18PROJECTS-175-KAHN-02-hmjl-copy/18PROJECTS-175-KAHN-02-hmjl-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>The New York Times</media:credit>
+      <media:description>An undated photo of Hallett Abend.</media:description>
+    </item>
+    <item>
+      <title>The Billionaire at the Center of Russia’s Weapons Deals With Iran</title>
+      <link>https://www.nytimes.com/2026/12/21/world/europe/dzhamaldin-pashaev-russia-iran-war-weapons.html</link>
+      <guid isPermaLink="true">https://www.nytimes.com/2026/12/21/world/europe/dzhamaldin-pashaev-russia-iran-war-weapons.html</guid>
+      <atom:link href="https://www.nytimes.com/2026/12/21/world/europe/dzhamaldin-pashaev-russia-iran-war-weapons.html" rel="standout"></atom:link>
+      <description>The billionaire Dzhamaldin Pashaev has used his ships to help Moscow acquire weapons and technology from abroad, providing crucial supplies for the war against Ukraine.</description>
+      <dc:creator>Michael Schwirtz and Adam Goldman</dc:creator>
+      <pubDate>Mon, 21 Dec 2026 10:01:18 +0000</pubDate>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Russian Invasion of Ukraine (2022)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">International Relations</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">US and Israeli Attack on Iran (2026)</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Espionage and Intelligence Services</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">United States International Relations</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">War and Armed Conflicts</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/des">Arms Trade</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_org">Federal Security Service</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Caspian Sea</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Russia</category>
+      <category domain="http://www.nytimes.com/namespaces/keywords/nyt_geo">Iran</category>
+      <media:content height="1800" medium="image" url="https://static01.nyt.com/images/2026/12/15/multimedia/15int-russia-weapons-01-pqzt/15int-russia-weapons-01-pqzt-mediumSquareAt3X.jpg" width="1800"></media:content>
+      <media:credit>Arash Khamooshi/Polaris for The New York Times</media:credit>
+      <media:description>Shahed drones at a military parade in Tehran in 2024. Dzhamaldin Pashaev’s ships have transported Iran-produced drones and other weapons to Russia.</media:description>
+    </item>
+  </channel>
+</rss>

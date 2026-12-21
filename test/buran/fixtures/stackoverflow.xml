@@ -1,0 +1,546 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:creativeCommons="http://backend.userland.com/creativeCommonsRssModule" xmlns:re="http://purl.org/atompub/rank/1.0">
+    <title type="text">Active questions tagged clojure - Stack Overflow</title>
+    <link rel="self" href="https://stackoverflow.com/feeds/tag?tagnames=clojure&amp;sort=active" type="application/atom+xml" />
+    <link rel="alternate" href="https://stackoverflow.com/questions/tagged?tagnames=clojure&amp;sort=active" type="text/html" />
+    <subtitle>most recent 30 from stackoverflow.com</subtitle>
+    <updated>2026-12-21T18:33:00Z</updated>
+    <id>https://stackoverflow.com/feeds/tag?tagnames=clojure&amp;sort=active</id>
+    <creativeCommons:license>https://creativecommons.org/licenses/by-sa/4.0/rdf</creativeCommons:license> 
+    <entry>
+        <id>https://stackoverflow.com/q/80015040</id>
+        <re:rank scheme="https://stackoverflow.com">-3</re:rank>
+        <title type="text">Examples in Clojure function documentation</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="documentation" />
+            <category scheme="https://stackoverflow.com/tags" term="documentation-generation" />
+        <author>
+            <name>user33096679</name>
+            <uri>https://stackoverflow.com/users/33096679</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/80015040/examples-in-clojure-function-documentation" />
+        <published>2026-11-06T04:24:59Z</published>
+        <updated>2026-11-06T16:54:17Z</updated>
+        <summary type="html">
+            &lt;p&gt;In Clojure, when I hover over the &lt;code&gt;reduce&lt;/code&gt; function, for instance, there are a handful of examples at the bottom of the documentation. However, there is no examples when I go to &lt;code&gt;core.clj&lt;/code&gt; and look at &lt;code&gt;reduce&lt;/code&gt;&#x27;s definition.&lt;/p&gt;&#xA;&lt;p&gt;Where are those examples coming from? (I&#x27;m using IntelliJ IDEA and Cursive, is Cursive handling it?) And is there some &amp;quot;official&amp;quot; way to include examples in the documentation of your own functions?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/33533998</id>
+        <re:rank scheme="https://stackoverflow.com">0</re:rank>
+        <title type="text">Clojure - boot compose task [closed]</title>
+            <category scheme="https://stackoverflow.com/tags" term="build" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>nha</name>
+            <uri>https://stackoverflow.com/users/1327651</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/33533998/clojure-boot-compose-task" />
+        <published>2015-11-04T23:22:19Z</published>
+        <updated>2026-09-24T13:26:29Z</updated>
+        <summary type="html">
+            &lt;p&gt;I am using &lt;a href=&quot;https://github.com/boot-clj/boot&quot; rel=&quot;nofollow&quot;&gt;&lt;code&gt;boot&lt;/code&gt;&lt;/a&gt;, and I am happy with it so far.&#xA;I still have to run two tasks currently, in two different consoles :&#xA;&lt;code&gt;boot dev&lt;/code&gt; and &lt;code&gt;boot autotest&lt;/code&gt;.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;Therefore I would like to know it it is feasible/advised to make all boot tasks within the same JVM.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;I tried to compose the tasks like so :&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(deftask autotest []&#xA;  (comp&#xA;    (watch)&#xA;    (run-tests)))&#xA;&#xA;(deftask dev&#xA;  &quot;Start the dev env...&quot;&#xA;  [t run-tests       bool &quot;Run the tests continuously&quot;]&#xA;  (comp&#xA;   ....&#xA;   (if run-tests (autotest) identity)))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;But now when running &lt;code&gt;boot dev -t&lt;/code&gt; I get an exception from one of the libraries that I am using, which could mean that I have to isolate it.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;Are boot tasks intended to be used like that, and can boot &lt;code&gt;pods&lt;/code&gt; solve my problem ?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/59730169</id>
+        <re:rank scheme="https://stackoverflow.com">1</re:rank>
+        <title type="text">Is it possible to get inline evaluation similar to VS Code&#x27;s behavior for Clojure, but with Ruby, using any IDE?</title>
+            <category scheme="https://stackoverflow.com/tags" term="tooling-recommendation" />
+            <category scheme="https://stackoverflow.com/tags" term="ruby" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>Alexander Popov</name>
+            <uri>https://stackoverflow.com/users/1836143</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/59730169/is-it-possible-to-get-inline-evaluation-similar-to-vs-codes-behavior-for-clojur" />
+        <published>2020-01-14T08:43:31Z</published>
+        <updated>2026-09-23T16:09:36Z</updated>
+        <summary type="html">
+            &lt;p&gt;In Clojure it&#x27;s possible to evalute a form inline and get the result printed. The implementations vary for different editors, but here&#x27;s how it looks like using Visual Studio Code with Calva:&lt;/p&gt;&#xA;&#xA;&lt;p&gt;&lt;a href=&quot;https://i.sstatic.net/sha99.gif&quot; rel=&quot;nofollow noreferrer&quot;&gt;&lt;img src=&quot;https://i.sstatic.net/sha99.gif&quot; alt=&quot;enter image description here&quot;&gt;&lt;/a&gt;&lt;/p&gt;&#xA;&#xA;&lt;p&gt;Is it possible in any editor to do the same (or something similar) with Ruby? &lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/79996836</id>
+        <re:rank scheme="https://stackoverflow.com">0</re:rank>
+        <title type="text">FileNotFound exception in Java/Clojure interop</title>
+            <category scheme="https://stackoverflow.com/tags" term="java" />
+            <category scheme="https://stackoverflow.com/tags" term="intellij-idea" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="leiningen" />
+        <author>
+            <name>LionelGoulet</name>
+            <uri>https://stackoverflow.com/users/4820536</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/79996836/filenotfound-exception-in-java-clojure-interop" />
+        <published>2026-08-20T14:45:43Z</published>
+        <updated>2026-09-10T15:43:47Z</updated>
+        <summary type="html">
+            &lt;p&gt;My Java code sets up a microphone to hear sounds. After some processing of the sounds, control passes to my Clojure code to listen to what was heard. In attempting to invoke the &#x27;Listening&#x27; function in Clojure, Java terminates with a FileNotFound error:  &#x27;Listening.clj&#x27; is not on the classpath.&lt;/p&gt;&#xA;&lt;p&gt;Here&#x27;s my code, the project structure, project.clj, the error messages, the stack dump, the full classpath, the Java calling code, and the Clojure function not found.&lt;/p&gt;&#xA;&lt;p&gt;I do not see what&#x27;s wrong.&lt;/p&gt;&#xA;&lt;p&gt;First, the main thread in Java, which starts an asynchronous process (not shown) to hear sounds. Execution terminates at the 2nd line, the require.invoke method call.&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;static void main (String[] args)                       // Start execution here, I think.&#xA;{&#xA;    IFn require = Clojure.var (&amp;quot;clojure.core&amp;quot;, &amp;quot;require&amp;quot;); // Look up Clojure&#x27;s &#x27;Require&#x27; function.&#xA;    require.invoke (Clojure.read (&amp;quot;Listening&amp;quot;));               // Use it to get the Clojure namespace for &#x27;Listening&#x27;.&#xA;&#xA;    boolean b = StartHearing (true, 2048);     // Initialize storage, prep for hearing, start hearing.&#xA;    if (!b) System.exit (-1);                          // No microphone, no hearing, no listening.&#xA;    StartListening (true);                         // Start the Java side of listening.&#xA;&#xA;    //&#xA;    // The first part of Listening is now happening asynchronously.&#xA;    // Subsequent Listening processing will be done in Clojure (design decision).&#xA;    //&#xA;&#xA;    IFn Listening1 = Clojure.var (&amp;quot;Listening.core&amp;quot;, &amp;quot;Listening1&amp;quot;); // Locate &amp;quot;Listening1&amp;quot; in &amp;quot;Listening&amp;quot;&#xA;    Object result = Listening1.invoke ();                 // Hopefully invoke the Listening1 function in Listening.clj&#xA;}&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Here&#x27;s the project structure in IntelliJ. Sorry about the image.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&quot;https://i.sstatic.net/3GKMWqXl.png&quot; alt=&quot;Project structure&quot; title=&quot;The folder tree for IntelliJ project structure.&quot; /&gt;&lt;/p&gt;&#xA;&lt;p&gt;project.clj:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(defproject Listening &amp;quot;0.1.0-SNAPSHOT&amp;quot;&#xA;  :description &amp;quot;FIXME: write description&amp;quot;&#xA;  :url &amp;quot;https://example.com/chit260731&amp;quot;&#xA;&#xA;  :main jvm.Hearing&#xA;&#xA;  :license {:name &amp;quot;EPL-2.0&amp;quot;&#xA;            :url &amp;quot;https://www.eclipse.org/legal/epl-2.0/&amp;quot;}&#xA;&#xA;  :dependencies [[org.clojure/clojure &amp;quot;1.12.0&amp;quot;]&#xA;                 [com.github.wendykierp/JTransforms &amp;quot;3.1&amp;quot;]]&#xA;&#xA;  ;;:repl-options {:init-ns chit260731.core}&#xA;  :source-paths [&amp;quot;src/clj&amp;quot;]&#xA;  :java-source-paths [&amp;quot;src/jvm&amp;quot;]&#xA;  :target-path &amp;quot;target/%s&amp;quot;&#xA;  :prep-tasks [&amp;quot;compile&amp;quot; &amp;quot;javac&amp;quot;]&#xA;  :global-vars {*warn-on-reflection* true}&#xA;  :profiles {:uberjar {:aot :all}}&#xA;  :resource-paths [&amp;quot;resources&amp;quot;])&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;The run-time error message from IntelliJ:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;&amp;quot;C:\Users\Joe User\.jdks\openjdk-26.0.2\bin\java.exe&amp;quot; -agentlib:jdwp=transport=dt_socket,address=127.0.0.1:19332,suspend=y,server=n &amp;quot;-javaagent:C:\Users\JOEUSE~1\AppData\Local\Temp\captureAgent1jars\debugger-agent.jar=file:///C:/Users/JOEUSE~1/AppData/Local/Temp/capture6508029098410796303.props&amp;quot; &amp;quot;-agentpath:C:\Users\JOEUSE~1\AppData\Local\Temp\idea_libasyncProfiler_dll_temp_folder\libasyncProfiler.dll=version,jfr,event=wall,interval=10ms,cstack=no,file=C:\Users\Joe User\IdeaSnapshots\Hearing_2026_08_20_101423.jfr,dbghelppath=C:\Users\JOEUSE~1\AppData\Local\Temp\idea_dbghelp_dll_temp_folder\dbghelp.dll,log=C:\Users\JOEUSE~1\AppData\Local\Temp\Hearing_2026_08_20_101423.jfr.log.txt,logLevel=DEBUG&amp;quot; -Dkotlinx.coroutines.debug.enable.creation.stack.trace=false -Ddebugger.agent.enable.coroutines=true -Dkotlinx.coroutines.debug.enable.flows.stack.trace=true -Dkotlinx.coroutines.debug.enable.mutable.state.flows.stack.trace=true -Ddebugger.async.stack.trace.for.all.threads=true -Ddebugger.agent.enable.log.capture=true -Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8 -classpath &amp;quot;C:\Users\Joe User\IdeaProjects\chit260731\out\production\Listening;C:\Users\Joe User\.m2\repository\com\github\wendykierp\JTransforms\3.1\JTransforms-3.1.jar;C:\Users\Joe User\.m2\repository\compliment\compliment\0.2.7\compliment-0.2.7.jar;C:\Users\Joe User\.m2\repository\defprecated\defprecated\0.1.3\defprecated-0.1.3.jar;C:\Users\Joe User\.m2\repository\nrepl\nrepl\1.0.0\nrepl-1.0.0.jar;C:\Users\Joe User\.m2\repository\org\apache\commons\commons-math3\3.5\commons-math3-3.5.jar;C:\Users\Joe User\.m2\repository\org\clojure\clojure\1.12.0\clojure-1.12.0.jar;C:\Users\Joe User\.m2\repository\org\clojure\core.async\0.2.374\core.async-0.2.374.jar;C:\Users\Joe User\.m2\repository\org\clojure\core.cache\0.6.4\core.cache-0.6.4.jar;C:\Users\Joe User\.m2\repository\org\clojure\core.memoize\0.5.8\core.memoize-0.5.8.jar;C:\Users\Joe User\.m2\repository\org\clojure\core.specs.alpha\0.4.74\core.specs.alpha-0.4.74.jar;C:\Users\Joe User\.m2\repository\org\clojure\data.priority-map\0.0.4\data.priority-map-0.0.4.jar;C:\Users\Joe User\.m2\repository\org\clojure\spec.alpha\0.5.238\spec.alpha-0.5.238.jar;C:\Users\Joe User\.m2\repository\org\clojure\tools.analyzer.jvm\0.6.9\tools.analyzer.jvm-0.6.9.jar;C:\Users\Joe User\.m2\repository\org\clojure\tools.analyzer\0.6.7\tools.analyzer-0.6.7.jar;C:\Users\Joe User\.m2\repository\org\clojure\tools.namespace\0.2.11\tools.namespace-0.2.11.jar;C:\Users\Joe User\.m2\repository\org\clojure\tools.reader\1.0.0-alpha1\tools.reader-1.0.0-alpha1.jar;C:\Users\Joe User\.m2\repository\org\nrepl\incomplete\0.1.0\incomplete-0.1.0.jar;C:\Users\Joe User\.m2\repository\org\ow2\asm\asm-all\4.2\asm-all-4.2.jar;C:\Users\Joe User\.m2\repository\pl\edu\icm\JLargeArrays\1.5\JLargeArrays-1.5.jar;C:\Users\Joe User\.m2\repository\proto-repl\proto-repl\0.3.1\proto-repl-0.3.1.jar;C:\Program Files\JetBrains\IntelliJ IDEA 2026.1\lib\idea_rt.jar&amp;quot; jvm.Hearing&#xA;&#xA;Connected to the target VM, address: &#x27;127.0.0.1:19332&#x27;, transport: &#x27;socket&#x27;&#xA;Exception in thread &amp;quot;main&amp;quot; java.io.&#xA;FileNotFoundException: Could not locate Listening__init.class, Listening.clj or Listening.cljc on classpath.&#xA;    at clojure.lang.RT.load(RT.java:482)&#xA;    at clojure.lang.RT.load(RT.java:444)&#xA;    at clojure.core$load$fn__6931.invoke(core.clj:6189)&#xA;    at clojure.core$load.invokeStatic(core.clj:6188)&#xA;    at clojure.core$load.doInvoke(core.clj:6172)&#xA;    at clojure.lang.RestFn.invoke(RestFn.java:411)&#xA;    at clojure.core$load_one.invokeStatic(core.clj:5961)&#xA;    at clojure.core$load_one.invoke(core.clj:5956)&#xA;    at clojure.core$load_lib$fn__6873.invoke(core.clj:6003)&#xA;    at clojure.core$load_lib.invokeStatic(core.clj:6002)&#xA;    at clojure.core$load_lib.doInvoke(core.clj:5981)&#xA;    at clojure.lang.RestFn.applyTo(RestFn.java:145)&#xA;    at clojure.core$apply.invokeStatic(core.clj:669)&#xA;    at clojure.core$load_libs.invokeStatic(core.clj:6044)&#xA;    at clojure.core$load_libs.doInvoke(core.clj:6028)&#xA;    at clojure.lang.RestFn.applyTo(RestFn.java:140)&#xA;    at clojure.core$apply.invokeStatic(core.clj:669)&#xA;    at clojure.core$require.invokeStatic(core.clj:6066)&#xA;    at clojure.core$require.doInvoke(core.clj:6066)&#xA;    at clojure.lang.RestFn.invoke(RestFn.java:411)&#xA;    at clojure.lang.Var.invoke(Var.java:386)&#xA;    at jvm.Hearing.main(Hearing.java:372)&#xA;Disconnected from the target VM, address: &#x27;127.0.0.1:19332&#x27;, transport: &#x27;socket&#x27;&#xA;&#xA;Process finished with exit code 1&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;The Clojure code I&#x27;m trying to invoke:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(ns Listening&#xA;  (:require Hearing)&#xA;  (:require StdDraw)&#xA;  )&#xA;&#xA;(defn Listening1 []&#xA;  ;;&#xA;  ;; Set up drawing canvas, pen, etc. once for a graphic display.&#xA;  ;; Draw a graph of what we get. This drawing is just for diagnostics.&#xA;  ;;&#xA;  (do&#xA;    (.StdDraw .setXscale 0 (double .Haperture))  ;; Range of horizontal values.&#xA;    (.StdDraw .setYscale 0 1.0)                  ;; Range of vertical values.&#xA;    (.StdDraw .enableDoubleBuffering)            ;; We draw off-line, then show() one graph at a time.&#xA;    (.StdDraw .setPenColor .StdDraw .RED)        ;; Draw in color.&#xA;    (.StdDraw .setPenRadius 0.003))               ;; Draw a thin line.&#xA;  ;;&#xA;  ;; Loop here. Draw graphs of what has been heard. This is just for diagnostic purposes.&#xA;  ;;&#xA;  (while true                                   ;; Listen continuously to what&#x27;s been heard.&#xA;    (if (.FreshMags)                            ;; If there are new sounds (&amp;quot;magnitudes&amp;quot;) to listen to...&#xA;      (do&#xA;        (.MagNReadLock.lock)                    ;; Don&#x27;t read the Magnitudes until I&#x27;m done drawing them.&#xA;        (.StdDraw.clear)                        ;; Start out with a blank canvas.&#xA;        (dotimes [i .Haperture]                 ;; For all FFT&#x27;d audio samples in channel 1...&#xA;          (.StdDraw.line i 0.0 i (.double .Magnitudes1 [i])))  ;; Draw vertical line, height is Magnitude at sample i.&#xA;        (.show)                                 ;; Show the now-freshly-drawn graphic.&#xA;        (set! (.FreshMags) false)               ;; Reset the mutable flag. No more fresh magnitudes for now.&#xA;        (.MagNReadLock.unlock))                 ;; Let everybody read the magnitudes again.&#xA;      (do                                       ;; If there aren&#x27;t any fresh magnitudes for us to display,&#xA;        (Thread/sleep 1))))                     ;; relinquish the thread for a moment.&#xA;  )&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Is it possible &#x27;Listnening.clj&#x27; is not compiling due to syntax errors? Cursive isn&#x27;t complaining about this code.&lt;/p&gt;&#xA;&lt;p&gt;Please note this all takes place within the IntelliJ IDE. I do not access a REPL. IntelliJ takes care of calling the Java and Clojure compilers.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/79999452</id>
+        <re:rank scheme="https://stackoverflow.com">3</re:rank>
+        <title type="text">Should &quot;side CAUSES&quot;, even just global constants, be avoided when writing functions (in Clojure and ClojureScript but really any functional language)?</title>
+            <category scheme="https://stackoverflow.com/tags" term="best-practices" />
+            <category scheme="https://stackoverflow.com/tags" term="functional-programming" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="clojurescript" />
+        <author>
+            <name>A.M.</name>
+            <uri>https://stackoverflow.com/users/1276140</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/79999452/should-side-causes-even-just-global-constants-be-avoided-when-writing-functi" />
+        <published>2026-08-30T22:21:11Z</published>
+        <updated>2026-08-31T07:29:03Z</updated>
+        <summary type="html">
+            &lt;p&gt;When it comes to writing pure functions, I have heard of avoiding &amp;quot;side effects&amp;quot; many times, but recently I heard of avoiding &amp;quot;side &lt;em&gt;causes&lt;/em&gt;&amp;quot; as well.&lt;/p&gt;&#xA;&lt;p&gt;I take &amp;quot;side causes&amp;quot; to indicate dependence on anything not defined within the function (e.g. with let, or just hard-coded numbers, strings, etc.) and not passed to the function (arguments).&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Must side &lt;em&gt;causes&lt;/em&gt; be avoided for pure functions?&lt;/li&gt;&#xA;&lt;li&gt;Should side &lt;em&gt;causes&lt;/em&gt; be avoided for all functions (at least to some extent)?&lt;/li&gt;&#xA;&lt;li&gt;Should a function that refers to a global &amp;quot;variable&amp;quot; (which in Clojure or ClojureScript is essentially a constant (not talking about atoms here, just basic &lt;code&gt;(def ___)&lt;/code&gt; forms)) be rewritten to instead take an extra argument and then whenever the function is called that &amp;quot;variable&amp;quot; is passed? Would that be an improvement in any way? Could it possibly be detrimental, due to the circuitous route of passing the variable as an argument instead of accessing it directly?&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;For example, would this&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(def a 1)&#xA;(defn f [] (&#x2B; a 1))&#xA;(f)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;be better written like this?&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(def a 1)&#xA;(defn f [x] (&#x2B; x 1))&#xA;(f a)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;I should specify that I came across the extended definition of a pure function at &lt;a href=&quot;https://practical.li/clojure/thinking-functionally/pure-functions/&quot; rel=&quot;nofollow noreferrer&quot;&gt;https://practical.li/clojure/thinking-functionally/pure-functions/&lt;/a&gt;, relevant part here:&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;A pure function does not change any other part of the system and is&#xA;not affected by any other part of the system. When you pass arguments&#xA;to a function and that function returns a value without interacting&#xA;with any other part of the system, then that function is considered&#xA;pure. Should something from outside a function be allowed to affect&#xA;the result of evaluating a function, or if that function be allowed to&#xA;affect the outside world, then its an impure function.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;This very clearly supports avoiding a function referring to anything outside itself and the arguments passed to it (that&#x27;s stated &lt;em&gt;three&lt;/em&gt; times right there), and the examples lower on that page show refactoring to avoid exactly the situation of referring to a global var.  I just hadn&#x27;t come across this extended/stricter definition before.&lt;/p&gt;&#xA;&lt;p&gt;My Question 1. is about whether that reference is correct on the &lt;em&gt;definition&lt;/em&gt; of a pure function, apart from any consideration of how often such pure functions should be used in practice.&lt;/p&gt;&#xA;&lt;p&gt;My Question 2. is about how often (and when) we should aim for such pure functions (by that strict definition) in practice, &lt;em&gt;specifically in Clojure/ClojureScript&lt;/em&gt; (and potentially other languages whose use hews to the use of functional programming a similar amount).&lt;/p&gt;&#xA;&lt;p&gt;My Question 3. is about whether to refactor in a situation essentially the same as the example refactoring shown in the article, i.e. to prevent functions from referring to global vars.  That example and mine are simple but intentionally so.  The question for my example is of whether that refactor should be done on spec, irrespective of what &#x27;a&#x27; and &#x27;f&#x27; are.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/2569069</id>
+        <re:rank scheme="https://stackoverflow.com">17</re:rank>
+        <title type="text">When and where do you put type annotations in Clojure code?</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="annotations" />
+            <category scheme="https://stackoverflow.com/tags" term="types" />
+        <author>
+            <name>Michiel Borkent</name>
+            <uri>https://stackoverflow.com/users/6264</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/2569069/when-and-where-do-you-put-type-annotations-in-clojure-code" />
+        <published>2010-04-02T20:38:51Z</published>
+        <updated>2026-08-22T17:07:06Z</updated>
+        <summary type="html">
+            &lt;p&gt;When and where do you put type annotations in Clojure code? Obviously when performance counts. But are there rules by which you can live of when (only when doing Java Interop?) and where to add them (function definition arguments)? &lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/3337888</id>
+        <re:rank scheme="https://stackoverflow.com">89</re:rank>
+        <title type="text">Clojure - named arguments</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>one-zero-zero-one</name>
+            <uri>https://stackoverflow.com/users/394691</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/3337888/clojure-named-arguments" />
+        <published>2010-07-26T18:40:15Z</published>
+        <updated>2026-08-19T09:22:16Z</updated>
+        <summary type="html">
+            &lt;p&gt;Does Clojure have named arguments? If so, can you please provide a small example of it?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/31532908</id>
+        <re:rank scheme="https://stackoverflow.com">1</re:rank>
+        <title type="text">Destructing a map (using the let keyword)</title>
+            <category scheme="https://stackoverflow.com/tags" term="dictionary" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="destructor" />
+        <author>
+            <name>Morteza R</name>
+            <uri>https://stackoverflow.com/users/4321788</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/31532908/destructing-a-map-using-the-let-keyword" />
+        <published>2015-07-21T07:32:32Z</published>
+        <updated>2026-08-17T19:02:34Z</updated>
+        <summary type="html">
+            &lt;p&gt;As I understand it, the &lt;code&gt;let&lt;/code&gt; keyword, locally binds variables to values (supporting some sort of pattern matching). It receives two arguments. First is a vector with the symbol we want to bind and the value we want bound. Then comes an expression that uses that value. &lt;/p&gt;&#xA;&#xA;&lt;p&gt;In this example, first the variable &lt;code&gt;person&lt;/code&gt; is defined:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;user=&amp;gt; (def person {:name &quot;Jabba&quot; :profession &quot;Gangster&quot;})&#xA;#&#x27;user/person&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;now suppose we want to destruct the map using the &lt;code&gt;let&lt;/code&gt; function:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;user=&amp;gt; (let [{name :name} person] (str &quot;The person&#x27;s name is &quot; name))&#xA;&quot;The person&#x27;s name is Jabba&quot;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;Why is it that in &lt;code&gt;[{name :name} person]&lt;/code&gt;, &lt;code&gt;:name&lt;/code&gt; should necessarily appear after the variable &lt;code&gt;name&lt;/code&gt;? This actually wouldn&#x27;t work:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;user=&amp;gt; (let [{:name name} person] (str &quot;The person&#x27;s name is &quot; name))&#xA;&quot;The person&#x27;s name is &quot;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;Why is the order like this? I thought that maps could be defined in either order:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;user=&amp;gt; (def map1 {:a 1})&#xA;#&#x27;user/map1&#xA;user=&amp;gt; (def map2 {1 :a})&#xA;#&#x27;user/map2&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/71447267</id>
+        <re:rank scheme="https://stackoverflow.com">2</re:rank>
+        <title type="text">Clojure: memory leaks using eval</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>Conito Ergosum</name>
+            <uri>https://stackoverflow.com/users/18444805</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/71447267/clojure-memory-leaks-using-eval" />
+        <published>2022-03-12T05:41:24Z</published>
+        <updated>2026-07-15T10:30:47Z</updated>
+        <summary type="html">
+            &lt;p&gt;My application evaluates quoted expressions received from remote clients. Overtime, my system&#x27;s memory increases and eventually it crashes. What I&#x27;ve found out is that:&lt;/p&gt;&#xA;&lt;p&gt;When I execute the following code from Clojure&#x27;s nrepl in a docker container:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(dotimes [x 1000000] ; or some arbitrary large number&#xA; (eval &#x27;(&#x2B; 1 1)))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;the container&#x27;s memory usage keeps rising until it hits the limit, at which point the system will crash.&lt;/p&gt;&#xA;&lt;p&gt;How do I get around this problem?&lt;br /&gt;&#xA;There&#x27;s another &lt;a href=&quot;https://stackoverflow.com/questions/29608685/clojure-application-leaks-memory-using-eval&quot;&gt;thread&lt;/a&gt; mentioning this behavior. One of the answers mentions the use of &lt;code&gt;tools.reader&lt;/code&gt;, which still uses &lt;code&gt;eval&lt;/code&gt; if I need code execution, leading to the same problem.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/4304925</id>
+        <re:rank scheme="https://stackoverflow.com">43</re:rank>
+        <title type="text">Why is it customary to put many closing parentheses on one line in Lisp-based languages?</title>
+            <category scheme="https://stackoverflow.com/tags" term="coding-style" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="lisp" />
+            <category scheme="https://stackoverflow.com/tags" term="parentheses" />
+        <author>
+            <name>Vi.</name>
+            <uri>https://stackoverflow.com/users/266720</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/4304925/why-is-it-customary-to-put-many-closing-parentheses-on-one-line-in-lisp-based-la" />
+        <published>2010-11-29T14:59:58Z</published>
+        <updated>2026-07-15T10:00:40Z</updated>
+        <summary type="html">
+            &lt;p&gt;Usually code looks like this:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(one-thing&#xA;    (another-thing arg1 (f arg5 r))&#xA;    (another-thing arg1 (f arg5 r)))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Why doesn&#x27;t it like this?:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(one-thing&#xA;    (another-thing arg1 (f arg5 r))&#xA;    (another-thing arg1 (f arg5 r))&#xA;)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;It allows adding and removing &amp;quot;another-thing&amp;quot; lines more easily (without removing and re-adding trailing closing parenthesis). Also you can put some comment on that lone closing parenthesis (such as &amp;quot;; end of the loop&amp;quot;).&lt;/p&gt;&#xA;&lt;p&gt;How bad is it when I mix by code that uses the second style with existing code that uses the first style?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/48927431</id>
+        <re:rank scheme="https://stackoverflow.com">1</re:rank>
+        <title type="text">Memoize over one parameter</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="memoization" />
+        <author>
+            <name>OParry</name>
+            <uri>https://stackoverflow.com/users/9039848</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/48927431/memoize-over-one-parameter" />
+        <published>2018-02-22T12:27:57Z</published>
+        <updated>2026-06-26T14:18:42Z</updated>
+        <summary type="html">
+            &lt;p&gt;I have a function which takes two inputs which I would like to memoize. The output of the function only depends on the value of the first input, the value of the second input has no functional effect on the outcome (but it may affect how long it takes to finish). Since I don&#x27;t want the second parameter to affect the memoization I cannot use &lt;code&gt;memoize&lt;/code&gt;. Is there an idiomatic way to do this or will I just have to implement the memoization myself?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/79949567</id>
+        <re:rank scheme="https://stackoverflow.com">1</re:rank>
+        <title type="text">Problem with generating Swagger doc using `compojure.api`</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="compojure-api" />
+        <author>
+            <name>Lars Melander</name>
+            <uri>https://stackoverflow.com/users/11601044</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/79949567/problem-with-generating-swagger-doc-using-compojure-api" />
+        <published>2026-06-01T07:36:21Z</published>
+        <updated>2026-06-24T12:08:27Z</updated>
+        <summary type="html">
+            &lt;p&gt;I&#x27;m using &lt;code&gt;compojure.api.sweet&lt;/code&gt; for REST end-points:&lt;/p&gt;&#xA;&lt;pre class=&quot;lang-clj prettyprint-override&quot;&gt;&lt;code&gt;(defroutes http-routes&#xA;  (context &amp;quot;/payrolls&amp;quot; []&#xA;    :tags [&amp;quot;Payrolls&amp;quot;]&#xA;    (POST &amp;quot;/&amp;quot; [company-id]&#xA;      :body [doc Payroll]&#xA;      (ability/authorize! :create :payrolls {:company-id company-id})&#xA;      (json-response (ds/insert! core/payrolls doc)))))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;This works fine, and when I call the Swagger URL I get the expected API doc output:&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&quot;https://i.sstatic.net/gi2vUlIz.png&quot; alt=&quot;Correct Swagger documentation&quot; /&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;code&gt;Payroll&lt;/code&gt; is defined using &lt;code&gt;schema.core/defschema&lt;/code&gt;. If I change &lt;code&gt;:body&lt;/code&gt; to accept either a map or an array of map:&lt;/p&gt;&#xA;&lt;pre class=&quot;lang-clj prettyprint-override&quot;&gt;&lt;code&gt;      :body [doc (cond-pre Payroll [Payroll])]&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;then the object disappears from the doc output:&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&quot;https://i.sstatic.net/4aocO1zL.png&quot; alt=&quot;Incorrect Swagger documentation&quot; /&gt;&lt;/p&gt;&#xA;&lt;p&gt;Is there an easy way to make the &lt;code&gt;schema.core/cond-pre&lt;/code&gt; function work with the Swagger documentation?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/32822207</id>
+        <re:rank scheme="https://stackoverflow.com">6</re:rank>
+        <title type="text">eduction vs transducer composition</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="transducer" />
+        <author>
+            <name>sumek</name>
+            <uri>https://stackoverflow.com/users/11439</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/32822207/eduction-vs-transducer-composition" />
+        <published>2015-09-28T11:45:11Z</published>
+        <updated>2026-05-30T05:52:13Z</updated>
+        <summary type="html">
+            &lt;p&gt;Whats the difference between:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(transduce (comp fn-1 fn-2 fn-3) conj vector-collection)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;and&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(eduction fn-1 fn-2 fn-3 vector-collection)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;I&#x27;ve read the &lt;a href=&quot;https://clojuredocs.org/clojure.core/eduction&quot; rel=&quot;noreferrer&quot;&gt;eduction docs&lt;/a&gt; but didn&#x27;t understand the purpose of the eduction.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/57627703</id>
+        <re:rank scheme="https://stackoverflow.com">4</re:rank>
+        <title type="text">What is `ISeqable` in Clojure and how does it relate to `ISeq` (`clojure.lang.ISeq`)</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>David Tonhofer</name>
+            <uri>https://stackoverflow.com/users/884463</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/57627703/what-is-iseqable-in-clojure-and-how-does-it-relate-to-iseq-clojure-lang-is" />
+        <published>2019-08-23T13:48:02Z</published>
+        <updated>2026-05-16T10:03:10Z</updated>
+        <summary type="html">
+            &lt;p&gt;In &lt;em&gt;Joy of Clojure&lt;/em&gt;, 2nd edition, page 217, we read:&lt;/p&gt;&#xA;&#xA;&lt;blockquote&gt;&#xA;  &lt;p&gt;You may have noticed that we&#x27;ve been using our own function &lt;code&gt;xseq&lt;/code&gt;&#xA;  throughout the examples in this section, instead of Clojure&#x27;s &lt;code&gt;seq&lt;/code&gt;.&#xA;  This shouldn&#x27;t be necessary, because Clojure provides an &lt;code&gt;ISeqable&lt;/code&gt;&#xA;  interface that its &lt;code&gt;seq&lt;/code&gt; function can use - all you need to do is to&#xA;  have your own type implement &lt;code&gt;ISeqable&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&#xA;&lt;p&gt;The text then proceeds to declare a type protocol-implementing an &lt;code&gt;ISeq&lt;/code&gt;, more precisely &lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(deftype InfiniteConstant [i]&#xA;   clojure.lang.ISeq&#xA;   (seq [this]&#xA;      (lazy-seq (cons i (seq this)))))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;Apart from the mis-use of the the word &quot;interface&quot;, which is a concept from the Java-level, instead of &quot;protocol&quot;, which is a concept from the Clojure-level, is &lt;code&gt;ISeqable&lt;/code&gt; a real concept or is it something that was left uncorrected during editing?&lt;/p&gt;&#xA;&#xA;&lt;p&gt;The index lists &quot;ISeqable interface&quot; only for that very page, and &quot;ISeq interface&quot; for another page.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/78727844</id>
+        <re:rank scheme="https://stackoverflow.com">1</re:rank>
+        <title type="text">Datomic and parametrized :where clauses</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="datomic" />
+        <author>
+            <name>Scott Klarenbach</name>
+            <uri>https://stackoverflow.com/users/140811</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/78727844/datomic-and-parametrized-where-clauses" />
+        <published>2024-07-09T21:43:20Z</published>
+        <updated>2026-05-11T20:30:46Z</updated>
+        <summary type="html">
+            &lt;p&gt;I have this:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(defn entities [entity-map]&#xA;  (db/q&#xA;    &#x27;[:find [(pull ?e pattern) ...]&#xA;      :in $ pattern ?primary-field&#xA;      :where [?e ?primary-field]]&#xA;    (:pattern entity-map)&#xA;    (:primary entity-map)))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;which works great. But now I want something like this:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(defn entities-where [entity-map &amp;amp; where-clauses]&#xA;  (db/q &#x27;[:find [(pull ?e pattern) ...]&#xA;         :in $ pattern ?primary-field [?where ...]&#xA;         :where&#xA;         [?e ?primary-field]&#xA;         ?where]&#xA;    (:pattern entity-map)&#xA;    (:primary entity-map)&#xA;    where-clauses))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;But can&#x27;t seem to make it work.&lt;/p&gt;&#xA;&lt;p&gt;Example entity maps are:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;{:primary :lead/id&#xA;   :pattern &#x27;[*, {:lead/status [*]}]}&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Another approach was:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(defn entities-where [entity-map where-clause]&#xA;  (db/q &#x27;[:find [(pull ?e pattern) ...]&#xA;         :in $ pattern ?primary-field where&#x2B;&#xA;         :where&#xA;          [?e ?primary-field]&#xA;          where&#x2B;]&#xA;    (:pattern entity-map)&#xA;    (:primary entity-map)&#xA;    where-clause))&#xA;&#xA;(entities-where my-entity-map &#x27;[?e :touch/time 1720546420839])&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;but still no dice: Don&#x27;t know how to create ISeq from: clojure.lang.Symbol&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/68906114</id>
+        <re:rank scheme="https://stackoverflow.com">4</re:rank>
+        <title type="text">What is the difference between functions and data?</title>
+            <category scheme="https://stackoverflow.com/tags" term="functional-programming" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>David</name>
+            <uri>https://stackoverflow.com/users/10738638</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/68906114/what-is-the-difference-between-functions-and-data" />
+        <published>2021-08-24T10:43:59Z</published>
+        <updated>2026-04-15T17:07:54Z</updated>
+        <summary type="html">
+            &lt;p&gt;In functional programming, we tend to distinguish between data and functions, but what is the difference?&lt;/p&gt;&#xA;&lt;p&gt;If I consider a constant, I could think of it as a function, which just returns the same value:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(def x 5)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;So what is the distinction between data and a function? I fail to see the difference.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/2946764</id>
+        <re:rank scheme="https://stackoverflow.com">39</re:rank>
+        <title type="text">Recursive function causing a stack overflow</title>
+            <category scheme="https://stackoverflow.com/tags" term="recursion" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="primes" />
+            <category scheme="https://stackoverflow.com/tags" term="lazy-evaluation" />
+            <category scheme="https://stackoverflow.com/tags" term="lazy-sequences" />
+        <author>
+            <name>dbyrne</name>
+            <uri>https://stackoverflow.com/users/181412</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/2946764/recursive-function-causing-a-stack-overflow" />
+        <published>2010-06-01T01:05:47Z</published>
+        <updated>2026-04-13T19:37:48Z</updated>
+        <summary type="html">
+            &lt;p&gt;I am trying to write a simple sieve function to calculate prime numbers in clojure.  I&#x27;ve seen &lt;a href=&quot;https://stackoverflow.com/questions/960980/fast-prime-number-generation-in-clojure&quot;&gt;this&lt;/a&gt; question about writing an efficient sieve function, but I am not to that point yet.  Right now I am just trying to write a very simple (and slow) sieve.  Here is what I have come up with:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(defn sieve [potentials primes]&#xA;  (if-let [p (first potentials)]&#xA;    (recur (filter #(not= (mod % p) 0) potentials) (conj primes p))&#xA;    primes))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;For small ranges it works fine, but causes a stack overflow for large ranges:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;user=&amp;gt; (sieve (range 2 30) [])&#xA;[2 3 5 7 11 13 17 19 23 29]&#xA;user=&amp;gt; (sieve (range 2 15000) [])&#xA;java.lang.StackOverflowError (NO_SOURCE_FILE:0)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;I thought that by using &lt;code&gt;recur&lt;/code&gt; this would be a non-stack-consuming looping construct?  What am I missing?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/31014846</id>
+        <re:rank scheme="https://stackoverflow.com">1</re:rank>
+        <title type="text">Java 8 for use from IntelliJ on Mac OS X</title>
+            <category scheme="https://stackoverflow.com/tags" term="java" />
+            <category scheme="https://stackoverflow.com/tags" term="macos" />
+            <category scheme="https://stackoverflow.com/tags" term="intellij-idea" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="java-8" />
+        <author>
+            <name>Pablo Fernandez</name>
+            <uri>https://stackoverflow.com/users/6068</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/31014846/java-8-for-use-from-intellij-on-mac-os-x" />
+        <published>2015-06-23T22:55:38Z</published>
+        <updated>2026-04-07T00:36:14Z</updated>
+        <summary type="html">
+            &lt;p&gt;I want to install Java 8 in my Mac to be used from IntelliJ and Clojure. Is this the right install binary: &lt;a href=&quot;http://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html&quot; rel=&quot;nofollow&quot;&gt;http://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html&lt;/a&gt;&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/79915674</id>
+        <re:rank scheme="https://stackoverflow.com">1</re:rank>
+        <title type="text">How do I implement custom coercion with compojure.api.sweet?</title>
+            <category scheme="https://stackoverflow.com/tags" term="rest" />
+            <category scheme="https://stackoverflow.com/tags" term="web-services" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>user31036423</name>
+            <uri>https://stackoverflow.com/users/31036423</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/79915674/how-do-i-implement-custom-coercion-with-compojure-api-sweet" />
+        <published>2026-03-27T11:33:09Z</published>
+        <updated>2026-03-31T06:28:37Z</updated>
+        <summary type="html">
+            &lt;p&gt;I&#x27;m implementing an end-point using compojure.api.sweet:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(defroutes http-routes&#xA;  (context &amp;quot;/shifts&amp;quot; []&#xA;    (POST &amp;quot;/&amp;quot; []&#xA;      :body [doc Shift]&#xA;      (create-shift doc))))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Shift is a schema:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(defschema Shift&#xA;  {:start Datetime&#xA;   :end   Datetime&#xA;   (s/optional-key :breaks) [{:start Datetime&#xA;                              :end   Datetime}]})&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Datetime is an incoming string that I want to translate to a java.time.ZonedDateTime object. Supposedly I can use coercion to achieve this, but I&#x27;m unable to decipher how to do that in the documentation. Any suggestions are welcome.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/79910446</id>
+        <re:rank scheme="https://stackoverflow.com">0</re:rank>
+        <title type="text">CIDER: do not run removed test</title>
+            <category scheme="https://stackoverflow.com/tags" term="emacs" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="leiningen" />
+            <category scheme="https://stackoverflow.com/tags" term="cider" />
+            <category scheme="https://stackoverflow.com/tags" term="tooling-recommendation" />
+        <author>
+            <name>senior_pimiento</name>
+            <uri>https://stackoverflow.com/users/1647627</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/79910446/cider-do-not-run-removed-test" />
+        <published>2026-03-19T06:47:37Z</published>
+        <updated>2026-03-29T15:20:50Z</updated>
+        <summary type="html">
+            &lt;p&gt;I wrote a test that fails. Then I run command &lt;code&gt;cider-test-ns-tests&lt;/code&gt; and got the expected error.&lt;/p&gt;&#xA;&lt;p&gt;Next step, I comment or remove that failing-test but when I do again run &lt;code&gt;cider-test-ns-tests&lt;/code&gt; I still get that error from the failing test. How can I remove away that test from my CIDER REPL?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/34032862</id>
+        <re:rank scheme="https://stackoverflow.com">2</re:rank>
+        <title type="text">What is the difference between (take 5 (range)) and (range 5)</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>Travis Marsh</name>
+            <uri>https://stackoverflow.com/users/5584422</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/34032862/what-is-the-difference-between-take-5-range-and-range-5" />
+        <published>2015-12-02T00:30:37Z</published>
+        <updated>2026-03-07T22:39:04Z</updated>
+        <summary type="html">
+            &lt;p&gt;I&#x27;m just starting to learn Clojure and I&#x27;ve seen several uses of the &#x27;take&#x27; function in reference to range.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;Specifically &lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(take 5 (range))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;Which seems identical to &lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(range 5)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;Both Generate&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(0 1 2 3 4)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;Is there a reason either stylistically or for performance to use one or the other?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/52126382</id>
+        <re:rank scheme="https://stackoverflow.com">3</re:rank>
+        <title type="text">Random AST generation with the specified size in Clojure</title>
+            <category scheme="https://stackoverflow.com/tags" term="algorithm" />
+            <category scheme="https://stackoverflow.com/tags" term="random" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="tree" />
+            <category scheme="https://stackoverflow.com/tags" term="genetic-programming" />
+        <author>
+            <name>Dmitry Matveyev</name>
+            <uri>https://stackoverflow.com/users/8598954</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/52126382/random-ast-generation-with-the-specified-size-in-clojure" />
+        <published>2018-09-01T08:29:27Z</published>
+        <updated>2026-02-23T13:19:38Z</updated>
+        <summary type="html">
+            &lt;p&gt;I would like to generate a random abstract syntax tree&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(def terminal-set #{&#x27;x &#x27;R})&#xA;(def function-arity {&#x27;&#x2B; 2, &#x27;- 2, &#x27;* 2, &#x27;% 2})&#xA;(def function-set (into #{} (keys function-arity)))&#xA;(def terminal-vec (into [] terminal-set))&#xA;(def function-vec (into [] function-set))&#xA;&#xA;;; protected division&#xA;(defn % [^Number x ^Number y]&#xA;  (if (zero? y)&#xA;    0&#xA;    (/ x y)))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;with the specified size&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(defn treesize [tree] (count (flatten tree)))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;following the algorithm from the book Sean Luke, 2013, Essentials of Metaheuristics, Lulu, second edition, available at &lt;a href=&quot;https://people.cs.gmu.edu/%7Esean/book/metaheuristics/&quot; rel=&quot;nofollow noreferrer&quot;&gt;https://people.cs.gmu.edu/~sean/book/metaheuristics/&lt;/a&gt;&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;We randomly extend the horizon of a tree with nonleaf nodes until the number of nonleaf nodes, plus the remaining spots, is greater than or equal to the desired size. We then populate the remaining slots with leaf nodes:&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;&lt;a href=&quot;https://i.sstatic.net/8t5pY.png&quot; rel=&quot;nofollow noreferrer&quot;&gt;&lt;img src=&quot;https://i.sstatic.net/8t5pY.png&quot; alt=&quot;ptc2 algorithm&quot; /&gt;&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;For example&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(&#x2B; (* x (&#x2B; x x)) x)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;is of size 7.&lt;/p&gt;&#xA;&lt;p&gt;The algorithm in the book uses pointers/references &lt;code&gt;Q&lt;/code&gt; which is very convenient there. In my case I have to use some kind of recursion to construct the tree. The problem is that I can&#x27;t keep the state &lt;code&gt;size&lt;/code&gt; of the tree between all algorithms using recursion which results in larger trees:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(defn ptc2-tree&#xA;  &amp;quot;Generate a random tree up to its `max-size`.&#xA;  Note: `max-size` is the number of nodes, not the same as its depth.&amp;quot;&#xA;  [max-size]&#xA;  (if (&amp;gt; 2 max-size)&#xA;    (rand-nth terminal-vec)&#xA;    (let [fun   (rand-nth function-vec)&#xA;          arity (function-arity fun)]&#xA;      (cons fun (repeatedly arity #(ptc2-tree (- max-size arity 1)))))))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;I also tried using &lt;code&gt;atom&lt;/code&gt; for size but still couldn&#x27;t get the exact tree size I want, it was either too small or too big depending on implementation.&lt;/p&gt;&#xA;&lt;p&gt;Beside this I also have to somehow randomize the location where I insert the new node/tree.&lt;/p&gt;&#xA;&lt;p&gt;How do I write this algorithm?&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;EDIT:&lt;/strong&gt; A final touch to the correct solution:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(defn sequentiate [v] &#xA;  (map #(if (seqable? %) (sequentiate %) %) (seq v)))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/3921744</id>
+        <re:rank scheme="https://stackoverflow.com">12</re:rank>
+        <title type="text">How do I change directory in command line with Clojure?</title>
+            <category scheme="https://stackoverflow.com/tags" term="command-line" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>Torbj&#xF8;rn</name>
+            <uri>https://stackoverflow.com/users/22621</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/3921744/how-do-i-change-directory-in-command-line-with-clojure" />
+        <published>2010-10-13T08:00:32Z</published>
+        <updated>2026-02-17T18:33:19Z</updated>
+        <summary type="html">
+            &lt;p&gt;What I&#x27;m looking for is this kind of command line interaction at the Windows command line:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;C:\temp1&amp;gt;clj some_script.clj&#xA;C:\temp2&amp;gt;&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;Where some_script.clj contains something like:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(cd &quot;c:\\temp2&quot;)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;So the question is - how do I implement the function cd? Have experimented with clojure.java.shell, but it does not look like the lib I need. This might be a simple question, the problem might be that I&#x27;m not fluent in Java?!&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/50275513</id>
+        <re:rank scheme="https://stackoverflow.com">7</re:rank>
+        <title type="text">Rules of thumb for function arguments ordering in Clojure</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>bm1729</name>
+            <uri>https://stackoverflow.com/users/1185536</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/50275513/rules-of-thumb-for-function-arguments-ordering-in-clojure" />
+        <published>2018-05-10T14:40:12Z</published>
+        <updated>2026-02-01T13:53:16Z</updated>
+        <summary type="html">
+            &lt;p&gt;What (if any) are the rules for deciding the order of the parameters functions in Clojure core? &lt;/p&gt;&#xA;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Functions like &lt;code&gt;map&lt;/code&gt; and &lt;code&gt;filter&lt;/code&gt; expect a data structure as the last&#xA;argument. &lt;/li&gt;&#xA;&lt;li&gt;Functions like &lt;code&gt;assoc&lt;/code&gt; and &lt;code&gt;select-keys&lt;/code&gt; expect a data&#xA;structure as the first argument.&lt;/li&gt;&#xA;&lt;li&gt;Functions like &lt;code&gt;map&lt;/code&gt; and &lt;code&gt;filter&lt;/code&gt; expect a function as the first&#xA;argument.&lt;/li&gt;&#xA;&lt;li&gt;Functions like &lt;code&gt;update-in&lt;/code&gt; expect a function as the last argument.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&#xA;&lt;p&gt;This can cause pains when using the threading macros (I know I can use &lt;code&gt;as-&amp;gt;&lt;/code&gt; ) so what is the reasoning behind these decisions? It would also be nice to know so my functions can conform as closely as possible to those written by the great man.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/16126871</id>
+        <re:rank scheme="https://stackoverflow.com">7</re:rank>
+        <title type="text">Checking for NaN in clojure</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="floating-point" />
+            <category scheme="https://stackoverflow.com/tags" term="nan" />
+        <author>
+            <name>zenna</name>
+            <uri>https://stackoverflow.com/users/93580</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/16126871/checking-for-nan-in-clojure" />
+        <published>2013-04-21T00:50:58Z</published>
+        <updated>2026-01-16T14:45:41Z</updated>
+        <summary type="html">
+            &lt;p&gt;I have some algorithm which for one reason or another spits out NaNs, I would both like to just filter out these bad results for the time being, and some point later go and find out the problem.  Hence, I need to check that a value is NaN, how do I do this?&lt;/p&gt;&#xA;&#xA;&lt;p&gt;I thought I could use the trick that a NaN is the only value not equal to itself so I wrote the following function&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(defn NaN?&#xA;  &quot;Test if this number is nan&quot;&#xA;  [x]&#xA;  ; Nan is the only value for which equality is false&#xA;  (false? (= x x)))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;This works if I ask &lt;code&gt;(NaN? Double/NaN Double/NaN&lt;/code&gt;).  However if the values NaN are in some data structure (as is the case), and have all ready been evaluated in some sense, then this does not work.  For instance&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;(def test Double/Nan)&#xA;(NaN? test)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;returns false.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/11924150</id>
+        <re:rank scheme="https://stackoverflow.com">15</re:rank>
+        <title type="text">Layout algorithm that understands compass rose</title>
+            <category scheme="https://stackoverflow.com/tags" term="java" />
+            <category scheme="https://stackoverflow.com/tags" term="graph" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="visualization" />
+            <category scheme="https://stackoverflow.com/tags" term="graphviz" />
+        <author>
+            <name>Mark Addleman</name>
+            <uri>https://stackoverflow.com/users/1593738</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/11924150/layout-algorithm-that-understands-compass-rose" />
+        <published>2012-08-12T17:14:49Z</published>
+        <updated>2026-01-10T18:32:51Z</updated>
+        <summary type="html">
+            &lt;p&gt;I want to visualize a graph that represents some geographical map.  As such, the edges of my graph are associated with the compass rose (north, south, east, west). The graph itself is directed and can be made acyclic.  &lt;/p&gt;&#xA;&#xA;&lt;p&gt;For example I have nodes: House-1, House-2, House-3 with edges [House-1, north-of, House-2], [House-2, east-of, House-3].  &lt;/p&gt;&#xA;&#xA;&lt;p&gt;I&#x27;m looking for a layout algorithm that can be made to understand the compass rose (perhaps as hints?)&lt;/p&gt;&#xA;&#xA;&lt;p&gt;I&#x27;ve gone through JUNG, JGraph, GraphViz and none seem to do what I want but I may have missed something.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;Any suggestions?&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/79861958</id>
+        <re:rank scheme="https://stackoverflow.com">3</re:rank>
+        <title type="text">Clojure, Missionary. Can&#x27;t sample continous flows more than once</title>
+            <category scheme="https://stackoverflow.com/tags" term="asynchronous" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>Eva</name>
+            <uri>https://stackoverflow.com/users/2649762</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/79861958/clojure-missionary-cant-sample-continous-flows-more-than-once" />
+        <published>2026-01-06T21:15:28Z</published>
+        <updated>2026-01-06T21:15:28Z</updated>
+        <summary type="html">
+            &lt;p&gt;I&#x27;m following &lt;a href=&quot;https://nextjournal.com/N-litened/missionary-for-dummies&quot; rel=&quot;nofollow noreferrer&quot;&gt;this&lt;/a&gt; tutorial. In the chapter on continuous flows, the author whats to demonstrate that they can be sampled at any time and  they are always ready. He presents this code:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(def discrete-flow-of-unix-timestamps&#xA;  (m/ap&#xA;    (tap&amp;gt; &amp;quot;Starting our clock...&amp;quot;) ;; we&#x27;ll need this later&#xA;    (loop []&#xA;      (let [now-ms (System/currentTimeMillis)&#xA;            now-s (quot now-ms 1000)&#xA;            next-s (inc now-s)&#xA;            ms-until-next-s (- (* next-s 1000) now-ms)]&#xA;        (m/? (m/sleep ms-until-next-s))&#xA;        (m/amb&#xA;          next-s&#xA;          (recur))))))&#xA;&#xA;(def prepared-flow-of-unix-timestamps&#xA;  (-&amp;gt;&amp;gt; discrete-flow-of-unix-timestamps&#xA;    (m/reductions {} :unknown) ;; initializing here&#xA;    (m/relieve {}))) ;; decoupling here&#xA;&#xA;(def continuous-flow-of-unix-timestamps (m/signal prepared-flow-of-unix-timestamps))&#xA;&#xA;(def prepared-flow-of-unix-timestamps&#xA;  (-&amp;gt;&amp;gt; discrete-flow-of-unix-timestamps&#xA;    (m/reductions {} :unknown) ;; initializing here&#xA;    (m/relieve {}))) ;; decoupling here&#xA;&#xA;(def continuous-flow-of-unix-timestamps (m/signal prepared-flow-of-unix-timestamps))&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;Output:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;1. Getting a value from our continuous flow:&#xA;Value: :unknown&#xA;2. Getting a value from our continuous flow:&#xA;Value: :unknown&#xA;3. Getting a value from our continuous flow:&#xA;Value: :unknown&#xA;1. Getting a value from our prepared flow:&#xA;Value: :unknown&#xA;2. Getting a value from our prepared flow:&#xA;Value: #object[missionary.impl.Relieve$Process 0x31b07113 missionary.impl.Relieve$Process@31b07113]&#xA;3. Getting a value from our prepared flow:&#xA;Value: #object[missionary.impl.Relieve$Process 0x31b07113 missionary.impl.Relieve$Process@31b07113]&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;But in my case, this code throws an exception:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;1. Getting a value from our continuous flow:&#xA;Value: :unknown&#xA;2. Getting a value from our continuous flow:&#xA;Exception thrown!&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;If I don&#x27;t catch it, it looks line this:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;1. Unhandled java.lang.NullPointerException&#xA;   Cannot assign field &amp;quot;prev&amp;quot; because &amp;quot;n&amp;quot; is null&#xA;           Propagator.java:  232  missionary.impl.Propagator/attach&#xA;           Propagator.java:  424  missionary.impl.Propagator/request&#xA;           Propagator.java:  791  missionary.impl.Propagator$10/accept&#xA;           Propagator.java:  561  missionary.impl.Propagator/transfer&#xA;           Propagator.java:  107  missionary.impl.Propagator$Subscription/deref&#xA;                  core.clj: 2337  clojure.core/deref&#xA;                  core.clj: 2323  clojure.core/deref&#xA;                      REPL:   73  princessworld.game/eval27220&#xA;                      REPL:   69  princessworld.game/eval27220&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;In general, whenever I try to make continuous flows, by whatever means, I cannot sample them more than once in a row - they are NOT always ready. It&#x27;s almost as if the way flows work is completely different now - maybe the library had updated since then? Help me make a continuous flow that genuinely can be sampled many times.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/28662319</id>
+        <re:rank scheme="https://stackoverflow.com">2</re:rank>
+        <title type="text">&quot;rerootable&quot; purely functional tree data structure</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="tree" />
+            <category scheme="https://stackoverflow.com/tags" term="functional-programming" />
+            <category scheme="https://stackoverflow.com/tags" term="purely-functional" />
+            <category scheme="https://stackoverflow.com/tags" term="phylogeny" />
+        <author>
+            <name>James Porter</name>
+            <uri>https://stackoverflow.com/users/1663558</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/28662319/rerootable-purely-functional-tree-data-structure" />
+        <published>2015-02-22T19:34:19Z</published>
+        <updated>2025-12-09T03:01:43Z</updated>
+        <summary type="html">
+            &lt;p&gt;I recently purchased &lt;a href=&quot;https://rads.stackoverflow.com/amzn/click/com/0878931775&quot; rel=&quot;nofollow noreferrer&quot; rel=&quot;nofollow noreferrer&quot;&gt;Inferring Phylogenies&lt;/a&gt; by Joseph Felsenstein, which is a great book about mathematical and computational methods for inferring phylogenetic trees, and have been playing around with implementing some of the algorithms it describes.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;Specifically I&#x27;m interested in doing so using in a functional setting with persistent data structures, as a lot of the methods involve walking through a space of possible trees and it would be nice to cheaply remember the history of where we&#x27;ve been via structural sharing (a l&#xE1; what aphyr does with &quot;worlds&quot; in &lt;a href=&quot;https://aphyr.com/posts/314-computational-techniques-in-knossos&quot; rel=&quot;nofollow noreferrer&quot;&gt;this blog post&lt;/a&gt;), easily cache previously computed values for subtrees, etc.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;The problem with this is that a lot of the methods involve &quot;rerooting&quot; trees, which I cannot figure out how to do cheaply in a purely functional way. Basically I need some way of capturing the idea that each of the following (using clojure notation, representing trees as vectors):&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;[:a [:b [:c :d]]] &#xA;[:b [:a [:c :d]]]&#xA;[:a [:b [:d :c]]]&#xA;[:b [:a [:d :c]]]&#xA;[[:a :b] [:c :d]] &#xA;[[:c :d] [:a :b]]&#xA;[:c [:d [:a :b]]]&#xA;[:d [:c [:a :b]]]&#xA;[:c [:d [:b :a]]]&#xA;[:d [:c [:b :a]]]&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;represent the same data and only differ in where the root is placed; they each represent the unrooted tree:&lt;/p&gt;&#xA;&#xA;&lt;pre&gt;&lt;code&gt;a   b&#xA; \ /&#xA;  |&#xA; / \&#xA;c   d&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&#xA;&lt;p&gt;I&#x27;d like to be able to navigate into one of these trees with a zipper and then call a function &lt;code&gt;reroot&lt;/code&gt;, which will return a new tree that&#x27;s zipped up in such a way that the root is at the current &lt;code&gt;loc&lt;/code&gt;.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;In the book Felsenstein describes a data structure for a cheaply rerootable tree, which looks something like the following hastily made diagram&lt;/p&gt;&#xA;&#xA;&lt;p&gt;&lt;img src=&quot;https://i.sstatic.net/KNFFl.jpg&quot; alt=&quot;terrible diagram&quot;&gt;&lt;/p&gt;&#xA;&#xA;&lt;p&gt;in which the circles are structs and the arrows are pointers. The rings of structs are internal nodes on the tree, and once we have a reference to one, we can move the root there by doing some pointer swapping. Unfortunately this is a mutating operation and requires mutual references, both of which are impossible in a purely functional setting.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;I feel like there should be a way to do what I want using zippers, but I&#x27;ve been playing around with &lt;code&gt;clojure.core/zip&lt;/code&gt; for a while and getting nowhere.&lt;/p&gt;&#xA;&#xA;&lt;p&gt;Does anyone know of an implementation of something like this or have suggestions for things I should read / papers I should look at / ideas for how to do this?&lt;/p&gt;&#xA;&#xA;&lt;p&gt;Thanks!&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/45149690</id>
+        <re:rank scheme="https://stackoverflow.com">0</re:rank>
+        <title type="text">Interpreting a VisualVM backtrace</title>
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+            <category scheme="https://stackoverflow.com/tags" term="profiling" />
+            <category scheme="https://stackoverflow.com/tags" term="visualvm" />
+        <author>
+            <name>Carcigenicate</name>
+            <uri>https://stackoverflow.com/users/3000206</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/45149690/interpreting-a-visualvm-backtrace" />
+        <published>2017-07-17T16:52:59Z</published>
+        <updated>2025-12-05T23:01:48Z</updated>
+        <summary type="html">
+            &lt;p&gt;I&#x27;m doing CPU profiling on my Mandelbrot Set explorer. For some reason, &lt;code&gt;clojure.lang.PersistentHashMap$BitmapIndexedNode.find&lt;/code&gt; is using a fairly large percentage of the total CPU time. When I take a snapshot of the profiling results, and get a backtrace of the method, I get this:&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&quot;https://i.sstatic.net/W6ShX.png&quot; rel=&quot;nofollow noreferrer&quot;&gt;&lt;img src=&quot;https://i.sstatic.net/W6ShX.png&quot; alt=&quot;VisualVM Backtrace Image&quot; /&gt;&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;I see lots of references to &lt;code&gt;BigDecimal&lt;/code&gt; operations. It seems as though &lt;code&gt;BigDecimal&lt;/code&gt; operators at some point require calling &lt;code&gt;find&lt;/code&gt; on a &lt;code&gt;PersistentHashMap&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Is my interpretation of the backtrace correct? Are calls to &lt;code&gt;find&lt;/code&gt; a result of &lt;code&gt;BigDecimal&lt;/code&gt; operations, meaning there&#x27;s nothing I can do about it? That seems like an odd thing for them to require. I&#x27;m having a hard time digging deeper than &lt;code&gt;clojure.lang.Numbers$BigDecimalOps&lt;/code&gt; though to verify this though.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+    <entry>
+        <id>https://stackoverflow.com/q/62631324</id>
+        <re:rank scheme="https://stackoverflow.com">0</re:rank>
+        <title type="text">How to replace specific characters in a string in Clojure?</title>
+            <category scheme="https://stackoverflow.com/tags" term="string" />
+            <category scheme="https://stackoverflow.com/tags" term="clojure" />
+        <author>
+            <name>Ali</name>
+            <uri>https://stackoverflow.com/users/10402651</uri>
+        </author>
+        <link rel="alternate" href="https://stackoverflow.com/questions/62631324/how-to-replace-specific-characters-in-a-string-in-clojure" />
+        <published>2020-06-29T04:40:28Z</published>
+        <updated>2025-12-05T07:08:09Z</updated>
+        <summary type="html">
+            &lt;p&gt;I&#x27;m trying to replace all single quotation marks with double quotation marks in Clojure. i.e. if the string id &amp;quot; &#x27;name&#x27; &amp;quot; I want it to become &amp;quot; &amp;quot;name&amp;quot; &amp;quot;. How can I do that?&lt;/p&gt;&#xA;&lt;p&gt;I&#x27;ve been trying to use the replace function like this:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;(clojure.string/replace &amp;quot; &#x27;The color is red&#x27; &amp;quot; #&amp;quot;&#x27;&amp;quot; &amp;quot;&amp;quot;&amp;quot;)&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;but it is not working.&lt;/p&gt;&#xA;
+        </summary>
+    </entry>
+</feed>
