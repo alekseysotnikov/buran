@@ -229,6 +229,20 @@ Remove nil values and empty collections from feed data.
 (shrink feed)
 ```
 
+### Foreign markup
+
+Non-standard feed and entry elements are exposed as `:foreign-markup`, a vector of Hiccup forms `[tag attrs & children]` (or `nil` when there is no foreign markup). This replaces the previous raw list of Rome/JDOM elements.
+
+```clojure
+[:dc/creator {:xmlns/dc "http://purl.org/dc/elements/1.1/"} "Author"]
+```
+
+- Element text, including whitespace, and child order are preserved; CDATA is returned as plain text.
+- Comments are represented as `[:!-- "comment"]`.
+- Prefixed tags and attributes use qualified keywords (`:dc/creator`, `:xlink/href`), while namespace declarations are ordinary attributes (`:xmlns "uri"`, `:xmlns/dc "uri"`).
+- `produce` accepts the same shape back (a vector of forms or `nil`; `[]` means no foreign markup).
+- Processing instructions and entity references are not preserved.
+
 ## License
 
 Copyright © 2018-2026 Aleksei Sotnikov
