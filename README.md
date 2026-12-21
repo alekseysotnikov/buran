@@ -18,10 +18,10 @@ Buran can be used as an aggregator for various feed formats, converting them int
 ## Quick Start
 ````clojure
 ;; Add to deps.edn
-{:deps {buran/buran {:mvn/version "0.2.0"}}}
+{:deps {buran/buran {:mvn/version "0.2.1"}}}
 
 ;; Or to project.clj
-[buran "0.2.0"]
+[buran "0.2.1"]
 
 ;; In your namespace
 (ns your.app

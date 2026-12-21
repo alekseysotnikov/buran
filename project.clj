@@ -1,4 +1,4 @@
-(defproject buran "0.2.0"
+(defproject buran "0.2.1"
   :description "Bidirectional, data-driven RSS/Atom feed consumer, producer and feeds aggregator"
   :url "https://github.com/alekseysotnikov/buran"
   :license {:name "Apache License 2.0"
