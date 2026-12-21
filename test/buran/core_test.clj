@@ -2,7 +2,7 @@
   (:require
     [buran.core :refer :all]
     [clojure.test :refer :all])
-  (:import [java.io ByteArrayInputStream File]))
+  (:import [java.io ByteArrayInputStream File StringWriter]))
 
 
 (def short-feed {:info    {:feed-type "atom_1.0"
@@ -129,6 +129,95 @@
                             consume
                             shrink
                             produce))))
+
+
+(deftest feed-description-roundtrip
+  (testing "missing Atom subtitle keeps a nil description"
+    (let [xml      "<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed xmlns=\"http://www.w3.org/2005/Atom\"><title>T</title><entry><title>E</title></entry></feed>"
+          feed     (consume xml)
+          produce' (fn [feed pretty-print]
+                     (produce {:feed feed :pretty-print pretty-print}))]
+      (is (nil? (get-in feed [:info :description])))
+      (doseq [pretty-print [false true]]
+        (let [produced  (produce' feed pretty-print)
+              roundtrip (consume produced)]
+          (is (nil? (get-in roundtrip [:info :description])))
+          (is (= produced (produce' roundtrip pretty-print)))))))
+  (testing "explicit empty Atom subtitle maps to nil"
+    (let [feed (consume "<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed xmlns=\"http://www.w3.org/2005/Atom\"><title>T</title><subtitle></subtitle><entry><title>E</title></entry></feed>")]
+      (is (nil? (get-in feed [:info :description]))))))
+
+
+(deftest consume-produce-preserves-text-whitespace
+  (let [atom-summary  "  entry  text\n line  "
+        atom-content  "  content  text\n line  "
+        rss-feed-desc "feed  desc \n here "
+        rss-item-desc "  item  desc \n line  "
+        atom-xml      (str "<feed xmlns=\"http://www.w3.org/2005/Atom\"><title>T</title><entry><title>E</title>"
+                           "<summary>" atom-summary "</summary>"
+                           "<content type=\"html\">" atom-content "</content>"
+                           "</entry></feed>")
+        rss-xml       (str "<rss version=\"2.0\"><channel><title>T</title><link>http://x</link>"
+                           "<description>" rss-feed-desc "</description>"
+                           "<item><title>E</title><description>" rss-item-desc "</description></item>"
+                           "</channel></rss>")]
+    (doseq [pretty-print [false true]]
+      (let [feed      (consume atom-xml)
+            produced  (produce {:feed feed :pretty-print pretty-print})
+            roundtrip (consume produced)]
+        (is (= atom-summary (-> feed :entries first :description :value)))
+        (is (= atom-summary (-> roundtrip :entries first :description :value)))
+        (is (= atom-content (-> feed :entries first :contents first :value)))
+        (is (= atom-content (-> roundtrip :entries first :contents first :value)))
+        (is (.contains ^String produced atom-summary))
+        (is (.contains ^String produced atom-content)))
+      (let [feed      (consume rss-xml)
+            produced  (produce {:feed feed :pretty-print pretty-print})
+            roundtrip (consume produced)]
+        (is (= rss-feed-desc (get-in feed [:info :description])))
+        (is (= rss-feed-desc (get-in roundtrip [:info :description])))
+        (is (= rss-item-desc (-> feed :entries first :description :value)))
+        (is (= rss-item-desc (-> roundtrip :entries first :description :value)))
+        (is (.contains ^String produced rss-feed-desc))
+        (is (.contains ^String produced rss-item-desc))))))
+
+
+(deftest consume-produce-preserves-foreign-markup-whitespace
+  (let [xml                (str "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:w=\"urn:w\">"
+                                "<title>T</title>"
+                                "<w:block>\n  <w:child/>\n</w:block>"
+                                "<w:period>\n\thourly\t</w:period>"
+                                "<w:mixed>a  b\n c</w:mixed>"
+                                "<entry><title>E</title></entry></feed>")
+        feed               (consume xml)
+        expected-fragments ["<w:block xmlns:w=\"urn:w\">\n  <w:child />\n</w:block>"
+                            "<w:period xmlns:w=\"urn:w\">\n\thourly\t</w:period>"
+                            "<w:mixed xmlns:w=\"urn:w\">a  b\n c</w:mixed>"]]
+    (doseq [pretty-print [false true]]
+      (let [produced       (produce {:feed feed :pretty-print pretty-print})
+            roundtrip      (consume produced)
+            produced-again (produce {:feed roundtrip :pretty-print pretty-print})]
+        (doseq [fragment expected-fragments]
+          (is (.contains ^String produced fragment)))
+        (is (= produced produced-again))))))
+
+
+(deftest produce-text-fidelity-targets
+  (let [xml      (str "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:w=\"urn:w\">"
+                      "<title>T</title>"
+                      "<w:period>\n\thourly\t</w:period>"
+                      "<entry><title>E</title></entry></feed>")
+        feed     (consume xml)
+        expected (produce {:feed feed :pretty-print false})
+        path     "target/text-fidelity.xml"
+        file     (File. path)
+        writer   (StringWriter.)]
+    (produce {:feed feed :to path :pretty-print false})
+    (is (= expected (slurp path)))
+    (produce {:feed feed :to file :pretty-print false})
+    (is (= expected (slurp file)))
+    (produce {:feed feed :to writer :pretty-print false})
+    (is (= expected (str writer)))))
 
 
 (def real-feed '{:info    {:description    "most recent 30 from stackoverflow.com"
