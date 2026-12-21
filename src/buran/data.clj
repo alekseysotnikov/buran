@@ -169,7 +169,7 @@
                     :uri             (.getUri o)
                     :links           (map link->clj (.getLinks o))
                     :author          (.getAuthor o)
-                    :description     (.getDescription o)
+                    :description     (not-empty (.getDescription o))
                     :docs            (.getDocs o)
                     :style-sheet     (.getStyleSheet o)
                     :authors         (map person->clj (.getAuthors o))
