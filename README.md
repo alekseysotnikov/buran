@@ -245,6 +245,16 @@ Non-standard feed and entry elements are exposed as `:foreign-markup`, a vector 
 - `produce` accepts the same shape back (a vector of forms or `nil`; `[]` means no foreign markup).
 - Processing instructions and entity references are not preserved.
 
+## ROME compatibility notes
+
+Buran uses ROME 2.1.2. Public function signatures and the feed data structure are unchanged, with these behavior notes:
+
+- Atom 1.0 `:info :link` keeps the pre-2.x semantics: it is the first `rel="alternate"` link (or a link with omitted/blank `rel`), not the first `rel="self"` link. `:info :links` still contains all links.
+- ROME limits each parsed document to 100 distinct namespace prefix/URI declarations by default. To raise or disable this limit (negative value), add a `rome.properties` file to the classpath with `xml.namespaces.max=<n>`.
+- Inherited ROME fixes include XML-healer DoS protection, isolated parser features for `:allow-doctypes` (including on Java 25), date parsing corrections, skipping empty RSS 0.92 categories, stylesheet processing instructions, and `length="0"` for zero-length RSS enclosures.
+- `:style-sheet` is now emitted when producing feeds.
+- `slf4j-api` is upgraded to 2.0.x; applications providing an SLF4J binding should use a compatible 2.x provider.
+
 ## Integration tests
 
 Roundtrip tests use offline snapshots of real RSS/Atom feeds in `test/buran/fixtures`.

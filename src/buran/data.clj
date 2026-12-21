@@ -1,4 +1,5 @@
 (ns buran.data
+  (:require [clojure.string :as str])
   (:import
     [com.rometools.rome.feed.synd
      SyndFeed SyndFeedImpl
@@ -155,30 +156,47 @@
    :enclosures     (map enclosure->clj (.getEnclosures o))})
 
 
+(defn- alternate-link? [{:keys [rel]}]
+  (or (str/blank? rel)
+      (= "alternate" rel)))
+
+
+(defn- legacy-atom-link [links]
+  (some->> links
+           (filter alternate-link?)
+           first
+           :href))
+
+
 (defn feed->clj [^SyndFeed o]
-  {:info           {:feed-type       (.getFeedType o)
-                    :web-master      (.getWebMaster o)
-                    :encoding        (.getEncoding o)
-                    :title           (.getTitle o)
-                    :categories      (map category->clj (.getCategories o))
-                    :generator       (.getGenerator o)
-                    :contributors    (map person->clj (.getContributors o))
-                    :published-date  (.getPublishedDate o)
-                    :copyright       (.getCopyright o)
-                    :image           (when-let [v (.getImage o)] (image->clj v))
-                    :uri             (.getUri o)
-                    :links           (map link->clj (.getLinks o))
-                    :author          (.getAuthor o)
-                    :description     (not-empty (.getDescription o))
-                    :docs            (.getDocs o)
-                    :style-sheet     (.getStyleSheet o)
-                    :authors         (map person->clj (.getAuthors o))
-                    :language        (.getLanguage o)
-                    :icon            (when-let [v (.getIcon o)] (image->clj v))
-                    :link            (.getLink o)
-                    :managing-editor (.getManagingEditor o)}
-   :entries        (map entry->clj (.getEntries o))
-   :foreign-markup (foreign-markup->hiccup (.getForeignMarkup o))})
+  (let [links       (map link->clj (.getLinks o))
+        feed-type   (.getFeedType o)
+        legacy-link (if (= "atom_1.0" feed-type)
+                      (legacy-atom-link links)
+                      (.getLink o))]
+    {:info           {:feed-type       feed-type
+                      :web-master      (.getWebMaster o)
+                      :encoding        (.getEncoding o)
+                      :title           (.getTitle o)
+                      :categories      (map category->clj (.getCategories o))
+                      :generator       (.getGenerator o)
+                      :contributors    (map person->clj (.getContributors o))
+                      :published-date  (.getPublishedDate o)
+                      :copyright       (.getCopyright o)
+                      :image           (when-let [v (.getImage o)] (image->clj v))
+                      :uri             (.getUri o)
+                      :links           links
+                      :author          (.getAuthor o)
+                      :description     (not-empty (.getDescription o))
+                      :docs            (.getDocs o)
+                      :style-sheet     (.getStyleSheet o)
+                      :authors         (map person->clj (.getAuthors o))
+                      :language        (.getLanguage o)
+                      :icon            (when-let [v (.getIcon o)] (image->clj v))
+                      :link            legacy-link
+                      :managing-editor (.getManagingEditor o)}
+     :entries        (map entry->clj (.getEntries o))
+     :foreign-markup (foreign-markup->hiccup (.getForeignMarkup o))}))
 
 
 ;; clj->rome transformers

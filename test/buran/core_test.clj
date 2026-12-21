@@ -458,3 +458,98 @@
         (let [{:keys [error message]} (produce {:feed (feed-with value)})]
           (is (instance? Throwable error))
           (is (string? message)))))))
+
+(defn- atom-feed-with-links [links]
+  (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+       "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+       "<title>Feed</title>"
+       "<id>urn:feed</id>"
+       "<updated>2020-01-01T00:00:00Z</updated>"
+       links
+       "</feed>"))
+
+
+(deftest atom-self-link-normalization
+  (let [self-url      "https://example.com/feed.atom"
+        alternate-url "https://example.com/"
+        self-link     (str "<link rel=\"self\" href=\"" self-url "\"/>")
+        alt-link      (str "<link rel=\"alternate\" href=\"" alternate-url "\"/>")]
+    (testing "self and alternate links keep first alternate as feed link"
+      (let [parsed (consume (atom-feed-with-links (str self-link alt-link)))]
+        (is (= alternate-url (get-in parsed [:info :link])))
+        (is (= #{self-url alternate-url}
+               (set (map :href (get-in parsed [:info :links])))))
+        (is (= #{"self" "alternate"}
+               (set (map :rel (get-in parsed [:info :links])))))))
+    (testing "self link without alternate leaves feed link nil"
+      (let [parsed (consume (atom-feed-with-links self-link))]
+        (is (nil? (get-in parsed [:info :link])))
+        (is (= [self-url] (map :href (get-in parsed [:info :links]))))))
+    (testing "alternate link without self is still used as feed link"
+      (let [parsed (consume (atom-feed-with-links alt-link))]
+        (is (= alternate-url (get-in parsed [:info :link])))))))
+
+
+(defn- atom-feed-with-namespaces [extra-namespaces]
+  (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+       "<feed xmlns=\"http://www.w3.org/2005/Atom\""
+       (apply str (for [i (range extra-namespaces)]
+                    (format " xmlns:n%d=\"urn:example:%d\"" i i)))
+       ">"
+       "<title>Feed</title>"
+       "<id>urn:feed</id>"
+       "<updated>2020-01-01T00:00:00Z</updated>"
+       "</feed>"))
+
+
+(deftest namespace-limit
+  (testing "feed at the default namespace limit parses"
+    (is (= "Feed" (get-in (consume (atom-feed-with-namespaces 99))
+                          [:info :title]))))
+  (testing "feed over the default namespace limit returns an error map"
+    (let [result (consume (atom-feed-with-namespaces 100))]
+      (is (instance? Throwable (:error result)))
+      (is (re-find #"more than 100 distinct namespaces" (:message result)))))
+  (testing "feed over the default namespace limit throws when requested"
+    (is (thrown-with-msg? Exception
+                          #"more than 100 distinct namespaces"
+                          (consume {:from            (atom-feed-with-namespaces 100)
+                                    :throw-exception true})))))
+
+
+(deftest xml-healer-dos-regression
+  (let [xml        (str "<?xml version=\"1.0\"?>"
+                        "<rss version=\"2.0\"><channel>"
+                        "<title>x</title>"
+                        "<item><description>x<"
+                        (apply str (repeat 400000 "["))
+                        "</description></item>"
+                        "</channel></rss>")
+        start      (System/nanoTime)
+        _          (consume xml)
+        elapsed-ms (/ (- (System/nanoTime) start) 1e6)]
+    (is (< elapsed-ms 5000)
+        (str "XML healing took " elapsed-ms " ms"))))
+
+
+(def ^:private doctype-feed-str
+  (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+       "<!DOCTYPE feed>"
+       "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+       "<title>Feed</title>"
+       "<id>urn:feed</id>"
+       "<updated>2020-01-01T00:00:00Z</updated>"
+       "</feed>"))
+
+
+(deftest allow-doctypes-isolation
+  (doseq [_ (range 2)]
+    (testing "DOCTYPE is rejected when doctypes are not allowed"
+      (let [result (consume {:from doctype-feed-str :allow-doctypes false})]
+        (is (instance? Throwable (:error result)))))
+    (testing "DOCTYPE is accepted when doctypes are allowed"
+      (is (= "Feed"
+             (get-in (consume {:from            doctype-feed-str
+                               :allow-doctypes  true
+                               :throw-exception true})
+                     [:info :title]))))))
