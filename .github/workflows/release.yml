@@ -1,0 +1,153 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: ghcr.io/graalvm/native-image-community:25.0.1
+    env:
+      LEIN_ROOT: "true"
+    steps:
+      - name: Install git
+        run: microdnf install -y git
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          if ! command -v git >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
+            if command -v apt-get >/dev/null 2>&1; then
+              apt-get update && apt-get install -y git curl ca-certificates
+            elif command -v microdnf >/dev/null 2>&1; then
+              microdnf install -y git curl ca-certificates
+            fi
+          fi
+          curl -fsSL https://github.com/technomancy/leiningen/raw/stable/bin/lein -o /usr/local/bin/lein
+          chmod +x /usr/local/bin/lein
+          lein version
+      - name: Build native binary
+        run: script/build-native.sh
+      - name: Run native smoke test
+        run: script/native-smoke-test.sh
+      - name: Package
+        run: |
+          VERSION="$(sed -nE 's/^\(defproject[[:space:]]+buran[[:space:]]+"([^"]+)".*/\1/p' project.clj | head -n 1)"
+          if [ "v${VERSION}" != "${GITHUB_REF_NAME}" ]; then
+            echo "error: tag ${GITHUB_REF_NAME} does not match project version ${VERSION}" >&2
+            exit 1
+          fi
+          mkdir -p dist
+          tar -czf "dist/buran-${VERSION}-linux-${{ matrix.arch }}.tar.gz" -C target/native buran
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buran-linux-${{ matrix.arch }}
+          path: dist/*.tar.gz
+
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25.0.1'
+          distribution: 'graalvm-community'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Leiningen
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://github.com/technomancy/leiningen/raw/stable/bin/lein -o "$HOME/.local/bin/lein"
+          chmod +x "$HOME/.local/bin/lein"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/lein" version
+      - name: Build native binary
+        run: script/build-native.sh
+      - name: Run native smoke test
+        run: script/native-smoke-test.sh
+      - name: Package
+        run: |
+          VERSION="$(sed -nE 's/^\(defproject[[:space:]]+buran[[:space:]]+"([^"]+)".*/\1/p' project.clj | head -n 1)"
+          if [ "v${VERSION}" != "${GITHUB_REF_NAME}" ]; then
+            echo "error: tag ${GITHUB_REF_NAME} does not match project version ${VERSION}" >&2
+            exit 1
+          fi
+          mkdir -p dist
+          tar -czf "dist/buran-${VERSION}-macos-arm64.tar.gz" -C target/native buran
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buran-macos-arm64
+          path: dist/*.tar.gz
+
+  release:
+    needs: [build-linux, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -l dist
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" dist/*.tar.gz --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" dist/*.tar.gz --generate-notes --verify-tag
+          fi
+
+  homebrew-tap:
+    needs: release
+    runs-on: ubuntu-latest
+    env:
+      HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p dist
+          gh release download "${GITHUB_REF_NAME}" --dir dist --pattern '*.tar.gz'
+      - name: Update Homebrew tap formula
+        run: |
+          if [ -z "${HOMEBREW_TAP_TOKEN}" ]; then
+            echo "::warning::HOMEBREW_TAP_TOKEN is not set; skipping Homebrew tap update"
+            exit 0
+          fi
+          VERSION="$(sed -nE 's/^\(defproject[[:space:]]+buran[[:space:]]+"([^"]+)".*/\1/p' project.clj | head -n 1)"
+          SHA_MAC="$(sha256sum "dist/buran-${VERSION}-macos-arm64.tar.gz" | awk '{print $1}')"
+          SHA_LINUX_AMD64="$(sha256sum "dist/buran-${VERSION}-linux-amd64.tar.gz" | awk '{print $1}')"
+          SHA_LINUX_ARM64="$(sha256sum "dist/buran-${VERSION}-linux-arm64.tar.gz" | awk '{print $1}')"
+          git clone "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/alekseysotnikov/homebrew-buran.git" tap
+          mkdir -p tap/Formula
+          sed \
+            -e "s|VERSION|${VERSION}|g" \
+            -e "s|SHA256_MACOS_ARM64|${SHA_MAC}|g" \
+            -e "s|SHA256_LINUX_AMD64|${SHA_LINUX_AMD64}|g" \
+            -e "s|SHA256_LINUX_ARM64|${SHA_LINUX_ARM64}|g" \
+            script/homebrew-buran.rb.tmpl > tap/Formula/buran.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Formula/buran.rb
+          if git diff --cached --quiet; then
+            echo "Formula already up to date"
+          else
+            git commit -m "Update buran to ${VERSION}"
+            git push
+          fi

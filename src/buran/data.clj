@@ -249,9 +249,9 @@
     (SyndImageImpl.)
     (.setTitle          (:title m))
     (.setUrl            (:url m))
-    (.setWidth          (:width m))
+    (.setWidth          (some-> (:width m) int))
     (.setDescription    (:description m))
-    (.setHeight         (:height m))
+    (.setHeight         (some-> (:height m) int))
     (.setLink           (:link m))))
 
 

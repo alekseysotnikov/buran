@@ -28,3 +28,46 @@ jobs:
       - run: lein test :all
       - run: lein cloverage --codecov
       - run: bash <(curl -s https://codecov.io/bash) -f target/coverage/codecov.json
+
+  native:
+    docker:
+      - image: ghcr.io/graalvm/native-image-community:25.0.1
+    working_directory: ~/repo
+
+    environment:
+      LEIN_ROOT: "true"
+      JVM_OPTS: -Xmx3200m
+
+    steps:
+      - run:
+          name: Install git and ssh
+          command: microdnf install -y git openssh-clients
+      - checkout:
+          depth: 1
+      - run:
+          name: Install Leiningen
+          command: |
+            curl -fsSL https://github.com/technomancy/leiningen/raw/stable/bin/lein -o /usr/local/bin/lein
+            chmod +x /usr/local/bin/lein
+            lein version
+      - restore_cache:
+          keys:
+          - v1-native-dependencies-{{ checksum "project.clj" }}
+          - v1-native-dependencies-
+      - run: lein with-profile +native deps
+      - save_cache:
+          paths:
+            - ~/.m2
+          key: v1-native-dependencies-{{ checksum "project.clj" }}
+      - run: script/build-native.sh
+      - run: script/native-smoke-test.sh
+      - store_artifacts:
+          path: target/native/buran
+          destination: buran
+
+workflows:
+  version: 2
+  build-and-test:
+    jobs:
+      - build
+      - native

@@ -245,6 +245,115 @@ Non-standard feed and entry elements are exposed as `:foreign-markup`, a vector 
 - `produce` accepts the same shape back (a vector of forms or `nil`; `[]` means no foreign markup).
 - Processing instructions and entity references are not preserved.
 
+## CLI (native binary)
+
+Buran also ships as a standalone native executable (`buran`) built with GraalVM Native Image. It starts in a few milliseconds and needs no JVM at runtime, while producing the same output as the Clojure library.
+
+### Install
+
+Download the archive for your platform from [GitHub Releases](https://github.com/alekseysotnikov/buran/releases):
+
+- `buran-<version>-linux-amd64.tar.gz`
+- `buran-<version>-linux-arm64.tar.gz`
+- `buran-<version>-macos-arm64.tar.gz`
+
+Extract it and put `buran` on your `PATH`:
+
+```bash
+tar -xzf buran-0.2.1-macos-arm64.tar.gz
+sudo mv buran /usr/local/bin/
+buran --version
+# buran 0.2.1
+```
+
+On macOS the binary is also available from the Homebrew tap:
+
+```bash
+brew install alekseysotnikov/buran/buran
+```
+
+There is no native Windows build in the first release; on Windows use WSL2 with the Linux amd64 archive. With the JVM you can run the same CLI from a checkout with `lein run -- <args>`.
+
+### Commands
+
+```
+Usage:
+  buran consume [SOURCE] [--full] [--json]
+  buran produce [SOURCE] [--to FILE] [--pretty|--compact]
+  buran convert [SOURCE] [--type FORMAT] [--to FILE] [--pretty|--compact]
+  buran --help | --version
+```
+
+`SOURCE` is:
+
+- omitted or `-` — read from stdin
+- `http(s)://...` — fetch over HTTP
+- anything else — read from a file
+
+| Command | Description |
+|---------|-------------|
+| `consume` | Parse a feed and print it as EDN (shrunk with `shrink` by default) |
+| `produce` | Read an EDN feed map from `SOURCE` (stdin, URL or file) and print XML |
+| `convert` | Parse a feed and re-emit it in another format |
+
+| Option | Description |
+|--------|-------------|
+| `--full` | `consume`: do not shrink empty values |
+| `--json` | `consume`: print JSON instead of EDN (keyword keys become strings, `#inst` dates become ISO-8601 strings) |
+| `--to FILE` | `produce`/`convert`: write XML to `FILE` instead of stdout |
+| `--type FORMAT` | `convert`: output feed type: `atom_1.0`, `atom_0.3`, `rss_2.0`, `rss_1.0`, `rss_0.94`, `rss_0.93`, `rss_0.92`, `rss_0.91U`, `rss_0.91N`, `rss_0.9` |
+| `--pretty` | Pretty-print XML (default) |
+| `--compact` | Do not pretty-print XML |
+| `-H`, `--header 'Name: Value'` | `consume`/`convert` over HTTP: add a request header (repeatable) |
+| `--lenient` | `consume`/`convert` over HTTP: lenient charset detection (default) |
+| `--strict` | `consume`/`convert` over HTTP: strict charset detection |
+| `--default-encoding ENC` | `consume`/`convert` over HTTP: fallback encoding |
+| `--debug` | Show stack traces on errors (or set `BURAN_DEBUG=1`) |
+| `-h`, `--help` | Show help |
+| `--version` | Show version |
+
+Exit codes: `0` on success, `1` for data/runtime errors (a single `buran: <message>` line on stderr), `2` for usage errors.
+
+### Examples
+
+```bash
+# Parse a local feed as EDN
+buran consume feed.xml
+
+# Read a feed from stdin and print JSON
+cat feed.xml | buran consume --json
+
+# Read an EDN feed map and write compact XML to a file
+buran produce feed.edn --compact --to out.xml
+
+# Convert Atom to RSS 2.0
+buran convert atom.xml --type rss_2.0
+
+# Fetch a URL with a custom header and convert it
+buran convert https://example.com/feed.xml -H 'Authorization: Bearer token' --type atom_1.0
+```
+
+### `consume-http` caveat
+
+URL sources use Buran's `consume-http`, which opens the URL with `java.net.URLConnection` and parses the response via ROME's `XmlReader`. Non-2xx responses fail with exit code `1`, redirects are followed by the default `URLConnection` behavior, and request headers can be added with `-H`. Charset detection defaults to lenient mode; use `--strict` or `--default-encoding ENC` to control it. As with the library, only fetch feeds you trust.
+
+### Building from source
+
+Native builds use Leiningen only (no extra build tooling). The build is pinned to **GraalVM 25.0.1**; `script/build-native.sh` refuses to run with any other GraalVM version.
+
+```bash
+script/build-native.sh          # outputs target/native/buran
+script/native-smoke-test.sh     # diffs native vs JVM over the full corpus
+script/gen-native-metadata.sh   # regenerates reachability metadata
+```
+
+- `script/build-native.sh` AOT-compiles `buran.cli` (`lein with-profile +native compile`) and runs `native-image` with `--no-fallback --initialize-at-build-time --enable-url-protocols=http,https -H:+AddAllCharsets -H:+ReportExceptionStackTraces -march=compatibility -Dburan.version=<version>`. The version in `buran --version` is read from `project.clj` and embedded at build time.
+- Reachability metadata for ROME/JDOM reflection is committed at `resources/META-INF/native-image/buran/buran/reachability-metadata.json` and picked up automatically from the classpath. Regenerate it with `script/gen-native-metadata.sh` whenever code paths that touch reflection or resources change.
+- `script/native-smoke-test.sh` compares the native binary against the JVM CLI over all fixtures × all 10 feed types × every command, file/stdin/stdout, HTTP cases served by a local `com.sun.net.httpserver.HttpServer` (no external network), and error paths, including exit codes and streams.
+- CircleCI runs the native build and smoke test on `ghcr.io/graalvm/native-image-community:25.0.1` and stores the binary as an artifact.
+- The GitHub Actions release workflow runs on `v<version>` tags (the tag must match `project.clj`), builds `buran-<version>-linux-amd64.tar.gz`, `buran-<version>-linux-arm64.tar.gz` and `buran-<version>-macos-arm64.tar.gz`, attaches them to the GitHub Release, and updates the `alekseysotnikov/homebrew-buran` tap formula (requires a `HOMEBREW_TAP_TOKEN` repository secret with write access to the tap).
+- The `:native` profile adds `org.slf4j/slf4j-nop` to silence SLF4J 2.x warnings for CLI builds; the published library jar and its dependencies are unchanged.
+
 ## ROME compatibility notes
 
 Buran uses ROME 2.1.2. Public function signatures and the feed data structure are unchanged, with these behavior notes:

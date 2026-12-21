@@ -8,3 +8,4 @@ pom.xml
 .lsp
 .lein-repl-history
 .clj-kondo
+dist
