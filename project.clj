@@ -4,7 +4,7 @@
   :license {:name "Apache License 2.0"
             :url  "https://www.apache.org/licenses/LICENSE-2.0.html"}
   :dependencies [[org.clojure/clojure "1.8.0"]
-                 [com.rometools/rome "1.12.0"]]
+                 [com.rometools/rome "2.1.2"]]
   :plugins [[lein-cloverage "1.1.1"]]
   :profiles {:uberjar {:aot :all}
              :linters {:dependencies [[org.clojure/clojure "1.10.0"]
