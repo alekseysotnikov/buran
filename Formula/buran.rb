@@ -7,24 +7,24 @@ class Buran < Formula
   on_macos do
     on_intel do
       url "https://github.com/alekseysotnikov/buran/releases/download/0.2.1/buran-0.2.1-macos-amd64.tar.gz"
-      sha256 "432e527c18e36551486fa8a08221b2d7a8e447d947bfe06f7b9fd6d55b63777f"
+      sha256 "bdb8f6288bcd231d72836f992d483760d4f09cf7963a6ceaf80fcd6dca06ef2e"
     end
 
     on_arm do
       url "https://github.com/alekseysotnikov/buran/releases/download/0.2.1/buran-0.2.1-macos-arm64.tar.gz"
-      sha256 "280e69ce090a968c3da1bbbeca00b8ef3f7dea8c9a2bb3b48bb3199532d2b7cf"
+      sha256 "bc69fc45dfaaac85e5cb7000685677eeaa099e1e17470247386a94e40a8c6b83"
     end
   end
 
   on_linux do
     on_intel do
       url "https://github.com/alekseysotnikov/buran/releases/download/0.2.1/buran-0.2.1-linux-amd64.tar.gz"
-      sha256 "09442ef11cfbdd34f8d42cc003548ff33bccc81dc266acdfc2fd1578c2857e94"
+      sha256 "8a8bedffccffa7f81009f133abba33505d5ba8208ad755cf9e736fe24b82243b"
     end
 
     on_arm do
       url "https://github.com/alekseysotnikov/buran/releases/download/0.2.1/buran-0.2.1-linux-arm64.tar.gz"
-      sha256 "628cf2f99dcd96932af025e3bc61e3331b71e6eb6804f0ea7dd970b91198368e"
+      sha256 "284f6cade90cb5657415cc8527d028fd1116802657d7361971f7cb6eff531946"
     end
   end
 
