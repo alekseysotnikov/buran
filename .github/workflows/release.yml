@@ -58,7 +58,7 @@ jobs:
       - name: Cache Maven dependencies
         uses: actions/cache@v6
         with:
-          path: ~/.m2/repository
+          path: /root/.m2/repository
           key: ${{ runner.os }}-${{ matrix.arch }}-m2-${{ hashFiles('project.clj') }}
           restore-keys: |
             ${{ runner.os }}-${{ matrix.arch }}-m2-
