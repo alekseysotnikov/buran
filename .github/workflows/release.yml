@@ -62,13 +62,6 @@ jobs:
           key: ${{ runner.os }}-${{ matrix.arch }}-m2-${{ hashFiles('project.clj') }}
           restore-keys: |
             ${{ runner.os }}-${{ matrix.arch }}-m2-
-      - name: Cache build output
-        uses: actions/cache@v6
-        with:
-          path: target
-          key: ${{ runner.os }}-${{ matrix.arch }}-target-${{ hashFiles('project.clj', 'src/**', 'resources/**', 'script/**') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ matrix.arch }}-target-
       - name: Install tools
         run: |
           if ! command -v git >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
@@ -116,13 +109,6 @@ jobs:
           key: ${{ runner.os }}-${{ matrix.arch }}-m2-${{ hashFiles('project.clj') }}
           restore-keys: |
             ${{ runner.os }}-${{ matrix.arch }}-m2-
-      - name: Cache build output
-        uses: actions/cache@v6
-        with:
-          path: target
-          key: ${{ runner.os }}-${{ matrix.arch }}-target-${{ hashFiles('project.clj', 'src/**', 'resources/**', 'script/**') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ matrix.arch }}-target-
       - uses: graalvm/setup-graalvm@v1
         with:
           java-version: '25.0.1'
@@ -137,6 +123,14 @@ jobs:
           "$HOME/.local/bin/lein" version
       - name: Build native binary
         run: script/build-native.sh
+      - name: Verify macOS minimum version
+        run: |
+          minos="$(vtool -show-build target/native/buran | awk '/minos/ {print $2; exit}')"
+          echo "macOS minimum version: ${minos}"
+          if [[ "$minos" != "14.0" ]]; then
+            echo "error: expected macOS minimum version 14.0, got: ${minos}" >&2
+            exit 1
+          fi
       - name: Run native smoke test
         run: script/native-smoke-test.sh
       - name: Package

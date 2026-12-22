@@ -34,13 +34,20 @@ CP="$(lein with-profile +native classpath)"
 mkdir -p target/classes target/native
 printf '%s' "$VERSION" > target/classes/buran-version.txt
 
+NATIVE_IMAGE_ARGS=(
+  --no-fallback
+  --initialize-at-build-time
+  --enable-url-protocols=http,https
+  -H:+AddAllCharsets
+  -H:+ReportExceptionStackTraces
+  -march=compatibility
+)
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  NATIVE_IMAGE_ARGS+=("-H:NativeLinkerOption=-mmacosx-version-min=14.0")
+fi
+
 native-image \
-  --no-fallback \
-  --initialize-at-build-time \
-  --enable-url-protocols=http,https \
-  -H:+AddAllCharsets \
-  -H:+ReportExceptionStackTraces \
-  -march=compatibility \
+  "${NATIVE_IMAGE_ARGS[@]}" \
   -Dburan.version="$VERSION" \
   -cp "$CP" \
   buran.cli \
