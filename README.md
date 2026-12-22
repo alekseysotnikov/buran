@@ -255,6 +255,7 @@ Download the archive for your platform from [GitHub Releases](https://github.com
 
 - `buran-<version>-linux-amd64.tar.gz`
 - `buran-<version>-linux-arm64.tar.gz`
+- `buran-<version>-macos-amd64.tar.gz`
 - `buran-<version>-macos-arm64.tar.gz`
 
 Extract it and put `buran` on your `PATH`:
@@ -266,7 +267,7 @@ buran --version
 # buran 0.2.1
 ```
 
-The binary is also available from Homebrew (`Formula/buran.rb` in this repository; supported on macOS arm64 and Linux amd64/arm64). Tap this repository explicitly first:
+The binary is also available from Homebrew (`Formula/buran.rb` in this repository; supported on macOS amd64/arm64 and Linux amd64/arm64). Tap this repository explicitly first:
 
 ```bash
 brew tap alekseysotnikov/buran https://github.com/alekseysotnikov/buran
@@ -353,7 +354,7 @@ script/gen-native-metadata.sh   # regenerates reachability metadata
 - Reachability metadata for ROME/JDOM reflection is committed at `resources/META-INF/native-image/buran/buran/reachability-metadata.json` and picked up automatically from the classpath. Regenerate it with `script/gen-native-metadata.sh` whenever code paths that touch reflection or resources change.
 - `script/native-smoke-test.sh` compares the native binary against the JVM CLI over all fixtures × all 10 feed types × every command, file/stdin/stdout, HTTP cases served by a local `com.sun.net.httpserver.HttpServer` (no external network), and error paths, including exit codes and streams.
 - CircleCI runs the native build and smoke test on `ghcr.io/graalvm/native-image-community:25.0.1` and stores the binary as an artifact.
-- The GitHub Actions release workflow runs on bare `<version>` tags (the tag must match `project.clj`), e.g. `0.2.1`, and can also be started manually with `gh workflow run release.yml --ref master` (uses the version from `project.clj`). It builds `buran-<version>-linux-amd64.tar.gz`, `buran-<version>-linux-arm64.tar.gz` and `buran-<version>-macos-arm64.tar.gz`, attaches them to the GitHub Release for that tag (creating it if needed, or uploading to an existing release), and commits the generated `Formula/buran.rb` to `master` using `GITHUB_TOKEN`.
+- The GitHub Actions release workflow runs on bare `<version>` tags (the tag must match `project.clj`), e.g. `0.2.1`, and can also be started manually with `gh workflow run release.yml --ref master` (uses the version from `project.clj`). It builds `buran-<version>-linux-amd64.tar.gz`, `buran-<version>-linux-arm64.tar.gz`, `buran-<version>-macos-amd64.tar.gz` and `buran-<version>-macos-arm64.tar.gz`, attaches them to the GitHub Release for that tag (creating it if needed, or uploading to an existing release), and commits the generated `Formula/buran.rb` to `master` using `GITHUB_TOKEN`.
 - The `:native` profile adds `org.slf4j/slf4j-nop` to silence SLF4J 2.x warnings for CLI builds; the published library jar and its dependencies are unchanged.
 
 ## ROME compatibility notes
