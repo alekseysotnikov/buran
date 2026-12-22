@@ -694,3 +694,49 @@
                                :allow-doctypes  true
                                :throw-exception true})
                      [:info :title]))))))
+
+
+(deftest compact-timezone-offset
+  (let [xml    (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                    "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+                    "<title>Feed</title><id>urn:feed</id>"
+                    "<entry><title>Entry</title>"
+                    "<updated>2005-07-19T17:00:42+0230</updated>"
+                    "</entry></feed>")
+        parsed (consume xml)]
+    (is (= #inst "2005-07-19T14:30:42.000-00:00"
+           (-> parsed :entries first :updated-date)))))
+
+
+(deftest rfc822-english-dates-with-non-us-locale
+  (let [rss-with-date #(str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                            "<rss version=\"2.0\"><channel><title>Feed</title>"
+                            "<item><title>Entry</title>"
+                            "<pubDate>" % "</pubDate></item></channel></rss>")
+        expected       #inst "1970-01-01T00:00:02.000-00:00"]
+    (testing "English RFC 822 date falls back to US locale"
+      (is (= expected
+             (-> (consume {:from   (rss-with-date "Thu, 01 Jan 1970 00:00:02 GMT")
+                           :locale java.util.Locale/ITALIAN})
+                 :entries first :published-date))))
+    (testing "localized RFC 822 date still parses with given locale"
+      (is (= expected
+             (-> (consume {:from   (rss-with-date "gio, 01 gen 1970 00:00:02 GMT")
+                           :locale java.util.Locale/ITALIAN})
+                 :entries first :published-date))))))
+
+
+(deftest atom-03-base64-content-whitespace
+  (let [xml    (str "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                    "<feed version=\"0.3\" xmlns=\"http://purl.org/atom/ns#\">\n"
+                    "<title>Feed</title>\n"
+                    "<modified>2000-01-01T00:00:00Z</modified>\n"
+                    "<entry><title>Entry</title><id>urn:entry</id>\n"
+                    "<issued>2000-01-01T00:00:00Z</issued>\n"
+                    "<modified>2000-01-01T00:00:00Z</modified>\n"
+                    "<content type=\"text/html\" mode=\"base64\">\n"
+                    "      RXhhbXBs\n      ZSA8Yj5B\n      dG9tPC9i\n      Pg==\n"
+                    "</content></entry></feed>\n")
+        parsed (consume xml)]
+    (is (= "Example <b>Atom</b>"
+           (-> parsed :entries first :contents first :value)))))

@@ -18,10 +18,10 @@ Buran can be used as an aggregator for various feed formats, converting them int
 ## Quick Start
 ````clojure
 ;; Add to deps.edn
-{:deps {buran/buran {:mvn/version "0.2.1"}}}
+{:deps {buran/buran {:mvn/version "0.2.2"}}}
 
 ;; Or to project.clj
-[buran "0.2.1"]
+[buran "0.2.2"]
 
 ;; In your namespace
 (ns your.app
@@ -37,6 +37,8 @@ Buran can be used as an aggregator for various feed formats, converting them int
 ## Usage
 
 Regardless of the feed format you are working with and whether you want to consume or produce a new feed, Buran uses the same data structure every time. Buran's API is concise, with functions such as `consume`, `consume-http`, `produce`, and some helpers to manipulate feeds, including `combine-feeds`, `filter-entries`, `sort-entries-by` and `shrink`. The basic workflow involves passing the data structure to the API functions repeatedly. See [Basic API Reference](#basic-api-reference) and [Feed helpers](#feed-helpers) for details.
+
+Buran is also available as a standalone native binary (`buran`); see [CLI (native binary)](#cli-native-binary).
 
 ### examples
 
@@ -279,10 +281,9 @@ Download the archive for your platform from [GitHub Releases](https://github.com
 Extract it and put `buran` on your `PATH`:
 
 ```bash
-tar -xzf buran-0.2.1-macos-arm64.tar.gz
+tar -xzf buran-0.2.2-macos-arm64.tar.gz
 sudo mv buran /usr/local/bin/
 buran --version
-# buran 0.2.1
 ```
 
 The binary is also available from Homebrew (`Formula/buran.rb` in this repository; supported on macOS amd64/arm64 and Linux amd64/arm64). Tap this repository explicitly first:
@@ -377,11 +378,12 @@ script/gen-native-metadata.sh   # regenerates reachability metadata
 
 ## ROME compatibility notes
 
-Buran uses ROME 2.1.2. Public function signatures and the feed data structure are unchanged, with these behavior notes:
+Buran uses ROME 2.2.0. Public function signatures and the feed data structure are unchanged, with these behavior notes:
 
 - Atom 1.0 `:info :link` keeps the pre-2.x semantics: it is the first `rel="alternate"` link (or a link with omitted/blank `rel`), not the first `rel="self"` link. `:info :links` still contains all links.
 - ROME limits each parsed document to 100 distinct namespace prefix/URI declarations by default. To raise or disable this limit (negative value), add a `rome.properties` file to the classpath with `xml.namespaces.max=<n>`.
 - Inherited ROME fixes include XML-healer DoS protection, isolated parser features for `:allow-doctypes` (including on Java 25), date parsing corrections, skipping empty RSS 0.92 categories, stylesheet processing instructions, and `length="0"` for zero-length RSS enclosures.
+- ROME 2.2.0 adds parsing of compact numeric timezone offsets (for example `+0230`), falls back to US locale when parsing RFC 822 dates with English names under a non-US `:locale`, and decodes Atom 0.3 `mode="base64"` content containing line breaks or indentation.
 - `:style-sheet` is now emitted when producing feeds.
 - `slf4j-api` is upgraded to 2.0.x; applications providing an SLF4J binding should use a compatible 2.x provider.
 

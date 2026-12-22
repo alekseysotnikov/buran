@@ -1,11 +1,11 @@
-(defproject buran "0.2.1"
+(defproject buran "0.2.2"
   :description "Bidirectional, data-driven RSS/Atom feed consumer, producer and feeds aggregator"
   :url "https://github.com/alekseysotnikov/buran"
   :main buran.cli
   :license {:name "MIT License"
             :url  "https://opensource.org/licenses/MIT"}
   :dependencies [[org.clojure/clojure "1.8.0"]
-                 [com.rometools/rome "2.1.2"]]
+                 [com.rometools/rome "2.2.0"]]
   :plugins [[lein-cloverage "1.1.1"]]
   :profiles {:uberjar {:aot :all}
              :native  {:aot          [buran.cli]
