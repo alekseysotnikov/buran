@@ -274,8 +274,6 @@ brew trust alekseysotnikov/buran   # Homebrew 7+: trust the third-party tap
 brew install buran
 ```
 
-Do not run `brew install alekseysotnikov/buran/buran` without tapping first: Homebrew would try to clone a separate `alekseysotnikov/homebrew-buran` repository, which does not exist.
-
 There is no native Windows build in the first release; on Windows use WSL2 with the Linux amd64 archive. With the JVM you can run the same CLI from a checkout with `lein run -- <args>`.
 
 ### Commands
