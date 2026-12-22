@@ -16,7 +16,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: version
         run: |
           VERSION="$(sed -nE 's/^\(defproject[[:space:]]+buran[[:space:]]+"([^"]+)".*/\1/p' project.clj | head -n 1)"
@@ -54,16 +54,16 @@ jobs:
     steps:
       - name: Install git
         run: microdnf install -y git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Cache Maven dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-${{ matrix.arch }}-m2-${{ hashFiles('project.clj') }}
           restore-keys: |
             ${{ runner.os }}-${{ matrix.arch }}-m2-
       - name: Cache build output
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: target
           key: ${{ runner.os }}-${{ matrix.arch }}-target-${{ hashFiles('project.clj', 'src/**', 'resources/**', 'script/**') }}
@@ -91,7 +91,7 @@ jobs:
         run: |
           mkdir -p dist
           tar -czf "dist/buran-${VERSION}-linux-${{ matrix.arch }}.tar.gz" -C target/native buran
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: buran-linux-${{ matrix.arch }}
           path: dist/*.tar.gz
@@ -108,16 +108,16 @@ jobs:
             runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Cache Maven dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-${{ matrix.arch }}-m2-${{ hashFiles('project.clj') }}
           restore-keys: |
             ${{ runner.os }}-${{ matrix.arch }}-m2-
       - name: Cache build output
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: target
           key: ${{ runner.os }}-${{ matrix.arch }}-target-${{ hashFiles('project.clj', 'src/**', 'resources/**', 'script/**') }}
@@ -145,7 +145,7 @@ jobs:
         run: |
           mkdir -p dist
           tar -czf "dist/buran-${VERSION}-macos-${{ matrix.arch }}.tar.gz" -C target/native buran
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: buran-macos-${{ matrix.arch }}
           path: dist/*.tar.gz
@@ -157,8 +157,8 @@ jobs:
       VERSION: ${{ needs.meta.outputs.version }}
       TAG: ${{ needs.meta.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -174,7 +174,7 @@ jobs:
           mkdir -p dist
           lein jar
           cp "target/buran-${VERSION}.jar" dist/
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
@@ -197,7 +197,7 @@ jobs:
       VERSION: ${{ needs.meta.outputs.version }}
       TAG: ${{ needs.meta.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: master
           token: ${{ secrets.GITHUB_TOKEN }}
