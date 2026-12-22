@@ -19,8 +19,7 @@
                                    :username      :env/CLOJARS_USERNAME
                                    :password      :env/CLOJARS_TOKEN}}
   :test-selectors {:integration :integration}
-  :aliases {"deploy"           ["deploy" "clojars"]
-            "kibit"            ["with-profile" "+linters" "kibit"]
+  :aliases {"kibit"            ["with-profile" "+linters" "kibit"]
             "eastwood"         ["with-profile" "+linters" "eastwood" "{:continue-on-exception true :namespaces [:source-paths]}"]
             "kondo"            ["with-profile" "+linters" "run" "-m" "clj-kondo.main" "--lint" "src"]
             "integration-test" ["test" ":integration"]})

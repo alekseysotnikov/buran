@@ -52,4 +52,4 @@ jobs:
             echo "Version ${VERSION} is already published on Clojars"
             exit 0
           fi
-          lein deploy
+          lein deploy clojars
