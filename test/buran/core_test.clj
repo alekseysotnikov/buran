@@ -2,7 +2,10 @@
   (:require
     [buran.core :refer :all]
     [clojure.test :refer :all])
-  (:import [java.io ByteArrayInputStream File StringWriter]))
+  (:import [com.sun.net.httpserver HttpExchange HttpHandler HttpServer]
+           [java.io ByteArrayInputStream File FileOutputStream StringWriter]
+           [java.net InetSocketAddress URL]
+           [java.nio.charset StandardCharsets]))
 
 
 (def short-feed {:info    {:feed-type "atom_1.0"
@@ -12,6 +15,47 @@
 
 
 (def short-feed-str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\r\n  <title>Feed title</title>\r\n  <subtitle />\r\n  <entry>\r\n    <title>Entry title</title>\r\n    <author>\r\n      <name />\r\n    </author>\r\n    <summary>entry description</summary>\r\n  </entry>\r\n</feed>\r\n")
+
+
+(def ^:private unicode-title (str "caf" \u00e9))
+
+
+(def ^:private latin1-misdecoded-title (str "caf" \u00c3 \u00a9))
+
+
+(def ^:private unicode-feed-str
+  (str "<?xml version=\"1.0\"?>"
+       "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+       "<title>" unicode-title "</title>"
+       "<entry><title>E</title></entry></feed>"))
+
+
+(defn- write-http-response
+  [^HttpExchange exchange content-type body]
+  (let [headers (.getResponseHeaders exchange)
+        bytes   (.getBytes ^String body StandardCharsets/UTF_8)]
+    (when content-type
+      (.set headers "Content-Type" ^String content-type))
+    (.sendResponseHeaders exchange 200 (alength bytes))
+    (with-open [os (.getResponseBody exchange)]
+      (.write os bytes))))
+
+
+(defn- with-http-server
+  [path handler f]
+  (let [^HttpServer server (HttpServer/create (InetSocketAddress. "127.0.0.1" 0) 0)]
+    (.createContext server path
+                    (reify HttpHandler
+                      (handle [_ exchange]
+                        (try
+                          (handler exchange)
+                          (finally
+                            (.close ^HttpExchange exchange))))))
+    (.start server)
+    (try
+      (f (str "http://127.0.0.1:" (.getPort (.getAddress server)) path))
+      (finally
+        (.stop server 0)))))
 
 
 (deftest produce-feed
@@ -70,6 +114,21 @@
                   :l [{:a []}]}))))
 
 
+(deftest shrink-preserves-false-and-drops-empty-sets
+  (is (= {:flag   false
+          :nested {:ok false}
+          :items  [false 1]
+          :k      "abc"}
+         (shrink {:flag          false
+                  :nested        {:ok false :empty nil}
+                  :items         [false 1 nil "" []]
+                  :empty-set     #{}
+                  :set-with-nils #{nil}
+                  :k             "abc"})))
+  (is (= #{false 1}
+         (shrink #{false 1 nil "" #{}}))))
+
+
 (deftest combine-feeds-test
   (is (= {:info    {:feed-type "atom_1.0"
                     :title     "Feed title"}
@@ -92,9 +151,91 @@
   (is (= short-feed (shrink (consume {:from short-feed-str})))))
 
 
+(deftest consume-from-input-stream
+  (testing "from InputStream"
+    (is (= short-feed (shrink (consume {:from (ByteArrayInputStream. (.getBytes short-feed-str "UTF-8"))})))))
+  (testing "from a thunk returning InputStream"
+    (is (= short-feed (shrink (consume {:from #(ByteArrayInputStream. (.getBytes short-feed-str "UTF-8"))}))))))
+
+
 (deftest consume-http-test
   (testing "from input stream"
     (is (= short-feed (shrink (consume-http {:from (ByteArrayInputStream. (.getBytes short-feed-str))}))))))
+
+
+(deftest consume-http-file-charset-options
+  (let [file (File. "target/unicode-feed.xml")]
+    (with-open [out (FileOutputStream. file)]
+      (.write out (.getBytes ^String unicode-feed-str StandardCharsets/UTF_8)))
+    (testing "File source honors :default-encoding"
+      (is (= unicode-title
+             (get-in (consume-http {:from file :default-encoding "UTF-8"})
+                     [:info :title])))
+      (is (not= unicode-title
+                (get-in (consume-http {:from file})
+                        [:info :title]))))))
+
+
+(deftest consume-http-url-charset-options
+  (testing "URL sources honor :default-encoding"
+    (with-http-server "/feed.xml"
+      #(write-http-response % "application/xml" unicode-feed-str)
+      (fn [url]
+        (is (= unicode-title
+               (get-in (consume-http {:from url :default-encoding "UTF-8"})
+                       [:info :title])))
+        (is (not= unicode-title
+                  (get-in (consume-http {:from url})
+                          [:info :title]))))))
+  (testing "URL sources honor :lenient"
+    (let [utf8-prolog-feed (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                                "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+                                "<title>" unicode-title "</title>"
+                                "<entry><title>E</title></entry></feed>")]
+      (with-http-server "/strict.xml"
+        #(write-http-response % "application/xml; charset=ISO-8859-1" utf8-prolog-feed)
+        (fn [url]
+          (is (= unicode-title
+                 (get-in (consume-http {:from url})
+                         [:info :title])))
+          (is (= latin1-misdecoded-title
+                 (get-in (consume-http {:from url :lenient false})
+                         [:info :title]))))))))
+
+
+(deftest consume-http-url-headers
+  (with-http-server "/header.xml"
+    (fn [^HttpExchange exchange]
+      (if (= "yes" (.getFirst (.getRequestHeaders exchange) "X-Test"))
+        (write-http-response exchange "application/atom+xml; charset=UTF-8" short-feed-str)
+        (.sendResponseHeaders exchange 400 -1)))
+    (fn [url]
+      (doseq [from [url (URL. url)]]
+        (is (= "Feed title"
+               (get-in (consume-http {:from from :headers {"X-Test" "yes"}})
+                       [:info :title])))))))
+
+
+(deftest consume-http-input-stream-content-type
+  (let [stream       #(ByteArrayInputStream. (.getBytes ^String unicode-feed-str StandardCharsets/UTF_8))
+        content-type "application/atom+xml; charset=UTF-8"]
+    (testing "top-level :content-type"
+      (is (= unicode-title
+             (get-in (consume-http {:from (stream) :content-type content-type})
+                     [:info :title]))))
+    (testing "content type in :headers with keyword, string and mixed-case keys"
+      (doseq [headers [{:content-type content-type}
+                       {"Content-Type" content-type}
+                       {"content-type" content-type}]]
+        (is (= unicode-title
+               (get-in (consume-http {:from (stream) :headers headers})
+                       [:info :title])))))
+    (testing "top-level :content-type wins over :headers"
+      (is (not= unicode-title
+                (get-in (consume-http {:from (stream)
+                                       :content-type "application/atom+xml; charset=US-ASCII"
+                                       :headers {"Content-Type" content-type}})
+                        [:info :title]))))))
 
 
 (deftest negative-consume-http

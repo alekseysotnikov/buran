@@ -2,8 +2,8 @@
   :description "Bidirectional, data-driven RSS/Atom feed consumer, producer and feeds aggregator"
   :url "https://github.com/alekseysotnikov/buran"
   :main buran.cli
-  :license {:name "Apache License 2.0"
-            :url  "https://www.apache.org/licenses/LICENSE-2.0.html"}
+  :license {:name "MIT License"
+            :url  "https://opensource.org/licenses/MIT"}
   :dependencies [[org.clojure/clojure "1.8.0"]
                  [com.rometools/rome "2.1.2"]]
   :plugins [[lein-cloverage "1.1.1"]]

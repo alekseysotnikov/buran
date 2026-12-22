@@ -1,8 +1,8 @@
 (ns buran.core
   (:require [buran.data :refer [feed->clj clj->feed]])
   (:import [com.rometools.rome.io SyndFeedInput WireFeedOutput XmlReader]
-           [java.io File FileWriter InputStream StringReader Writer]
-           [java.net URL]
+           [java.io File FileInputStream FileWriter InputStream StringReader Writer]
+           [java.net HttpURLConnection URL URLConnection]
            [java.util List Locale]
            [org.jdom2 Content Element Text]
            [org.jdom2.output Format Format$TextMode XMLOutputter]
@@ -25,13 +25,15 @@
 (defn consume
   "
   source - either a map with options or a feed as String
-  from  - String, File, Reader, W3C DOM document, JDOM document, W3C SAX InputSource
+  from  - String (raw XML), File, Reader, InputStream, W3C DOM document,
+          JDOM document, W3C SAX InputSource, or a zero-arg function returning one
   validate - indicates if the input should be validated
   locale - java.util.Locale
   xml-healer-on - Healing trims leading chars from the stream (empty spaces and comments) until the XML prolog.
                   Healing resolves HTML entities (from literal to code number) in the reader.
                   The healing is done only with the File and Reader.
   allow-doctypes - you should only activate it when the feeds that you process are absolutely trustful
+  throw-exception - if false (default), return {:message string :error Throwable} on error
   "
   [{:keys [from validate locale xml-healer-on allow-doctypes throw-exception]
     :as   source
@@ -41,16 +43,52 @@
            allow-doctypes  false
            throw-exception false}}]
   (with-exception throw-exception
-    (let [from     (if (string? source)
-                     (StringReader. source)
-                     (cond
-                       (fn? from)     (from)
-                       (string? from) (StringReader. from)))
+    (let [from     (cond
+                     (string? source) source
+                     (fn? from)       (from)
+                     :else            from)
+          from     (cond
+                     (string? from)               (StringReader. from)
+                     (instance? InputStream from) (XmlReader. ^InputStream from)
+                     :else                        from)
           consumer (doto
                      (SyndFeedInput. validate locale)
                      (.setAllowDoctypes allow-doctypes)
                      (.setXmlHealerOn xml-healer-on))]
       (feed->clj (.build consumer from)))))
+
+
+(defn- content-type-header
+  [headers]
+  (some (fn [[k v]]
+          (when (and (or (keyword? k) (string? k))
+                     (.equalsIgnoreCase ^String (name k) "content-type"))
+            v))
+        headers))
+
+
+(defn- set-request-headers!
+  [^URLConnection conn headers]
+  (let [^Package pkg (.getPackage XmlReader)
+        title   (when pkg (.getImplementationTitle pkg))
+        version (when pkg (.getImplementationVersion pkg))]
+    (.setRequestProperty conn "User-Agent"
+                         (if (and title version)
+                           (str title "/" version)
+                           "ROME")))
+  (doseq [[k v] headers]
+    (.setRequestProperty conn ^String k ^String v)))
+
+
+(defn- url-reader
+  [^URLConnection conn headers lenient default-encoding]
+  (when (instance? HttpURLConnection conn)
+    (set-request-headers! conn headers))
+  (let [content-type (.getContentType conn)
+        stream       (.getInputStream conn)]
+    (if (or (instance? HttpURLConnection conn) content-type)
+      (XmlReader. ^InputStream stream ^String content-type (boolean lenient) ^String default-encoding)
+      (XmlReader. ^InputStream stream (boolean lenient) ^String default-encoding))))
 
 
 (defn- http-reader
@@ -59,15 +97,19 @@
   headers - request's HTTP headers map
   lenient - indicates if the charset encoding detection should be relaxed
   default-encoding - UTF-8, UTF-16, UTF-16BE, UTF-16LE, CP1047, US-ASCII
+  content-type - optional Content-Type override for InputStream sources
   "
-  [{:keys [from headers lenient default-encoding]
+  [{:keys [from headers lenient default-encoding content-type]
     :or   {default-encoding "US-ASCII"
            lenient          true}}]
   (condp instance? from
-    String      (XmlReader. (.openConnection (URL. from)) headers)
-    URL         (XmlReader. (.openConnection from) headers)
-    File        (XmlReader. from)
-    InputStream (XmlReader. from (:content-type headers) lenient default-encoding)))
+    String      (url-reader (.openConnection (URL. from)) headers lenient default-encoding)
+    URL         (url-reader (.openConnection ^URL from) headers lenient default-encoding)
+    File        (XmlReader. ^InputStream (FileInputStream. ^File from) (boolean lenient) ^String default-encoding)
+    InputStream (XmlReader. ^InputStream from
+                            ^String (or content-type (content-type-header headers))
+                            (boolean lenient)
+                            ^String default-encoding)))
 
 
 (defn consume-http [request]
@@ -209,20 +251,21 @@
 
 
 (defn shrink
-  "Removes from `x` any empty sequential or nil values"
+  "Removes from `x` any nil, empty string, or empty collection values"
   [x]
   (cond
     (map? x) (not-empty
                (reduce-kv
                  (fn [s k v]
                    (let [v' (shrink v)]
-                     (cond-> s
-                       v' (assoc k v'))))
+                     (if (some? v')
+                       (assoc s k v')
+                       s)))
                  (empty x)
                  x))
 
     (string? x) (not-empty x)
 
-    (sequential? x) (not-empty (into (empty x) (keep shrink x)))
+    (or (sequential? x) (set? x)) (not-empty (into (empty x) (keep shrink x)))
 
     :else x))

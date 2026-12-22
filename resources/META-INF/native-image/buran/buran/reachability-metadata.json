@@ -4,10 +4,217 @@
       "type": "boolean[]"
     },
     {
+      "type": "buran.cli$eval1",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
       "type": "buran.cli__init"
     },
     {
-      "type": "buran.core__init"
+      "type": "buran.core$combine_feeds",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$consume",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$consume_http",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$content_type_header",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$content_walker",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$escape_text",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$eval13",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$eval15",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$eval3",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$eval7",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$filter_entries",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$fn__64",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$http_reader",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$output_format",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$produce",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$set_request_headers_BANG_",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$shrink",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$simple_walker",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$sort_entries_by",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$url_reader",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$with_exception",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core$xml_outputter",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "buran.core.proxy$org.jdom2.output.support.AbstractXMLOutputProcessor$ff19274a"
     },
     {
       "type": "buran.data__init"
@@ -154,6 +361,9 @@
       "type": "clojure.lang.IKVReduce"
     },
     {
+      "type": "clojure.lang.IObj"
+    },
+    {
       "type": "clojure.lang.IPersistentCollection"
     },
     {
@@ -193,10 +403,16 @@
       "type": "clojure.lang.LineNumberingPushbackReader"
     },
     {
+      "type": "clojure.lang.LockingTransaction"
+    },
+    {
       "type": "clojure.lang.Murmur3"
     },
     {
       "type": "clojure.lang.Namespace"
+    },
+    {
+      "type": "clojure.lang.Numbers"
     },
     {
       "type": "clojure.lang.PersistentHashMap"
@@ -254,6 +470,9 @@
           "parameterTypes": []
         }
       ]
+    },
+    {
+      "type": "com.rometools.rome.feed.WireFeed"
     },
     {
       "type": "com.rometools.rome.feed.module.DCModuleImpl",
@@ -614,16 +833,7 @@
       "type": "com.rometools.rome.io.WireFeedOutput"
     },
     {
-      "type": "com.rometools.rome.io.XmlReader",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": [
-            "java.net.URLConnection",
-            "java.util.Map"
-          ]
-        }
-      ]
+      "type": "com.rometools.rome.io.XmlReader"
     },
     {
       "type": "com.rometools.rome.io.impl.Atom03Generator",
@@ -899,10 +1109,32 @@
       "type": "java.io.FileInputStream"
     },
     {
+      "type": "java.io.FileNotFoundException",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
       "type": "java.io.FileOutputStream"
     },
     {
       "type": "java.io.FileWriter"
+    },
+    {
+      "type": "java.io.IOException",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
     },
     {
       "type": "java.io.InputStream"
@@ -950,6 +1182,12 @@
       "type": "java.lang.Double"
     },
     {
+      "type": "java.lang.Exception"
+    },
+    {
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
       "type": "java.lang.Iterable"
     },
     {
@@ -963,6 +1201,9 @@
     },
     {
       "type": "java.lang.Object[]"
+    },
+    {
+      "type": "java.lang.Package"
     },
     {
       "type": "java.lang.StackTraceElement"
@@ -1012,6 +1253,9 @@
       "type": "java.math.BigInteger"
     },
     {
+      "type": "java.net.HttpURLConnection"
+    },
+    {
       "type": "java.net.InetAddress"
     },
     {
@@ -1031,6 +1275,9 @@
     },
     {
       "type": "java.net.URL"
+    },
+    {
+      "type": "java.net.URLConnection"
     },
     {
       "type": "java.net.URLDecoder"

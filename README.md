@@ -36,7 +36,7 @@ Buran can be used as an aggregator for various feed formats, converting them int
 ````
 ## Usage
 
-Regardless of the feed format you are working with and whether you want to consume or produce a new feed, Buran uses the same data structure every time. Buran's API is concise, with functions such as `consume`, `consume-http`, `produce`, and some helpers to manipulate feeds, including `combine-feeds`, `filter-entries`, `sort-entries-by` and `shrink`. The basic workflow involves passing the data structure to the API functions repeatedly. See the documentation for [Various options](#various-options) and details.
+Regardless of the feed format you are working with and whether you want to consume or produce a new feed, Buran uses the same data structure every time. Buran's API is concise, with functions such as `consume`, `consume-http`, `produce`, and some helpers to manipulate feeds, including `combine-feeds`, `filter-entries`, `sort-entries-by` and `shrink`. The basic workflow involves passing the data structure to the API functions repeatedly. See [Basic API Reference](#basic-api-reference) and [Feed helpers](#feed-helpers) for details.
 
 ### examples
 
@@ -147,8 +147,8 @@ Parse a feed from string, file, reader, or other sources.
 (consume "<?xml version=\"1.0\"?><feed>...</feed>")
 
 ;; With options
-(consume {:from             (java.io.File. "~/feed.xml") 
-                                        ; String, File, Reader, W3C DOM document, JDOM document, W3C SAX InputSource
+(consume {:from             (java.io.File. "/path/to/feed.xml")
+                                        ; String (raw XML), File, Reader, InputStream, W3C DOM document, JDOM document, W3C SAX InputSource, or fn returning one
           :validate         false       ; Indicates if the input should be validated
           :locale           (Locale/US) ; java.util.Locale
           :xml-healer-on    true        ; Healing trims leading chars from the stream (empty spaces and comments) until the XML prolog.
@@ -160,12 +160,12 @@ Parse a feed from string, file, reader, or other sources.
 ````
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `:from` | String, File, Reader, InputStream, W3C DOM, JDOM, SAX InputSource | **required** | Source to parse |
+| `:from` | String, File, Reader, InputStream, W3C DOM, JDOM, SAX InputSource, fn | **required** | Source to parse (`String` is raw XML, not a path) |
 | `:validate` | boolean | `false` | Validate XML against DTD/schema |
 | `:locale` | `java.util.Locale` | `(Locale/US)` | Locale for parsing |
-| `:xml-healer-on` | boolean | `true` | Trim whitespace/comments before XML prolog; resolve HTML entities |
+| `:xml-healer-on` | boolean | `true` | Trim whitespace/comments before XML prolog; resolve HTML entities (File and Reader sources only) |
 | `:allow-doctypes` | boolean | `false` | Allow DOCTYPE declarations (⚠️ security risk - only for trusted sources) |
-| `:throw-exception` | boolean | `false` | If `false`, return error map; if `true`, throw exception |
+| `:throw-exception` | boolean | `false` | If `false`, return `{:message string :error Throwable}` on error; if `true`, throw exception |
 
 #### `consume-http`
 Fetch and parse a feed over HTTP.
@@ -180,6 +180,7 @@ Fetch and parse a feed over HTTP.
                :headers          {"X-Header" "Value"} ; Request's HTTP headers map
                :lenient          true                 ; Indicates if the charset encoding detection should be relaxed
                :default-encoding "US-ASCII"           ; Supports: UTF-8, UTF-16, UTF-16BE, UTF-16LE, CP1047, US-ASCII
+               :content-type     "application/atom+xml; charset=UTF-8" ; InputStream Content-Type override (optional)
                ... 
                + All options applied to a (consume) call.
               })
@@ -188,12 +189,12 @@ Fetch and parse a feed over HTTP.
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `:from` | String URL, `java.net.URL`, File, InputStream | **required** | URL or source to fetch |
-| `:headers` | map | `{}` | HTTP headers (e.g., `{"User-Agent" "MyApp"}`) |
+| `:headers` | map | `{}` | HTTP headers (e.g., `{"User-Agent" "MyApp"}`); for `InputStream`, a case-insensitive `:content-type` / `"Content-Type"` / `"content-type"` entry supplies the content type |
 | `:lenient` | boolean | `true` | Relaxed charset encoding detection |
 | `:default-encoding` | String | `"US-ASCII"` | Fallback encoding: `UTF-8`, `UTF-16`, `UTF-16BE`, `UTF-16LE`, `CP1047`, `US-ASCII` |
-| `:content-type` | String | `nil` | Override Content-Type header (used with InputStream) |
+| `:content-type` | String | `nil` | Content-Type override for InputStream sources (takes precedence over `:headers`) |
 
-*Beware!* ```consume-http``` from either http url string or URL is rudimentary and works only for simplest cases. For instance, it does not follow HTTP 302 redirects.
+*Beware!* ```consume-http``` from either http url string or URL is rudimentary and works only for simplest cases. It uses `java.net.URLConnection` and ROME defaults: same-protocol redirects are followed automatically, while cross-protocol redirects may not be, and non-2xx responses fail.
 Please consider using a separate library like [clj-http](https://github.com/dakrone/clj-http) or [http-kit](http://www.http-kit.org/client.html) for fetching the feed.
 
 
@@ -221,12 +222,28 @@ Generate RSS/Atom feed as string, file, or DOM.
 | `:feed` | map | `nil` (uses argument as feed) | Feed data structure to generate |
 | `:to` | `:string`, `:w3cdom`, `:jdom`, String (file path), File, Writer | `:string` | Output destination |
 | `:pretty-print` | boolean | `true` | Pretty-print XML output |
-| `:throw-exception` | boolean | `false` | If `false`, return error map; if `true`, throw exception |
+| `:throw-exception` | boolean | `false` | If `false`, return `{:message string :error Throwable}` on error; if `true`, throw exception |
 
 #### `shrink`
-Remove nil values and empty collections from feed data.
+Remove `nil` values, empty strings, and empty collections (maps, sequences/vectors, and sets) from feed data. `false` values are kept.
 ```clojure
 (shrink feed)
+```
+
+### Feed helpers
+
+Buran includes helpers that operate on feed data structures:
+
+- `(combine-feeds feed & feeds)` — combines entries from all feeds into the first feed.
+- `(filter-entries pred feed)` — keeps only entries for which `(pred entry)` is truthy.
+- `(sort-entries-by keyfn feed)` / `(sort-entries-by keyfn comp feed)` — sorts entries by `keyfn`, optionally using comparator `comp`.
+
+```clojure
+(-> feed
+    (filter-entries #(= "Clojure" (:author %)))
+    (sort-entries-by :published-date))
+
+(combine-feeds feed-a feed-b)
 ```
 
 ### Foreign markup
@@ -339,7 +356,7 @@ buran convert https://example.com/feed.xml -H 'Authorization: Bearer token' --ty
 
 ### `consume-http` caveat
 
-URL sources use Buran's `consume-http`, which opens the URL with `java.net.URLConnection` and parses the response via ROME's `XmlReader`. Non-2xx responses fail with exit code `1`, redirects are followed by the default `URLConnection` behavior, and request headers can be added with `-H`. Charset detection defaults to lenient mode; use `--strict` or `--default-encoding ENC` to control it. As with the library, only fetch feeds you trust.
+URL sources use Buran's `consume-http`, which opens the URL with `java.net.URLConnection` and parses the response via ROME's `XmlReader`. Non-2xx responses fail with exit code `1`, same-protocol redirects are followed by the default `URLConnection` behavior (cross-protocol redirects may not be), and request headers can be added with `-H`. Charset detection defaults to lenient mode; use `--strict` or `--default-encoding ENC` to control it. As with the library, only fetch feeds you trust.
 
 ### Building from source
 
@@ -372,15 +389,7 @@ Buran uses ROME 2.1.2. Public function signatures and the feed data structure ar
 
 Roundtrip tests use offline snapshots of real RSS/Atom feeds in `test/buran/fixtures`.
 
-The full suite, including integration tests, runs with:
-
-`lein test`
-
-Run only the integration tests with:
-
-`lein integration-test`
-
-Integration tests use `^:integration` metadata and CI runs the complete suite with `lein test :all`.
+`lein test` and `lein test :all` both run the full suite, including integration tests; CI uses `lein test :all`. Run only the integration tests with `lein integration-test`.
 
 ## License
 

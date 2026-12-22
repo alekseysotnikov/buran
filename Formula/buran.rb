@@ -2,7 +2,7 @@ class Buran < Formula
   desc "RSS/Atom feed CLI (standalone native binary)"
   homepage "https://github.com/alekseysotnikov/buran"
   version "0.2.1"
-  license "Apache-2.0"
+  license "MIT"
 
   on_macos do
     on_intel do
