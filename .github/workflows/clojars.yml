@@ -1,0 +1,55 @@
+name: Clojars
+
+on:
+  push:
+    tags:
+      - '[0-9]*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version
+        id: version
+        run: |
+          VERSION="$(sed -nE 's/^\(defproject[[:space:]]+buran[[:space:]]+"([^"]+)".*/\1/p' project.clj | head -n 1)"
+          if [ -z "${VERSION}" ]; then
+            echo "error: could not read version from project.clj" >&2
+            exit 1
+          fi
+          if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF_NAME}" != "${VERSION}" ]; then
+            echo "error: tag ${GITHUB_REF_NAME} does not match project version ${VERSION}" >&2
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Leiningen
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://github.com/technomancy/leiningen/raw/stable/bin/lein -o "$HOME/.local/bin/lein"
+          chmod +x "$HOME/.local/bin/lein"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/lein" version
+      - name: Deploy to Clojars
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
+          CLOJARS_TOKEN: ${{ secrets.CLOJARS_TOKEN }}
+        run: |
+          if [ -z "${CLOJARS_USERNAME}" ] || [ -z "${CLOJARS_TOKEN}" ]; then
+            echo "::warning::CLOJARS_USERNAME and CLOJARS_TOKEN secrets are not set; skipping Clojars deploy"
+            exit 0
+          fi
+          if curl -fsSL https://clojars.org/api/artifacts/buran | jq -e --arg v "${VERSION}" '.recent_versions | any(.version == $v)' >/dev/null; then
+            echo "Version ${VERSION} is already published on Clojars"
+            exit 0
+          fi
+          lein deploy
