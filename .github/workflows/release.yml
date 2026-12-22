@@ -3,13 +3,41 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - '[0-9]*'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          VERSION="$(sed -nE 's/^\(defproject[[:space:]]+buran[[:space:]]+"([^"]+)".*/\1/p' project.clj | head -n 1)"
+          if [ -z "${VERSION}" ]; then
+            echo "error: could not read version from project.clj" >&2
+            exit 1
+          fi
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            if [ "${TAG}" != "${VERSION}" ]; then
+              echo "error: tag ${TAG} does not match project version ${VERSION}" >&2
+              exit 1
+            fi
+          else
+            TAG="${VERSION}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
   build-linux:
+    needs: meta
     strategy:
       fail-fast: false
       matrix:
@@ -44,12 +72,9 @@ jobs:
       - name: Run native smoke test
         run: script/native-smoke-test.sh
       - name: Package
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
         run: |
-          VERSION="$(sed -nE 's/^\(defproject[[:space:]]+buran[[:space:]]+"([^"]+)".*/\1/p' project.clj | head -n 1)"
-          if [ "v${VERSION}" != "${GITHUB_REF_NAME}" ]; then
-            echo "error: tag ${GITHUB_REF_NAME} does not match project version ${VERSION}" >&2
-            exit 1
-          fi
           mkdir -p dist
           tar -czf "dist/buran-${VERSION}-linux-${{ matrix.arch }}.tar.gz" -C target/native buran
       - uses: actions/upload-artifact@v4
@@ -58,6 +83,7 @@ jobs:
           path: dist/*.tar.gz
 
   build-macos:
+    needs: meta
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -78,12 +104,9 @@ jobs:
       - name: Run native smoke test
         run: script/native-smoke-test.sh
       - name: Package
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
         run: |
-          VERSION="$(sed -nE 's/^\(defproject[[:space:]]+buran[[:space:]]+"([^"]+)".*/\1/p' project.clj | head -n 1)"
-          if [ "v${VERSION}" != "${GITHUB_REF_NAME}" ]; then
-            echo "error: tag ${GITHUB_REF_NAME} does not match project version ${VERSION}" >&2
-            exit 1
-          fi
           mkdir -p dist
           tar -czf "dist/buran-${VERSION}-macos-arm64.tar.gz" -C target/native buran
       - uses: actions/upload-artifact@v4
@@ -92,8 +115,11 @@ jobs:
           path: dist/*.tar.gz
 
   release:
-    needs: [build-linux, build-macos]
+    needs: [meta, build-linux, build-macos]
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+      TAG: ${{ needs.meta.outputs.tag }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -104,44 +130,41 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ls -l dist
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" dist/*.tar.gz --clobber
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" dist/*.tar.gz --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" dist/*.tar.gz --generate-notes --verify-tag
+            gh release create "${TAG}" dist/*.tar.gz --generate-notes --verify-tag
           fi
 
   homebrew-tap:
-    needs: release
+    needs: [meta, release]
     runs-on: ubuntu-latest
     env:
-      HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      TAG: ${{ needs.meta.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: master
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Download release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p dist
-          gh release download "${GITHUB_REF_NAME}" --dir dist --pattern '*.tar.gz'
-      - name: Update Homebrew tap formula
+          gh release download "${TAG}" --dir dist --pattern '*.tar.gz'
+      - name: Update Homebrew formula
         run: |
-          if [ -z "${HOMEBREW_TAP_TOKEN}" ]; then
-            echo "::warning::HOMEBREW_TAP_TOKEN is not set; skipping Homebrew tap update"
-            exit 0
-          fi
-          VERSION="$(sed -nE 's/^\(defproject[[:space:]]+buran[[:space:]]+"([^"]+)".*/\1/p' project.clj | head -n 1)"
           SHA_MAC="$(sha256sum "dist/buran-${VERSION}-macos-arm64.tar.gz" | awk '{print $1}')"
           SHA_LINUX_AMD64="$(sha256sum "dist/buran-${VERSION}-linux-amd64.tar.gz" | awk '{print $1}')"
           SHA_LINUX_ARM64="$(sha256sum "dist/buran-${VERSION}-linux-arm64.tar.gz" | awk '{print $1}')"
-          git clone "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/alekseysotnikov/homebrew-buran.git" tap
-          mkdir -p tap/Formula
+          mkdir -p Formula
           sed \
             -e "s|VERSION|${VERSION}|g" \
             -e "s|SHA256_MACOS_ARM64|${SHA_MAC}|g" \
             -e "s|SHA256_LINUX_AMD64|${SHA_LINUX_AMD64}|g" \
             -e "s|SHA256_LINUX_ARM64|${SHA_LINUX_ARM64}|g" \
-            script/homebrew-buran.rb.tmpl > tap/Formula/buran.rb
-          cd tap
+            script/homebrew-buran.rb.tmpl > Formula/buran.rb
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add Formula/buran.rb
@@ -149,5 +172,5 @@ jobs:
             echo "Formula already up to date"
           else
             git commit -m "Update buran to ${VERSION}"
-            git push
+            git push origin HEAD:master
           fi
