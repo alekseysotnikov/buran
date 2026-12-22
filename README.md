@@ -38,9 +38,9 @@ Buran can be used as an aggregator for various feed formats, converting them int
 
 Regardless of the feed format you are working with and whether you want to consume or produce a new feed, Buran uses the same data structure every time. Buran's API is concise, with functions such as `consume`, `consume-http`, `produce`, and some helpers to manipulate feeds, including `combine-feeds`, `filter-entries`, `sort-entries-by` and `shrink`. The basic workflow involves passing the data structure to the API functions repeatedly. See [Basic API Reference](#basic-api-reference) and [Feed helpers](#feed-helpers) for details.
 
-Buran is also available as a standalone native binary (`buran`); see [CLI (native binary)](#cli-native-binary).
+Buran is also available as a [standalone native binary](#cli-native-binary).
 
-### examples
+### Examples
 
 Consume a feed from String
 ````clojure
@@ -270,6 +270,16 @@ Buran also ships as a standalone native executable (`buran`) built with GraalVM 
 
 ### Install
 
+#### Homebrew 
+Supported on macOS/Linux (amd64/arm64).
+
+```bash
+brew tap alekseysotnikov/buran https://github.com/alekseysotnikov/buran
+brew trust alekseysotnikov/buran   # Homebrew 7+: trust the third-party tap
+brew install buran
+```
+
+#### Download from GitHub
 Download the archive for your platform from [GitHub Releases](https://github.com/alekseysotnikov/buran/releases):
 
 - `buran-<version>-linux-amd64.tar.gz`
@@ -286,15 +296,8 @@ sudo mv buran /usr/local/bin/
 buran --version
 ```
 
-The binary is also available from Homebrew (`Formula/buran.rb` in this repository; supported on macOS amd64/arm64 and Linux amd64/arm64). Tap this repository explicitly first:
-
-```bash
-brew tap alekseysotnikov/buran https://github.com/alekseysotnikov/buran
-brew trust alekseysotnikov/buran   # Homebrew 7+: trust the third-party tap
-brew install buran
-```
-
-There is no native Windows build in the first release; on Windows use WSL2 with the Linux amd64 archive. With the JVM you can run the same CLI from a checkout with `lein run -- <args>`.
+#### Windows 
+There is no native Windows build; on Windows use WSL2 with the Linux amd64 archive. With the JVM you can run the same CLI from a checkout with `lein run -- <args>`.
 
 ### Commands
 
@@ -395,6 +398,6 @@ Roundtrip tests use offline snapshots of real RSS/Atom feeds in `test/buran/fixt
 
 ## License
 
-Copyright © 2018-2026 Aleksei Sotnikov
+Copyright © 2018-2027 Aleksei Sotnikov
 
 Distributed under the MIT License
