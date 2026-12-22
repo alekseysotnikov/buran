@@ -128,6 +128,7 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           ls -l dist
           if gh release view "${TAG}" >/dev/null 2>&1; then
@@ -150,6 +151,7 @@ jobs:
       - name: Download release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           mkdir -p dist
           gh release download "${TAG}" --dir dist --pattern '*.tar.gz'
