@@ -15,7 +15,9 @@
                        :plugins      [[lein-kibit "0.1.7"]
                                       [jonase/eastwood "0.3.6"]]}}
   :deploy-repositories {"clojars" {:url           "https://repo.clojars.org"
-                                   :sign-releases false}}
+                                   :sign-releases false
+                                   :username      :env/CLOJARS_USERNAME
+                                   :password      :env/CLOJARS_PASSWORD}}
   :test-selectors {:integration :integration}
   :aliases {"deploy"           ["deploy" "clojars"]
             "kibit"            ["with-profile" "+linters" "kibit"]
