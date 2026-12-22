@@ -5,6 +5,11 @@ class Buran < Formula
   license "Apache-2.0"
 
   on_macos do
+    on_intel do
+      url "https://github.com/alekseysotnikov/buran/releases/download/VERSION/buran-VERSION-macos-amd64.tar.gz"
+      sha256 "SHA256_MACOS_AMD64"
+    end
+
     on_arm do
       url "https://github.com/alekseysotnikov/buran/releases/download/VERSION/buran-VERSION-macos-arm64.tar.gz"
       sha256 "SHA256_MACOS_ARM64"
