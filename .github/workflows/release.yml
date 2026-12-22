@@ -55,6 +55,20 @@ jobs:
       - name: Install git
         run: microdnf install -y git
       - uses: actions/checkout@v4
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-${{ matrix.arch }}-m2-${{ hashFiles('project.clj') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.arch }}-m2-
+      - name: Cache build output
+        uses: actions/cache@v4
+        with:
+          path: target
+          key: ${{ runner.os }}-${{ matrix.arch }}-target-${{ hashFiles('project.clj', 'src/**', 'resources/**', 'script/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.arch }}-target-
       - name: Install tools
         run: |
           if ! command -v git >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
@@ -95,6 +109,20 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-${{ matrix.arch }}-m2-${{ hashFiles('project.clj') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.arch }}-m2-
+      - name: Cache build output
+        uses: actions/cache@v4
+        with:
+          path: target
+          key: ${{ runner.os }}-${{ matrix.arch }}-target-${{ hashFiles('project.clj', 'src/**', 'resources/**', 'script/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.arch }}-target-
       - uses: graalvm/setup-graalvm@v1
         with:
           java-version: '25.0.1'
