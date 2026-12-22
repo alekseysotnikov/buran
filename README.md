@@ -354,7 +354,7 @@ script/gen-native-metadata.sh   # regenerates reachability metadata
 - Reachability metadata for ROME/JDOM reflection is committed at `resources/META-INF/native-image/buran/buran/reachability-metadata.json` and picked up automatically from the classpath. Regenerate it with `script/gen-native-metadata.sh` whenever code paths that touch reflection or resources change.
 - `script/native-smoke-test.sh` compares the native binary against the JVM CLI over all fixtures × all 10 feed types × every command, file/stdin/stdout, HTTP cases served by a local `com.sun.net.httpserver.HttpServer` (no external network), and error paths, including exit codes and streams.
 - CircleCI runs the native build and smoke test on `ghcr.io/graalvm/native-image-community:25.0.1` and stores the binary as an artifact.
-- [Release workflow](.github/workflows/release.yml): runs on `<version>` tags (or `workflow_dispatch`), builds Linux/macOS amd64/arm64 archives, publishes the GitHub Release, deploys the jar to Clojars (`CLOJARS_USERNAME`, `CLOJARS_TOKEN` secrets), and updates `Formula/buran.rb` on `master`.
+- [Release workflow](.github/workflows/release.yml) (`<version>` tags or `workflow_dispatch`) builds Linux/macOS amd64/arm64 archives, publishes the GitHub Release, and updates `Formula/buran.rb` on `master`. [Clojars workflow](.github/workflows/clojars.yml) deploys the jar using `CLOJARS_USERNAME` and `CLOJARS_TOKEN` secrets.
 - The `:native` profile adds `org.slf4j/slf4j-nop` to silence SLF4J 2.x warnings for CLI builds; the published library jar and its dependencies are unchanged.
 
 ## ROME compatibility notes
