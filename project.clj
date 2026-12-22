@@ -17,7 +17,7 @@
   :deploy-repositories {"clojars" {:url           "https://repo.clojars.org"
                                    :sign-releases false
                                    :username      :env/CLOJARS_USERNAME
-                                   :password      :env/CLOJARS_PASSWORD}}
+                                   :password      :env/CLOJARS_TOKEN}}
   :test-selectors {:integration :integration}
   :aliases {"deploy"           ["deploy" "clojars"]
             "kibit"            ["with-profile" "+linters" "kibit"]

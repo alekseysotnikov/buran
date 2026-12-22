@@ -166,10 +166,10 @@ jobs:
       - name: Deploy to Clojars
         env:
           CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
-          CLOJARS_PASSWORD: ${{ secrets.CLOJARS_PASSWORD }}
+          CLOJARS_TOKEN: ${{ secrets.CLOJARS_TOKEN }}
         run: |
-          if [ -z "${CLOJARS_USERNAME}" ] || [ -z "${CLOJARS_PASSWORD}" ]; then
-            echo "::warning::CLOJARS_USERNAME and CLOJARS_PASSWORD secrets are not set; skipping Clojars deploy"
+          if [ -z "${CLOJARS_USERNAME}" ] || [ -z "${CLOJARS_TOKEN}" ]; then
+            echo "::warning::CLOJARS_USERNAME and CLOJARS_TOKEN secrets are not set; skipping Clojars deploy"
             exit 0
           fi
           if curl -fsSL https://clojars.org/api/artifacts/buran | jq -e --arg v "${VERSION}" '.recent_versions | any(.version == $v)' >/dev/null; then
