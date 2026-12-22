@@ -36,11 +36,11 @@ Buran can be used as an aggregator for various feed formats, converting them int
 ````
 ## Usage
 
-Regardless of the feed format you are working with and whether you want to consume or produce a new feed, Buran uses the same data structure every time. Buran's API is concise, with functions such as `consume`, `consume-http`, `produce`, and some helpers to manipulate feeds, including `combine-feeds`, `filter-entries`, `sort-entries-by` and `shrink`. The basic workflow involves passing the data structure to the API functions repeatedly. See [Basic API Reference](#basic-api-reference) and [Feed helpers](#feed-helpers) for details.
+Buran uses the same data structure for every feed format, whether consuming or producing. Core API: `consume`, `consume-http`, `produce`, plus helpers (`combine-feeds`, `filter-entries`, `sort-entries-by`, `shrink`). See [Basic API Reference](#basic-api-reference) and [Feed helpers](#feed-helpers).
 
-Buran is also available as a standalone native binary (`buran`); see [CLI (native binary)](#cli-native-binary).
+Buran is also available as a [standalone native binary](#cli-native-binary).
 
-### examples
+### Examples
 
 Consume a feed from String
 ````clojure
@@ -149,16 +149,8 @@ Parse a feed from string, file, reader, or other sources.
 (consume "<?xml version=\"1.0\"?><feed>...</feed>")
 
 ;; With options
-(consume {:from             (java.io.File. "/path/to/feed.xml")
-                                        ; String (raw XML), File, Reader, InputStream, W3C DOM document, JDOM document, W3C SAX InputSource, or fn returning one
-          :validate         false       ; Indicates if the input should be validated
-          :locale           (Locale/US) ; java.util.Locale
-          :xml-healer-on    true        ; Healing trims leading chars from the stream (empty spaces and comments) until the XML prolog.
-                                        ; Healing resolves HTML entities (from literal to code number) in the reader.
-                                        ; The healing is done only with the File and Reader.
-          :allow-doctypes   false       ; You should only activate it when the feeds that you process are absolutely trustful
-          :throw-exception  false       ; false - return map with an exception, throw an exception otherwise
-         })
+(consume {:from (java.io.File. "/path/to/feed.xml")
+          :validate false})
 ````
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
@@ -177,15 +169,9 @@ Fetch and parse a feed over HTTP.
 (consume-http "https://example.com/feed.xml")
 
 ;; With options
-(consume-http {:from             "https://stackoverflow.com/feeds/tag?tagnames=clojure" 
-                                                      ; <http url string>, URL, File, InputStream
-               :headers          {"X-Header" "Value"} ; Request's HTTP headers map
-               :lenient          true                 ; Indicates if the charset encoding detection should be relaxed
-               :default-encoding "US-ASCII"           ; Supports: UTF-8, UTF-16, UTF-16BE, UTF-16LE, CP1047, US-ASCII
-               :content-type     "application/atom+xml; charset=UTF-8" ; InputStream Content-Type override (optional)
-               ... 
-               + All options applied to a (consume) call.
-              })
+(consume-http {:from    "https://stackoverflow.com/feeds/tag?tagnames=clojure"
+               :headers {"X-Header" "Value"}})
+;; Also accepts all consume options.
 ````
 
 | Option | Type | Default | Description |
@@ -205,19 +191,15 @@ Please consider using a separate library like [clj-http](https://github.com/dakr
 Generate RSS/Atom feed as string, file, or DOM.
 
 ````clojure
-(produce {:feed            {:info {:feed-type "atom_1.0" ; Supports: atom_1.0, atom_0.3, rss_2.0, 
-                                                         ; rss_1.0, rss_0.94, rss_0.93, rss_0.92, 
-                                                         ; rss_0.91U (Userland), rss_0.91N (Netscape), 
-                                                         ; rss_0.9
-                                   :title "Feed title"}
-                            :entries [{:title       "Entry 1 title"
-                                       :description {:value "entry description"}}]
-                            :foreign-markup nil}
-
-          :to              :string ; <file path string>, :string, :w3cdom, :jdom, File, Writer
-          :pretty-print    true    ; Pretty-print XML output
-          :throw-exception false   ; false - return map with an exception, throw an exception otherwise
-         })
+(produce {:feed {:info {:feed-type "atom_1.0" ; Supports: atom_1.0, atom_0.3, rss_2.0,
+                                                  ; rss_1.0, rss_0.94, rss_0.93, rss_0.92,
+                                                  ; rss_0.91U (Userland), rss_0.91N (Netscape),
+                                                  ; rss_0.9
+                        :title "Feed title"}
+                 :entries [{:title       "Entry 1 title"
+                            :description {:value "entry description"}}]
+                 :foreign-markup nil}
+          :to   :string})
 ````
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
@@ -357,7 +339,7 @@ buran convert https://example.com/feed.xml -H 'Authorization: Bearer token' --ty
 
 ### `consume-http` caveat
 
-URL sources use Buran's `consume-http`, which opens the URL with `java.net.URLConnection` and parses the response via ROME's `XmlReader`. Non-2xx responses fail with exit code `1`, same-protocol redirects are followed by the default `URLConnection` behavior (cross-protocol redirects may not be), and request headers can be added with `-H`. Charset detection defaults to lenient mode; use `--strict` or `--default-encoding ENC` to control it. As with the library, only fetch feeds you trust.
+URL sources use the library's `consume-http` (see caveat above): non-2xx responses fail with exit code `1`, and request headers can be added with `-H`. Charset detection defaults to lenient mode; use `--strict` or `--default-encoding ENC` to control it. Only fetch feeds you trust.
 
 ### Building from source
 
