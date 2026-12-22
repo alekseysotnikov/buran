@@ -266,18 +266,14 @@ buran --version
 # buran 0.2.1
 ```
 
-The binary is also available from the Homebrew tap (`Formula/buran.rb` in this repository; supported on macOS arm64 and Linux amd64/arm64):
+The binary is also available from Homebrew (`Formula/buran.rb` in this repository; supported on macOS arm64 and Linux amd64/arm64). Tap this repository explicitly first:
 
 ```bash
 brew tap alekseysotnikov/buran https://github.com/alekseysotnikov/buran
 brew install buran
 ```
 
-Or in one step:
-
-```bash
-brew install alekseysotnikov/buran/buran
-```
+Do not run `brew install alekseysotnikov/buran/buran` without tapping first: Homebrew would try to clone a separate `alekseysotnikov/homebrew-buran` repository, which does not exist.
 
 There is no native Windows build in the first release; on Windows use WSL2 with the Linux amd64 archive. With the JVM you can run the same CLI from a checkout with `lein run -- <args>`.
 
