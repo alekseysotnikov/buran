@@ -270,6 +270,7 @@ The binary is also available from Homebrew (`Formula/buran.rb` in this repositor
 
 ```bash
 brew tap alekseysotnikov/buran https://github.com/alekseysotnikov/buran
+brew trust alekseysotnikov/buran   # Homebrew 7+: trust the third-party tap
 brew install buran
 ```
 
