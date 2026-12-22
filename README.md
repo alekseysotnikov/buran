@@ -257,6 +257,7 @@ Download the archive for your platform from [GitHub Releases](https://github.com
 - `buran-<version>-linux-arm64.tar.gz`
 - `buran-<version>-macos-amd64.tar.gz`
 - `buran-<version>-macos-arm64.tar.gz`
+- `buran-<version>.jar` — library jar (also on [Clojars](https://clojars.org/buran))
 
 Extract it and put `buran` on your `PATH`:
 
