@@ -145,6 +145,39 @@ jobs:
             gh release create "${TAG}" dist/*.tar.gz --generate-notes --verify-tag
           fi
 
+  clojars:
+    needs: [meta, release]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Leiningen
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL https://github.com/technomancy/leiningen/raw/stable/bin/lein -o "$HOME/.local/bin/lein"
+          chmod +x "$HOME/.local/bin/lein"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/lein" version
+      - name: Deploy to Clojars
+        env:
+          CLOJARS_USERNAME: ${{ secrets.CLOJARS_USERNAME }}
+          CLOJARS_TOKEN: ${{ secrets.CLOJARS_TOKEN }}
+        run: |
+          if [ -z "${CLOJARS_USERNAME}" ] || [ -z "${CLOJARS_TOKEN}" ]; then
+            echo "::warning::CLOJARS_USERNAME and CLOJARS_TOKEN secrets are not set; skipping Clojars deploy"
+            exit 0
+          fi
+          if curl -fsSL https://clojars.org/api/artifacts/buran | jq -e --arg v "${VERSION}" '.recent_versions | any(.version == $v)' >/dev/null; then
+            echo "Version ${VERSION} is already published on Clojars"
+            exit 0
+          fi
+          lein deploy clojars
+
   homebrew-tap:
     needs: [meta, release]
     runs-on: ubuntu-latest
