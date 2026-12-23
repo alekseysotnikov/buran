@@ -1,5 +1,5 @@
 (ns buran.core
-  (:require [buran.data :refer [feed->clj clj->feed]])
+  (:require [buran.legacy :refer [feed->clj clj->feed]])
   (:import [com.rometools.rome.io SyndFeedInput WireFeedOutput XmlReader]
            [java.io File FileInputStream FileWriter InputStream StringReader Writer]
            [java.net HttpURLConnection URL URLConnection]
@@ -8,9 +8,7 @@
            [org.jdom2.output Format Format$TextMode XMLOutputter]
            [org.jdom2.output.support AbstractXMLOutputProcessor FormatStack Walker]))
 
-
 ;; App API
-
 
 (defmacro with-exception [throw? & body]
   (list 'if throw?
@@ -20,7 +18,6 @@
            (catch Exception e#
              {:message (.getMessage e#)
               :error   e#}))))
-
 
 (defn consume
   "
@@ -52,11 +49,10 @@
                      (instance? InputStream from) (XmlReader. ^InputStream from)
                      :else                        from)
           consumer (doto
-                     (SyndFeedInput. validate locale)
+                    (SyndFeedInput. validate locale)
                      (.setAllowDoctypes allow-doctypes)
                      (.setXmlHealerOn xml-healer-on))]
       (feed->clj (.build consumer from)))))
-
 
 (defn- content-type-header
   [headers]
@@ -65,7 +61,6 @@
                      (.equalsIgnoreCase ^String (name k) "content-type"))
             v))
         headers))
-
 
 (defn- set-request-headers!
   [^URLConnection conn headers]
@@ -79,7 +74,6 @@
   (doseq [[k v] headers]
     (.setRequestProperty conn ^String k ^String v)))
 
-
 (defn- url-reader
   [^URLConnection conn headers lenient default-encoding]
   (when (instance? HttpURLConnection conn)
@@ -89,7 +83,6 @@
     (if (or (instance? HttpURLConnection conn) content-type)
       (XmlReader. ^InputStream stream ^String content-type (boolean lenient) ^String default-encoding)
       (XmlReader. ^InputStream stream (boolean lenient) ^String default-encoding))))
-
 
 (defn- http-reader
   "
@@ -111,14 +104,12 @@
                             (boolean lenient)
                             ^String default-encoding)))
 
-
 (defn consume-http [request]
   (let [request (if (string? request)
                   {:from request}
                   request)
         request (assoc request :from #(http-reader request))]
     (consume request)))
-
 
 (defn- simple-walker [items all-text?]
   (let [index     (atom -1)
@@ -135,12 +126,10 @@
       (text [_] @last-text)
       (isCDATA [_] false))))
 
-
 (defn- escape-text [^FormatStack fstack escape? ^String text]
   (if (and escape? (.getEscapeOutput fstack))
     (Format/escapeText (.getEscapeStrategy fstack) nil text)
     text))
-
 
 (defn- content-walker [^FormatStack fstack ^List content escape?]
   (let [items     (vec content)
@@ -149,31 +138,29 @@
                     (.getPadBetween fstack))]
     (if elements?
       (let [expanded (vec (mapcat
-                            (fn [i item]
-                              (if (and padding (pos? i))
-                                [padding item]
-                                [item]))
-                            (range (count items))
-                            items))]
+                           (fn [i item]
+                             (if (and padding (pos? i))
+                               [padding item]
+                               [item]))
+                           (range (count items))
+                           items))]
         (simple-walker expanded false))
       (let [expanded (into []
                            (keep
-                             (fn [^Content item]
-                               (if (instance? Text item)
-                                 (let [text (escape-text
-                                              fstack escape?
-                                              (.getText ^Text item))]
-                                   (when (seq text) text))
-                                 item)))
+                            (fn [^Content item]
+                              (if (instance? Text item)
+                                (let [text (escape-text
+                                            fstack escape?
+                                            (.getText ^Text item))]
+                                  (when (seq text) text))
+                                item)))
                            items)]
         (simple-walker expanded true)))))
-
 
 (def ^:private xml-output-processor
   (proxy [AbstractXMLOutputProcessor] []
     (buildWalker [fstack content escape]
       (content-walker fstack content escape))))
-
 
 (defn- output-format [encoding pretty-print]
   (let [format (if pretty-print
@@ -184,11 +171,9 @@
       (.setEncoding format encoding))
     format))
 
-
 (defn- xml-outputter [encoding pretty-print]
   (XMLOutputter. (output-format encoding pretty-print)
                  xml-output-processor))
-
 
 (defn produce
   "
@@ -228,9 +213,7 @@
             (instance? Writer to)
             (.output outputter document ^Writer to)))))))
 
-
 ;; Utilities
-
 
 (defn combine-feeds
   "Combine entries of feeds, put into the first one feed and return it"
@@ -238,31 +221,28 @@
   (let [entries (mapcat :entries (cons feed feeds))]
     (assoc feed :entries (lazy-seq entries))))
 
-
 (defn sort-entries-by
   ([keyfn feed]
    (sort-entries-by keyfn compare feed))
   ([keyfn comp feed]
    (update-in feed [:entries] #(sort-by keyfn comp %))))
 
-
 (defn filter-entries [pred feed]
   (update-in feed [:entries] #(filter pred %)))
-
 
 (defn shrink
   "Removes from `x` any nil, empty string, or empty collection values"
   [x]
   (cond
     (map? x) (not-empty
-               (reduce-kv
-                 (fn [s k v]
-                   (let [v' (shrink v)]
-                     (if (some? v')
-                       (assoc s k v')
-                       s)))
-                 (empty x)
-                 x))
+              (reduce-kv
+               (fn [s k v]
+                 (let [v' (shrink v)]
+                   (if (some? v')
+                     (assoc s k v')
+                     s)))
+               (empty x)
+               x))
 
     (string? x) (not-empty x)
 

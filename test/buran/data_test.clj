@@ -1,0 +1,103 @@
+(ns buran.data-test
+  (:require [buran.data :as data]
+            [buran.xml :as xml]
+            [clojure.test :refer :all])
+  (:import [org.jdom2 Element]))
+
+(defn- invalid-hiccup-data [f]
+  (try
+    (f)
+    nil
+    (catch clojure.lang.ExceptionInfo e
+      (when (= :buran.data/invalid-hiccup (:type (ex-data e)))
+        {:message (.getMessage e)
+         :data    (ex-data e)}))))
+
+(deftest foreign-markup-jdom2-to-hiccup
+  (let [doc    (xml/parse (str "<root xmlns=\"urn:r\" xmlns:w=\"urn:w\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">"
+                               "<w:block w:a=\"1\">before<w:child>inside</w:child>"
+                               "after<!-- note --><![CDATA[cdata<text>]]>"
+                               "<link xlink:href=\"http://example.com\" />"
+                               "</w:block>"
+                               "<plain>text  space\n</plain>"
+                               "</root>"))
+        markup (data/foreign-markup->hiccup (.getContent (.getRootElement doc)))]
+    (is (= [[:w/block {:w/a "1" :xmlns/w "urn:w"}
+             "before"
+             [:w/child {} "inside"]
+             "after"
+             [:!-- " note "]
+             "cdata<text>"
+             [:link {:xlink/href "http://example.com" :xmlns "urn:r" :xmlns/xlink "http://www.w3.org/1999/xlink"}]]
+            [:plain {:xmlns "urn:r"} "text  space\n"]]
+           markup))))
+
+(deftest foreign-markup-hiccup-to-jdom2
+  (testing "Hiccup forms convert to JDOM2 elements and round-trip"
+    (let [forms [[:foo/block {:xmlns/foo "urn:foo" :foo/a "1"}
+                  "before"
+                  [:foo/child {} "inside"]
+                  "after"
+                  [:!-- " note "]
+                  "tail"]]
+          elems (data/foreign-markup->jdom2 forms)]
+      (is (= 1 (count elems)))
+      (is (instance? Element (first elems)))
+      (is (= forms (data/foreign-markup->hiccup elems)))))
+  (testing "nil and empty vectors mean no foreign markup"
+    (is (nil? (data/foreign-markup->jdom2 nil)))
+    (is (nil? (data/foreign-markup->jdom2 []))))
+  (testing "nil and empty nodes convert to nil"
+    (is (nil? (data/foreign-markup->hiccup nil)))
+    (is (nil? (data/foreign-markup->hiccup []))))
+  (testing "attribute values are coerced and nil omitted"
+    (let [elems (data/foreign-markup->jdom2
+                 [[:plain {:a nil :b 1 :c true :d false :e :kw :f 'sym :g \x} "text"]])]
+      (is (= [[:plain {:b "1" :c "true" :d "false" :e ":kw" :f "sym" :g "x"} "text"]]
+             (data/foreign-markup->hiccup elems))))))
+
+(deftest foreign-markup-validation
+  (doseq [[label form expected-message]
+          [["non-vector markup" "nope"
+            "foreign-markup must be a vector of Hiccup forms"]
+           ["top-level comment" [[:!-- "comment"]]
+            "Top-level foreign-markup forms must be elements"]
+           ["scalar child" [[:plain {} :bad]]
+            "Hiccup child must be a string or form"]
+           ["non-keyword tag" [["plain" {} "text"]]
+            "Hiccup tag must be a keyword"]
+           ["invalid attribute value" [[:plain {:x [1 2]}]]
+            "Hiccup attribute value must be a scalar or nil"]
+           ["non-keyword attribute" [[:plain {"x" "v"}]]
+            "Hiccup attribute key must be a keyword"]
+           ["unknown tag prefix" [[:foo/block {} "text"]]
+            "Unknown namespace prefix for tag"]
+           ["unknown attribute prefix" [[:plain {:foo/a "v"}]]
+            "Unknown namespace prefix for attribute"]]]
+    (let [result (invalid-hiccup-data
+                  #(data/foreign-markup->jdom2 form))]
+      (is (some? result) label)
+      (is (= expected-message (:message result)) label))))
+
+(deftest foreign-markup-comment-validation
+  (is (some? (invalid-hiccup-data
+              #(data/foreign-markup->jdom2 [[:plain {} [:!-- "a" "b"]]])))))
+
+(deftest rss-description-helper
+  (is (= "" (data/rss-description {:feed-type "rss_2.0" :description nil})))
+  (is (= "" (data/rss-description {:feed-type "rss_0.9" :description nil})))
+  (is (= "desc" (data/rss-description {:feed-type "rss_2.0" :description "desc"})))
+  (is (nil? (data/rss-description {:feed-type "atom_1.0" :description nil})))
+  (is (nil? (data/rss-description {:feed-type nil :description nil})))
+  (is (= false (data/rss-description {:feed-type "rss_2.0" :description false}))))
+
+(deftest legacy-atom-link-helper
+  (let [links [{:rel "self" :href "https://example.com/self"}
+               {:rel "alternate" :href "https://example.com/alt"}
+               {:href "https://example.com/blank"}]]
+    (is (= "https://example.com/alt" (data/legacy-atom-link links)))
+    (is (= "https://example.com/blank"
+           (data/legacy-atom-link [{:rel "" :href "https://example.com/blank"}
+                                   {:rel "alternate" :href "https://example.com/alt"}])))
+    (is (nil? (data/legacy-atom-link [{:rel "self" :href "https://example.com/self"}])))
+    (is (nil? (data/legacy-atom-link nil)))))
