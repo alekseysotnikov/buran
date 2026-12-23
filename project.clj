@@ -7,7 +7,9 @@
   :dependencies [[org.clojure/clojure "1.8.0"]
                  [com.rometools/rome "2.2.0"]]
   :plugins [[lein-cloverage "1.1.1"]]
-  :profiles {:uberjar {:aot :all}
+  :profiles {:dev     {:source-paths ["dev"]
+                       :dependencies [[com.rometools/rome "2.2.0"]]}
+             :uberjar {:aot :all}
              :native  {:aot          [buran.cli]
                        :dependencies [[org.slf4j/slf4j-nop "2.0.20"]]}
              :linters {:dependencies [[org.clojure/clojure "1.10.0"]
