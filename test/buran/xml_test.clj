@@ -1,0 +1,203 @@
+(ns buran.xml-test
+  (:require [buran.xml :as xml]
+            [clojure.java.io :as io]
+            [clojure.string :as str]
+            [clojure.test :refer :all])
+  (:import [java.io ByteArrayInputStream ByteArrayOutputStream File FileOutputStream
+            StringReader]
+           [java.nio.charset Charset StandardCharsets]
+           [javax.xml.parsers DocumentBuilderFactory]
+           [org.jdom2 Document]
+           [org.xml.sax InputSource]))
+
+(defn- prefixed-bytes [prefix ^bytes body]
+  (let [out (ByteArrayOutputStream.)]
+    (doseq [b prefix]
+      (.write out (int b)))
+    (.write out body)
+    (.toByteArray out)))
+
+(defn- encode-bytes [^String s ^String charset]
+  (.getBytes s (Charset/forName charset)))
+
+(defn- root ^org.jdom2.Element [^Document doc]
+  (.getRootElement doc))
+
+(defn- root-child-text [^Document doc child]
+  (.getText (.getChild (root doc) ^String child)))
+
+(defn- thrown-message [f]
+  (try
+    (f)
+    (is false "expected exception")
+    nil
+    (catch Throwable e
+      (.getMessage e))))
+
+(deftest charset-detection
+  (testing "XML prolog declares ISO-8859-1"
+    (let [text "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><feed><title>caf\u00e9</title></feed>"
+          data (encode-bytes text "ISO-8859-1")
+          doc  (xml/parse (ByteArrayInputStream. data) {:xml-healer-on false})]
+      (is (= "caf\u00e9" (root-child-text doc "title")))))
+
+  (testing "UTF-8 BOM is consumed and stream decodes as UTF-8"
+    (let [text "<?xml version=\"1.0\"?><feed><title>caf\u00e9</title></feed>"
+          data (prefixed-bytes [0xEF 0xBB 0xBF] (encode-bytes text "UTF-8"))
+          doc  (xml/parse (ByteArrayInputStream. data) {:xml-healer-on false})]
+      (is (= "caf\u00e9" (root-child-text doc "title")))))
+
+  (testing "UTF-16BE BOM"
+    (let [text "<?xml version=\"1.0\" encoding=\"UTF-16\"?><feed><title>caf\u00e9</title></feed>"
+          data (prefixed-bytes [0xFE 0xFF] (encode-bytes text "UTF-16BE"))
+          doc  (xml/parse (ByteArrayInputStream. data) {:xml-healer-on false})]
+      (is (= "caf\u00e9" (root-child-text doc "title")))))
+
+  (testing "UTF-16LE BOM"
+    (let [text "<?xml version=\"1.0\" encoding=\"UTF-16\"?><feed><title>caf\u00e9</title></feed>"
+          data (prefixed-bytes [0xFF 0xFE] (encode-bytes text "UTF-16LE"))
+          doc  (xml/parse (ByteArrayInputStream. data) {:xml-healer-on false})]
+      (is (= "caf\u00e9" (root-child-text doc "title")))))
+
+  (testing "default encoding fallback when no BOM or prolog declaration"
+    (let [text "<?xml version=\"1.0\"?><feed><title>caf\u00e9</title></feed>"
+          data (encode-bytes text "ISO-8859-1")
+          r    (xml/input-stream-reader (ByteArrayInputStream. data) true "ISO-8859-1")]
+      (is (str/includes? (slurp r) "caf\u00e9")))))
+
+(deftest http-charset-detection
+  (let [text "<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed><title>caf\u00e9</title></feed>"
+        data (encode-bytes text "UTF-8")]
+    (testing "lenient HTTP detection prefers XML prolog encoding"
+      (let [r (xml/http-stream-reader (ByteArrayInputStream. data)
+                                      "application/xml; charset=ISO-8859-1"
+                                      true
+                                      "US-ASCII")]
+        (is (str/includes? (slurp r) "caf\u00e9"))))
+    (testing "strict HTTP detection uses content-type charset"
+      (let [r (xml/http-stream-reader (ByteArrayInputStream. data)
+                                      "application/xml; charset=ISO-8859-1"
+                                      false
+                                      "US-ASCII")]
+        (is (str/includes? (slurp r) "caf\u00c3\u00a9")))))
+  (testing "invalid MIME type error message parity"
+    (let [text "<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed><title>T</title></feed>"
+          data (encode-bytes text "UTF-8")
+          msg  (thrown-message
+                #(xml/http-stream-reader (ByteArrayInputStream. data)
+                                         "text/plain"
+                                         false
+                                         "US-ASCII"))]
+      (is (= "Invalid encoding, CT-MIME [text/plain] CT-Enc [null] BOM [null] XML guess [UTF-8] XML prolog [UTF-8], Invalid MIME"
+             msg)))))
+
+(deftest xml-healer
+  (testing "leading whitespace and comments before XML prolog are trimmed"
+    (let [text (str " \r\n\t<!-- leading comment -->\n  "
+                    "<?xml version=\"1.0\"?><feed><title>T</title></feed>")]
+      (is (= "T" (root-child-text (xml/parse text) "title")))
+      (with-redefs [buran.xml/parse xml/parse]
+        (is (re-find #"^Invalid XML"
+                     (thrown-message #(xml/parse text {:xml-healer-on false})))))))
+
+  (testing "HTML named entities and bare ampersands are healed"
+    (let [doc (xml/parse "<feed><title>A &copy; B &nbsp; C & D</title></feed>")]
+      (is (= "A \u00a9 B \u00a0 C & D"
+             (root-child-text doc "title")))))
+
+  (testing "healing preserves CDATA content"
+    (let [doc (xml/parse "<feed><title><![CDATA[<not-a-tag>]]></title></feed>")]
+      (is (= "<not-a-tag>" (root-child-text doc "title")))))
+
+  (testing "healing does not become quadratic on many bracket characters"
+    (let [text  (str "<feed><title>x" (apply str (repeat 400000 "[")) "</title></feed>")
+          start (System/nanoTime)
+          _     (xml/parse text)
+          ms    (/ (- (System/nanoTime) start) 1e6)]
+      (is (< ms 5000) (str "healing took " ms " ms")))))
+
+(def ^:private doctype-feed
+  (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+       "<!DOCTYPE feed>"
+       "<feed><title>Feed</title></feed>"))
+
+(deftest doctype-policy
+  (testing "DOCTYPE is rejected by default with ROME message parity"
+    (let [msg (thrown-message #(xml/parse doctype-feed))]
+      (is (str/starts-with?
+           msg
+           "Invalid XML: Error on line 1: DOCTYPE is disallowed when the feature \"http://apache.org/xml/features/disallow-doctype-decl\" set to true."))))
+  (testing "DOCTYPE is allowed when requested"
+    (is (= "Feed" (root-child-text (xml/parse doctype-feed {:allow-doctypes true})
+                                   "title"))))
+  (testing "DOCTYPE setting does not leak between parses"
+    (dotimes [_ 2]
+      (is (= "Feed" (root-child-text (xml/parse doctype-feed {:allow-doctypes true})
+                                     "title")))
+      (is (str/starts-with? (thrown-message #(xml/parse doctype-feed
+                                                        {:allow-doctypes false}))
+                            "Invalid XML:")))))
+
+(deftest xml-external-entity-isolation
+  (let [secret-file (File/createTempFile "buran-xxe-secret" ".txt")
+        secret      "buran-secret-entity-content"]
+    (.deleteOnExit secret-file)
+    (spit secret-file secret)
+    (let [xml-text (str "<?xml version=\"1.0\"?>\n"
+                        "<!DOCTYPE feed [<!ENTITY xxe SYSTEM \""
+                        (.toURI secret-file)
+                        "\">]>\n"
+                        "<feed><title>&xxe;</title></feed>")
+          result   (try
+                     (let [doc (xml/parse xml-text {:allow-doctypes true})]
+                       (str "parsed:" (root-child-text doc "title")))
+                     (catch Throwable e
+                       (str "error:" (.getMessage e))))]
+      (is (not (str/includes? result secret))))))
+
+(defn- atom-feed-with-namespaces [extra]
+  (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+       "<feed"
+       (apply str (for [i (range extra)]
+                    (format " xmlns:n%d=\"urn:example:%d\"" i i)))
+       "><title>Feed</title></feed>"))
+
+(deftest namespace-limit
+  (testing "feed at default namespace limit parses"
+    (is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 100))
+                                   "title"))))
+  (testing "feed over default limit reports ROME message"
+    (let [msg (thrown-message #(xml/parse (atom-feed-with-namespaces 101)))]
+      (is (str/includes? msg "Invalid XML: Error on line 1: Document declares more than 100 distinct namespaces."))
+      (is (str/includes? msg "property 'xml.namespaces.max' in a rome.properties file on the classpath")))))
+
+(deftest invalid-xml-error
+  (let [e (try
+            (xml/parse "<invalid rss>")
+            nil
+            (catch Throwable e e))]
+    (is (instance? clojure.lang.ExceptionInfo e))
+    (is (= :buran/parse-error (:type (ex-data e))))
+    (is (= "Invalid XML: Error on line 1: Attribute name \"rss\" associated with an element type \"invalid\" must be followed by the ' = ' character."
+           (.getMessage e)))))
+
+(deftest input-types
+  (let [xml-text "<?xml version=\"1.0\"?><feed><title>T</title></feed>"
+        file     (File/createTempFile "buran-xml-input" ".xml")]
+    (.deleteOnExit file)
+    (spit file xml-text :encoding "UTF-8")
+    (let [factory (DocumentBuilderFactory/newInstance)
+          w3c-doc (.parse (.newDocumentBuilder factory) (InputSource. (StringReader. xml-text)))
+          jdom-doc (xml/parse (StringReader. xml-text))]
+      (doseq [[label source] [["String" xml-text]
+                              ["File" file]
+                              ["Reader" (StringReader. xml-text)]
+                              ["InputStream" (ByteArrayInputStream. (encode-bytes xml-text "UTF-8"))]
+                              ["W3C DOM" w3c-doc]
+                              ["JDOM" jdom-doc]
+                              ["SAX InputSource" (InputSource. (StringReader. xml-text))]]]
+        (testing label
+          (is (= "T" (root-child-text (xml/parse source) "title")))))))
+  (testing "missing file is not wrapped as XML parse error"
+    (is (thrown? java.io.FileNotFoundException
+                 (xml/parse (File. "/no/such/buran-xml-file.xml"))))))
