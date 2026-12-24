@@ -5,7 +5,7 @@
   :license {:name "MIT License"
             :url  "https://opensource.org/licenses/MIT"}
   :dependencies [[org.clojure/clojure "1.8.0"]
-                 [com.rometools/rome "2.2.0"]]
+                 [org.jdom/jdom2 "2.0.6.1"]]
   :plugins [[lein-cloverage "1.1.1"]]
   :profiles {:dev     {:source-paths ["dev"]
                        :dependencies [[com.rometools/rome "2.2.0"]]}

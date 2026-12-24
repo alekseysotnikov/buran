@@ -740,3 +740,63 @@
         parsed (consume xml)]
     (is (= "Example <b>Atom</b>"
            (-> parsed :entries first :contents first :value)))))
+
+
+(deftest consume-http-user-agent-default-and-override
+  (let [seen (atom [])]
+    (with-http-server
+      "/ua.xml"
+      (fn [^HttpExchange exchange]
+        (swap! seen conj (.getFirst (.getRequestHeaders exchange) "User-Agent"))
+        (write-http-response exchange "application/atom+xml; charset=UTF-8"
+                             short-feed-str))
+      (fn [url]
+        (testing "default User-Agent is buran"
+          (is (= "Feed title"
+                 (get-in (consume-http url) [:info :title]))))
+        (testing "custom User-Agent overrides default"
+          (is (= "Feed title"
+                 (get-in (consume-http {:from    url
+                                        :headers {"User-Agent" "custom-test-agent"}})
+                         [:info :title]))))
+        (is (= ["buran" "custom-test-agent"] @seen))))))
+
+
+(deftest validate-option-is-accepted-no-op
+  (doseq [validate [false true]]
+    (is (= "Feed title"
+           (get-in (consume {:from            short-feed-str
+                             :validate        validate
+                             :throw-exception true})
+                   [:info :title])))))
+
+
+(deftest consume-throw-exception-carries-parse-error-category
+  (let [e (try
+            (consume {:from            "<invalid rss>"
+                      :throw-exception true})
+            (catch Throwable t t))]
+    (is (= :buran/parse-error (:type (ex-data e))))
+    (is (instance? Throwable (.getCause e)))
+    (is (.startsWith (.getMessage e) "Invalid XML:"))))
+
+
+(deftest produce-throw-exception-carries-generate-error-category
+  (let [e (try
+            (produce {:feed            {:info {}}
+                      :throw-exception true})
+            (catch Throwable t t))]
+    (is (= :buran/generate-error (:type (ex-data e))))
+    (is (= "Feed type cannot be null" (.getMessage e)))))
+
+
+(deftest produce-invalid-hiccup-keeps-data-category
+  (let [e (try
+            (produce {:feed            {:info            {:feed-type "atom_1.0"
+                                                          :title     "Feed"}
+                                        :entries         []
+                                        :foreign-markup [:plain {} "text"]}
+                      :throw-exception true})
+            (catch Throwable t t))]
+    (is (= :buran.data/invalid-hiccup (:type (ex-data e))))
+    (is (= "Hiccup form must be a vector" (.getMessage e)))))
