@@ -1,6 +1,7 @@
 (ns buran.format
   "Native feed format dispatch and shared parse/generate error contract."
   (:require [buran.data :as data]
+            [buran.format.atom :as atom]
             [buran.format.common :as common]
             [buran.format.rss :as rss]
             [buran.output :as output]
@@ -160,7 +161,7 @@
    :rss20-wns rss/parse-rss20-wns
    :rss20     rss/parse-rss20
    :atom10    (unimplemented-parser :atom10)
-   :atom03    (unimplemented-parser :atom03)})
+   :atom03    atom/parse-atom03})
 
 (defn- placeholder-rss-generator
   [feed-type]
@@ -191,7 +192,7 @@
    "rss_1.0"   rss/generate-rss10
    "rss_2.0"   rss/generate-rss20
    "atom_1.0"  (placeholder-atom-generator "atom_1.0")
-   "atom_0.3"  (placeholder-atom-generator "atom_0.3")})
+   "atom_0.3"  atom/generate-atom03})
 
 ;; ---------------------------------------------------------------------------
 ;; Error wrapping
