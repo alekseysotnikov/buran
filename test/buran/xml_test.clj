@@ -290,3 +290,90 @@
   (testing "missing file is not wrapped as XML parse error"
     (is (thrown? java.io.FileNotFoundException
                  (xml/parse (File. "/no/such/buran-xml-file.xml"))))))
+
+(deftest xml-healer-edge-cases
+  (testing "leading whitespace, comments, and processing instructions"
+    (let [heal #'xml/heal-string]
+      (is (= "" (heal "")))
+      (is (= "" (heal "   \n\t")))
+      (is (= "<?xml version=\"1.0\"?><feed/>"
+             (heal " \n\t<!-- c -->\n <?xml version=\"1.0\"?><feed/>")))
+      (is (= "<feed/>" (heal "<!--x--><!--y--><feed/>")))
+      (is (= "<?pi data?><feed/>" (heal "<?pi data?><feed/>")))
+      (is (= "<!--x--" (heal "<!--x--")))
+      (is (= "<!" (heal "<!")))
+      (is (= "<!-x" (heal "<!-x")))))
+
+  (testing "named entities, numeric references, and bare ampersands"
+    (let [heal #'xml/heal-string]
+      (is (= "<feed><title>A &#169; B &#160; C &amp; D &bogus; &#169; &amp;amp &#x26;</title></feed>"
+             (heal "<feed><title>A &copy; B &nbsp; C & D &bogus; &#169; &amp &#x26;</title></feed>")))
+      (is (= "<feed>&amp; apos</feed>" (heal "<feed>& apos</feed>")))
+      (is (= "<feed>&amp;a-b</feed>" (heal "<feed>&a-b</feed>")))
+      (is (= "<feed>&;</feed>" (heal "<feed>&;</feed>")))
+      (is (= "<feed>&amp;</feed>" (heal "<feed>&</feed>")))
+      (is (= "<feed>&#38; &#38; &#60;</feed>"
+             (heal "<feed>&amp; &amp; &lt;</feed>")))
+      (is (= "<feed>&COPY; &Copy;</feed>"
+             (heal "<feed>&COPY; &Copy;</feed>")))
+      (is (= "<feed>&amp;foo" (heal "<feed>&foo")))))
+
+  (testing "CDATA content and closing-bracket handling"
+    (let [heal #'xml/heal-string]
+      (is (= "<![CDATA[abc]]>" (heal "<![CDATA[abc]]>")))
+      (is (= "<feed><title><![CDATA[<not-a-tag> &#169; & &#38; ]]></title></feed>"
+             (heal "<feed><title><![CDATA[<not-a-tag> &copy; & &amp; ]]></title></feed>")))
+      (is (= "<feed><![CDATA[abc]]]>& </feed>"
+             (heal "<feed><![CDATA[abc]]]>& </feed>")))
+      (is (= "<feed><![CDATA[abc]]>& </feed>"
+             (heal "<feed><![CDATA[abc]]>& </feed>")))
+      (is (= "<feed><![CDATA[abc]]>&#38;</feed>"
+             (heal "<feed><![CDATA[abc]]>&amp;</feed>")))
+      (is (= "<feed><![CDATA[abc]]]><x/></feed>"
+             (heal "<feed><![CDATA[abc]]]><x/></feed>")))))
+
+  (testing "parsed text preserves healer semantics"
+    (is (= "A \u00a9 B & C<x>&#38;"
+           (root-child-text
+            (xml/parse " \n<!-- c -->\n<?xml version=\"1.0\"?><feed><title>A &copy; B & C<![CDATA[<x>&amp;]]></title></feed>")
+            "title")))
+    (is (= "abc]" (root-child-text
+                   (xml/parse "<feed><title><![CDATA[abc]]]></title></feed>")
+                   "title")))
+    (is (= "abc]]" (root-child-text
+                    (xml/parse "<feed><title><![CDATA[abc]]]]></title></feed>")
+                    "title")))
+    (is (= "t" (root-child-text
+                (xml/parse "<!--x--><!--y--><?pi data?><feed><title>t</title></feed>")
+                "title")))
+    (is (= "Invalid XML: Error on line 1: The entity \"bogus\" was referenced, but not declared."
+           (thrown-message #(xml/parse "<feed><title>&bogus;</title></feed>"))))))
+
+(deftest doctype-after-leading-comment
+  (let [text (str " \n<!-- c -->\n<?xml version=\"1.0\"?>"
+                  "<!DOCTYPE feed><feed><title>Feed</title></feed>")]
+    (is (= "Feed" (root-child-text (xml/parse text {:allow-doctypes true})
+                                   "title")))
+    (is (str/starts-with? (thrown-message #(xml/parse text))
+                          "Invalid XML: Error on line 1: DOCTYPE is disallowed"))))
+
+(deftest input-type-healing-parity
+  (let [xml-text (str " \n<!-- c -->\n<?xml version=\"1.0\"?>"
+                      "<feed><title>A &copy; B & C<![CDATA[<x>&amp;]]></title></feed>")
+        expected (root-child-text (xml/parse xml-text) "title")
+        file     (doto (File/createTempFile "buran-xml-parity" ".xml")
+                   (.deleteOnExit))]
+    (spit file xml-text :encoding "UTF-8")
+    (doseq [[label source] [["File" file]
+                            ["Reader" (StringReader. xml-text)]
+                            ["InputStream" (ByteArrayInputStream. (encode-bytes xml-text "UTF-8"))]]]
+      (testing label
+        (is (= expected (root-child-text (xml/parse source) "title")))))
+    (testing "malformed input error parity across source types"
+      (let [bad "<invalid rss>"
+            expected-error (thrown-message #(xml/parse bad))]
+        (is (str/starts-with? expected-error "Invalid XML: Error on line 1: Attribute name"))
+        (is (= expected-error
+               (thrown-message #(xml/parse (StringReader. bad)))))
+        (is (= expected-error
+               (thrown-message #(xml/parse (ByteArrayInputStream. (encode-bytes bad "UTF-8"))))))))))

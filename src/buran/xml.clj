@@ -379,14 +379,11 @@
                 (inc i)
                 (recur (inc i) 4))))))))
 
-(defn- trim-leading [^String s]
-  (let [n (.length s)
-        consume (fn [start end]
-                  (let [e (min n end)]
-                    [(subs s start e) (subs s e)]))]
+(defn- trim-leading-bounds [^String s]
+  (let [n (.length s)]
     (loop [start 0]
       (if (>= start n)
-        ["" ""]
+        [n n]
         (let [c (.charAt s start)]
           (cond
             (xml-whitespace? c)
@@ -394,26 +391,32 @@
 
             (= c \<)
             (if (>= (inc start) n)
-              [(subs s start) ""]
+              [start n]
               (let [c1 (.charAt s (inc start))]
                 (if (not= c1 \!)
-                  (consume start (+ start 2))
+                  [start (min n (+ start 2))]
                   (if (>= (+ start 2) n)
-                    [(subs s start) ""]
+                    [start n]
                     (let [c2 (.charAt s (+ start 2))]
                       (if (not= c2 \-)
-                        (consume start (+ start 3))
+                        [start (min n (+ start 3))]
                         (if (>= (+ start 3) n)
-                          [(subs s start) ""]
+                          [start n]
                           (let [c3 (.charAt s (+ start 3))]
                             (if (not= c3 \-)
-                              (consume start (+ start 4))
+                              [start (min n (+ start 4))]
                               (if-let [end (find-comment-end s (+ start 4))]
                                 (recur (long end))
-                                [(subs s start) ""]))))))))))
+                                [start n]))))))))))
 
             :else
-            [(subs s start (inc start)) (subs s (inc start))]))))))
+            [start (inc start)]))))))
+
+(def ^:private entity-char-table
+  (let [table (boolean-array 65536)]
+    (doseq [c (concat (range 48 58) (range 65 91) (range 97 123) [35])]
+      (aset table (int c) true))
+    table))
 
 (defn- entity-char? [c]
   (let [i (int c)]
@@ -422,100 +425,138 @@
         (= i 35)
         (<= 48 i 57))))
 
-(defn- heal-entities [^String s]
-  (let [n   (.length s)
-        out (StringBuilder.)]
-    (loop [i      0
-           state  0
-           cdata? false
-           ^StringBuilder buf (StringBuilder.)]
-      (case state
-        0 (if (>= i n)
-            (.toString out)
-            (let [c (.charAt s i)]
+(defn- append-range!
+  [^StringBuilder out ^String s ^long from ^long to]
+  (when (< from to)
+    (.append out ^CharSequence s (int from) (int to))))
+
+(defn- heal-entities-from
+  [^StringBuilder out ^String s ^long from]
+  (let [n (long (.length s))
+        cache (long-array 3 -1)
+        ^"[Z" table entity-char-table]
+    (loop [i (long from)
+           cdata? false]
+      (if (>= i n)
+        out
+        (let [next-amp (let [p (aget cache 0)]
+                         (if (< p i)
+                           (let [q (.indexOf s (int \&) (int i))
+                                 p (long (if (neg? q) n q))]
+                             (aset cache 0 p)
+                             p)
+                           p))
+              next-lt (let [p (aget cache 1)]
+                        (if (< p i)
+                          (let [q (.indexOf s (int \<) (int i))
+                                p (long (if (neg? q) n q))]
+                            (aset cache 1 p)
+                            p)
+                          p))
+              next-rb (if cdata?
+                        (let [p (aget cache 2)]
+                          (if (< p i)
+                            (let [q (.indexOf s (int \]) (int i))
+                                  p (long (if (neg? q) n q))]
+                              (aset cache 2 p)
+                              p)
+                            p))
+                        n)
+              j (min next-amp next-lt next-rb)]
+          (when (< i j)
+            (append-range! out s i j))
+          (if (>= j n)
+            out
+            (let [c (.charAt s (int j))]
               (cond
                 (= c \&)
-                (do (.setLength buf 0) (.append buf \&)
-                    (recur (inc i) 1 cdata? buf))
+                (let [k (loop [k (long (inc j))]
+                          (if (< k n)
+                            (let [ci (int (.charAt s (int k)))]
+                              (if (aget table ci)
+                                (recur (long (inc k)))
+                                k))
+                            k))]
+                  (cond
+                    (and (< k n) (= (.charAt s (int k)) \;))
+                    (let [^String candidate (.substring s (int j) (int (inc k)))
+                          ^String coded (or (get coded-entities candidate)
+                                            candidate)]
+                      (.append out coded)
+                      (recur (long (inc k)) cdata?))
+
+                    (>= k n)
+                    (do
+                      (if cdata?
+                        (append-range! out s j n)
+                        (do
+                          (.append out "&amp;")
+                          (append-range! out s (inc j) n)))
+                      (recur n cdata?))
+
+                    :else
+                    (do
+                      (if cdata?
+                        (append-range! out s j (inc k))
+                        (do
+                          (.append out "&amp;")
+                          (append-range! out s (inc j) (inc k))))
+                      (recur (long (inc k)) cdata?))))
 
                 (= c \<)
-                (do (.setLength buf 0) (.append buf \<)
-                    (recur (inc i) 4 cdata? buf))
-
-                (and (= c \]) cdata?)
-                (do (.setLength buf 0) (.append buf \])
-                    (recur (inc i) 5 cdata? buf))
-
-                :else
-                (do (.append out c)
-                    (recur (inc i) 0 cdata? buf)))))
-
-        1 (if (>= i n)
-            (do (when-not cdata? (.insert buf 1 "amp;"))
-                (recur i 3 cdata? buf))
-            (let [c (.charAt s i)]
-              (cond
-                (= c \;)
-                (do (.append buf c)
-                    (recur (inc i) 2 cdata? buf))
-
-                (entity-char? c)
-                (do (.append buf c)
-                    (recur (inc i) 1 cdata? buf))
+                (if (.startsWith s ^String cdata-start (int j))
+                  (let [^String cdata-prefix cdata-start]
+                    (.append out cdata-prefix)
+                    (recur (long (+ j (long (.length cdata-prefix)))) true))
+                  (let [k (loop [k (long (inc j))]
+                            (if (>= k n)
+                              k
+                              (let [c1 (.charAt s (int k))]
+                                (if (or (= c1 \space) (= c1 \>) (= c1 \/))
+                                  k
+                                  (recur (long (inc k)))))))]
+                    (if (>= k n)
+                      (do
+                        (append-range! out s j n)
+                        (recur n cdata?))
+                      (do
+                        (append-range! out s j (inc k))
+                        (recur (long (inc k)) cdata?)))))
 
                 :else
-                (do (when-not cdata? (.insert buf 1 "amp;"))
-                    (.append buf c)
-                    (recur (inc i) 3 cdata? buf)))))
-
-        2 (do (when-let [coded (get coded-entities (.toString buf))]
-                (.setLength buf 0)
-                (.append buf ^String coded))
-              (recur i 3 cdata? buf))
-
-        3 (do (.append out buf)
-              (.setLength buf 0)
-              (recur i 0 cdata? buf))
-
-        4 (if (>= i n)
-            (recur i 3 cdata? buf)
-            (let [c (.charAt s i)]
-              (cond
-                (or (= c \space) (= c \>) (= c \/))
-                (do (.append buf c)
-                    (recur (inc i) 3 cdata? buf))
-
-                (= c \[)
-                (do (.append buf c)
-                    (if (and (= (.length buf) (count cdata-start))
-                             (= (.toString buf) cdata-start))
-                      (recur (inc i) 3 true buf)
-                      (recur (inc i) 4 cdata? buf)))
-
-                :else
-                (do (.append buf c)
-                    (recur (inc i) 4 cdata? buf)))))
-
-        5 (if (>= i n)
-            (recur i 3 cdata? buf)
-            (let [c (.charAt s i)]
-              (cond
-                (= c \])
-                (do (.append buf c)
-                    (recur (inc i) 5 cdata? buf))
-
-                (= c \>)
-                (let [next-cdata? (if (= "]]>" (.toString buf)) false cdata?)]
-                  (.append buf c)
-                  (recur (inc i) 3 next-cdata? buf))
-
-                :else
-                (do (.append buf c)
-                    (recur (inc i) 3 cdata? buf)))))))))
+                (let [k (loop [k (long (inc j))]
+                          (if (and (< k n) (= (.charAt s (int k)) \]))
+                            (recur (long (inc k)))
+                            k))]
+                  (if (< k n)
+                    (do
+                      (append-range! out s j (inc k))
+                      (recur (long (inc k)) cdata?))
+                    (do
+                      (append-range! out s j n)
+                      (recur n cdata?))))))))))))
 
 (defn- heal-string [^String s]
-  (let [[prefix rest] (trim-leading s)]
-    (str prefix (heal-entities rest))))
+  (let [n (.length s)
+        [start split] (trim-leading-bounds s)]
+    (cond
+      (>= start n)
+      ""
+
+      (>= split n)
+      (.substring s (int start) (int n))
+
+      (and (neg? (.indexOf s (int \&) (int split)))
+           (neg? (.indexOf s (int \<) (int split))))
+      (if (zero? start)
+        s
+        (.substring s (int start) (int n)))
+
+      :else
+      (let [out (StringBuilder. (int (- n start)))]
+        (append-range! out s start split)
+        (heal-entities-from out s split)
+        (.toString out)))))
 
 (defn- read-all [^Reader reader]
   (let [out (StringBuilder.)
@@ -645,11 +686,18 @@
 (defn- invalid-xml-generic [^Throwable cause]
   (parse-error "Invalid XML" cause))
 
-(defn- parse-reader [^SAXBuilder builder ^Reader reader heal?]
+(defn- parse-reader [^SAXBuilder builder source heal?]
   (try
-    (let [^Reader reader (if heal?
-                           (StringReader. (heal-string (read-all reader)))
-                           reader)]
+    (let [^Reader reader (cond
+                           (string? source)
+                           (let [^String s source]
+                             (StringReader. (if heal? (heal-string s) s)))
+
+                           heal?
+                           (StringReader. (heal-string (read-all ^Reader source)))
+
+                           :else
+                           (let [^Reader r source] r))]
       (.build builder reader))
     (catch JDOMParseException e
       (throw (invalid-xml e)))
@@ -701,7 +749,7 @@
 
        (string? source)
        (parse-reader (secure-sax-builder (boolean allow-doctypes))
-                     (StringReader. ^String source)
+                     ^String source
                      heal?)
 
        (instance? File source)
