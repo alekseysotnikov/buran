@@ -6,51 +6,109 @@
            [org.jdom2.output DOMOutputter Format Format$TextMode XMLOutputter]
            [org.jdom2.output.support AbstractXMLOutputProcessor FormatStack Walker]))
 
-(defn- simple-walker [items all-text?]
-  (let [index     (atom -1)
-        last-text (atom nil)]
-    (reify Walker
-      (isAllText [_] all-text?)
-      (isAllWhitespace [_] false)
-      (hasNext [_] (< (inc @index) (count items)))
-      (next [_]
-        (let [item (nth items (swap! index inc))]
-          (if (string? item)
-            (do (reset! last-text item) nil)
-            (do (reset! last-text nil) item))))
-      (text [_] @last-text)
-      (isCDATA [_] false))))
-
 (defn- escape-text [^FormatStack fstack escape? ^String text]
   (if (and escape? (.getEscapeOutput fstack))
     (Format/escapeText (.getEscapeStrategy fstack) nil text)
     text))
 
+(defn- all-elements? [^List content ^long n]
+  (loop [i (long 0)]
+    (if (< i n)
+      (if (instance? Element (.get content (int i)))
+        (recur (long (inc i)))
+        false)
+      true)))
+
+(deftype ^:private element-walker
+         [^List content ^String padding ^long total
+          ^:unsynchronized-mutable ^long idx
+          ^:unsynchronized-mutable ^String last-text]
+  Walker
+  (isAllText [_] false)
+  (isAllWhitespace [_] false)
+  (hasNext [_] (< idx total))
+  (next [_]
+    (if (< idx total)
+      (let [k idx]
+        (set! idx (inc k))
+        (if (and padding (== 1 (bit-and k 1)))
+          (do (set! last-text padding)
+              nil)
+          (let [item (.get content (int (if padding (quot k 2) k)))]
+            (set! last-text nil)
+            item)))
+      (throw (java.util.NoSuchElementException.))))
+  (text [_] last-text)
+  (isCDATA [_] false))
+
+(deftype ^:private text-walker
+         [^List content ^FormatStack fstack ^boolean escape? ^long n
+          ^:unsynchronized-mutable ^long pos
+          ^:unsynchronized-mutable ^long state
+          ^:unsynchronized-mutable ^String ready-text
+          ^:unsynchronized-mutable ^Content ready-content
+          ^:unsynchronized-mutable ^String last-text]
+  Walker
+  (isAllText [_] true)
+  (isAllWhitespace [_] false)
+  (hasNext [_]
+    (if (zero? state)
+      (loop [i pos]
+        (if (< i n)
+          (let [^Content item (.get content (int i))]
+            (if (instance? Text item)
+              (let [^String t (escape-text fstack escape? (.getText ^Text item))]
+                (if (and t (not (.isEmpty t)))
+                  (do (set! pos (inc i))
+                      (set! ready-text t)
+                      (set! ready-content nil)
+                      (set! state (long 1))
+                      true)
+                  (recur (long (inc i)))))
+              (do (set! pos (inc i))
+                  (set! ready-text nil)
+                  (set! ready-content item)
+                  (set! state (long 2))
+                  true)))
+          (do (set! pos i)
+              (set! state (long 3))
+              false)))
+      (< state (long 3))))
+  (next [_]
+    (cond
+      (== state (long 1))
+      (let [t ready-text]
+        (set! ready-text nil)
+        (set! state (long 0))
+        (set! last-text t)
+        nil)
+
+      (== state (long 2))
+      (let [item ready-content]
+        (set! ready-content nil)
+        (set! state (long 0))
+        (set! last-text nil)
+        item)
+
+      :else
+      (throw (java.util.NoSuchElementException.))))
+  (text [_] last-text)
+  (isCDATA [_] false))
+
 (defn- content-walker [^FormatStack fstack ^List content escape?]
-  (let [items     (vec content)
-        elements? (every? #(instance? Element %) items)
-        padding   (when (.getIndent fstack)
-                    (.getPadBetween fstack))]
-    (if elements?
-      (let [expanded (vec (mapcat
-                           (fn [i item]
-                             (if (and padding (pos? i))
-                               [padding item]
-                               [item]))
-                           (range (count items))
-                           items))]
-        (simple-walker expanded false))
-      (let [expanded (into []
-                           (keep
-                            (fn [^Content item]
-                              (if (instance? Text item)
-                                (let [text (escape-text
-                                            fstack escape?
-                                            (.getText ^Text item))]
-                                  (when (seq text) text))
-                                item)))
-                           items)]
-        (simple-walker expanded true)))))
+  (let [n       (long (.size content))
+        padding (when (.getIndent fstack)
+                  (.getPadBetween fstack))]
+    (if (all-elements? content n)
+      (element-walker.
+       content padding
+       (if (and padding (pos? n))
+         (dec (* 2 n))
+         n)
+       (long 0) nil)
+      (text-walker.
+       content fstack (boolean escape?) n
+       (long 0) (long 0) nil nil nil))))
 
 (def ^:private xml-output-processor
   (proxy [AbstractXMLOutputProcessor] []

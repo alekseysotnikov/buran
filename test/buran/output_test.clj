@@ -4,6 +4,7 @@
   (:import [java.io File StringWriter]
            [java.util LinkedHashMap]
            [org.jdom2 Document Element Namespace ProcessingInstruction Text]
+           [org.jdom2 Comment]
            [org.jdom2.output Format]))
 
 (def ^:private atom-ns (Namespace/getNamespace "http://www.w3.org/2005/Atom"))
@@ -91,6 +92,71 @@
       (let [^org.w3c.dom.Document dom (output/output doc {:to :w3cdom})]
         (is (instance? org.w3c.dom.Document dom))
         (is (= "feed" (.getTagName (.getDocumentElement dom))))))))
+
+(deftest serialize-mixed-content-and-empty-text
+  (let [doc   (Document.)
+        feed  (Element. "feed" atom-ns)
+        title (Element. "title" atom-ns)
+        block (Element. "block" atom-ns)
+        child (Element. "child" atom-ns)
+        empty (Element. "empty" atom-ns)
+        blank (Element. "blank" atom-ns)
+        spaces (Element. "spaces" atom-ns)]
+    (.addContent title "Title & <x>")
+    (.addContent block (Text. "lead "))
+    (.addContent block child)
+    (.addContent block (Text. " tail"))
+    (.addContent child "x")
+    (.addContent blank (Text. ""))
+    (.addContent spaces (Text. "   "))
+    (doseq [element [title block empty blank spaces]]
+      (.addContent feed element))
+    (.addContent doc feed)
+    (is (= "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<feed xmlns=\"http://www.w3.org/2005/Atom\"><title>Title &amp; &lt;x&gt;</title><block>lead <child>x</child> tail</block><empty /><blank /><spaces>   </spaces></feed>\r\n"
+           (output/output doc {:pretty-print false})))
+    (is (= "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\r\n  <title>Title &amp; &lt;x&gt;</title>\r\n  <block>lead <child>x</child> tail</block>\r\n  <empty />\r\n  <blank />\r\n  <spaces>   </spaces>\r\n</feed>\r\n"
+           (output/output doc {:pretty-print true})))))
+
+(deftest serialize-comments-namespaces-and-attributes
+  (let [doc      (Document.)
+        feed     (Element. "feed" atom-ns)
+        media-ns (Namespace/getNamespace "media" "urn:media")
+        entry    (Element. "entry" atom-ns)
+        media    (Element. "content" media-ns)
+        nested   (Element. "nested" atom-ns)
+        group    (Element. "group" atom-ns)
+        a        (Element. "a" atom-ns)
+        b        (Element. "b" atom-ns)
+        data     (LinkedHashMap.)]
+    (.setAttribute feed "version" "2.0")
+    (.setAttribute media "type" "video" media-ns)
+    (.setAttribute media "url" "http://example.com/?a=1&b=2")
+    (.addContent media (Comment. " media comment "))
+    (.addContent nested (Text. "nested text"))
+    (.addContent entry media)
+    (.addContent entry nested)
+    (.addContent group a)
+    (.addContent group b)
+    (.addContent a (Text. "A"))
+    (.addContent b (Text. "B"))
+    (.addContent nested group)
+    (.addContent feed (Comment. " top "))
+    (.addContent feed entry)
+    (.addContent doc (Comment. "before root"))
+    (.addContent doc feed)
+    (.put data "type" "text/xsl")
+    (.put data "href" "feed.xsl")
+    (.addContent doc 0 (ProcessingInstruction. "xml-stylesheet" data))
+    (is (= "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<?xml-stylesheet type=\"text/xsl\" href=\"feed.xsl\"?><!--before root--><feed xmlns=\"http://www.w3.org/2005/Atom\" version=\"2.0\"><!-- top --><entry><media:content xmlns:media=\"urn:media\" media:type=\"video\" url=\"http://example.com/?a=1&amp;b=2\"><!-- media comment --></media:content><nested>nested text<group><a>A</a><b>B</b></group></nested></entry></feed>\r\n"
+           (output/output doc {:pretty-print false})))
+    (is (= "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<?xml-stylesheet type=\"text/xsl\" href=\"feed.xsl\"?><!--before root--><feed xmlns=\"http://www.w3.org/2005/Atom\" version=\"2.0\"><!-- top --><entry>\r\n    <media:content xmlns:media=\"urn:media\" media:type=\"video\" url=\"http://example.com/?a=1&amp;b=2\"><!-- media comment --></media:content>\r\n    <nested>nested text<group>\r\n        <a>A</a>\r\n        <b>B</b>\r\n      </group></nested>\r\n  </entry></feed>\r\n"
+           (output/output doc {:pretty-print true})))))
+
+(deftest style-sheet-processing-instruction-pretty
+  (let [doc (sample-document)]
+    (output/prepend-style-sheet doc "feed.xsl")
+    (is (= "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<?xml-stylesheet type=\"text/xsl\" href=\"feed.xsl\"?><feed xmlns=\"http://www.w3.org/2005/Atom\">\r\n  <title>Feed title</title>\r\n</feed>\r\n"
+           (output/output doc {:pretty-print true})))))
 
 (deftest style-sheet-processing-instruction
   (let [doc (sample-document)]
