@@ -715,6 +715,8 @@
 (def ^:private atom10-parse-feed-module-uris [common/sy-uri common/dc-uri])
 (def ^:private atom10-generate-feed-module-uris [common/dc-uri common/sy-uri])
 (def ^:private atom10-item-module-uris [common/dc-uri])
+(def ^:private atom10-parse-feed-module-uri-set (set atom10-parse-feed-module-uris))
+(def ^:private atom10-item-module-uri-set (set atom10-item-module-uris))
 
 (defn- atom10-attr-value
   [^Element element ^String name]
@@ -722,6 +724,11 @@
     (.getValue attribute)
     (when-let [attribute (.getAttribute element name atom10-ns)]
       (.getValue attribute))))
+
+(defn- element-text
+  [^Element element]
+  (when element
+    (.getText element)))
 
 (defn- parse-atom10-long
   [value]
@@ -734,20 +741,22 @@
 ;; JDOM2 -> Atom 1.0 wire
 
 (defn- atom10-text-construct
-  [^Element element]
-  (let [type (or (atom10-attr-value element "type") "text")]
-    (if (or (= type "xhtml")
-            (str/includes? type "/xml")
-            (str/includes? type "+xml"))
-      (do
-        (doseq [^Content content (.getContent element)]
-          (when (instance? Element content)
-            (let [^Element child content]
-              (when (= atom10-ns (.getNamespace child))
-                (.setNamespace child no-ns)))))
-        (let [outputter (XMLOutputter.)]
-          (.outputString outputter (.getContent element))))
-      (.getText element))))
+  ([^Element element]
+   (atom10-text-construct element (atom10-attr-value element "type")))
+  ([^Element element type-value]
+   (let [type (or type-value "text")]
+     (if (or (= type "xhtml")
+             (str/includes? type "/xml")
+             (str/includes? type "+xml"))
+       (do
+         (doseq [^Content content (.getContent element)]
+           (when (instance? Element content)
+             (let [^Element child content]
+               (when (= atom10-ns (.getNamespace child))
+                 (.setNamespace child no-ns)))))
+         (let [outputter (XMLOutputter.)]
+           (.outputString outputter (.getContent element))))
+       (.getText element)))))
 
 (defn- parse-atom10-link
   [^Element element]
@@ -764,32 +773,49 @@
      :title    title
      :length   (if (some? length) (long length) 0)}))
 
-(defn- parse-atom10-alternate-links
+(defn- parse-atom10-links
   [elements]
-  (vec
-   (keep
-    (fn [^Element element]
-      (let [link (parse-atom10-link element)
-            rel  (:rel link)]
-        (when (or (nil? rel) (str/blank? rel) (= "alternate" rel))
-          link)))
-    elements)))
-
-(defn- parse-atom10-other-links
-  [elements]
-  (vec
-   (keep
-    (fn [^Element element]
-      (let [link (parse-atom10-link element)]
-        (when (not= "alternate" (:rel link))
-          link)))
-    elements)))
+  (let [n (count elements)]
+    (loop [i 0
+           alternate (transient [])
+           other     (transient [])]
+      (if (< i n)
+        (let [link (parse-atom10-link (nth elements i))
+              rel  (:rel link)]
+          (recur (inc i)
+                 (if (or (nil? rel) (str/blank? rel) (= "alternate" rel))
+                   (conj! alternate link)
+                   alternate)
+                 (if (not= "alternate" rel)
+                   (conj! other link)
+                   other)))
+        [(persistent! alternate) (persistent! other)]))))
 
 (defn- parse-atom10-person
   [^Element element]
-  {:name  (some-> (.getChild element "name" atom10-ns) .getText)
-   :uri   (some-> (.getChild element "uri" atom10-ns) .getText)
-   :email (some-> (.getChild element "email" atom10-ns) .getText)})
+  (let [n (.getContentSize element)]
+    (loop [i 0
+           name-element nil
+           uri-element nil
+           email-element nil]
+      (if (< i n)
+        (let [content (.getContent element (int i))]
+          (if (instance? Element content)
+            (let [^Element child content]
+              (if (.equals atom10-ns (.getNamespace child))
+                (case (.getName child)
+                  "name" (recur (inc i) (or name-element child)
+                                uri-element email-element)
+                  "uri" (recur (inc i) name-element (or uri-element child)
+                               email-element)
+                  "email" (recur (inc i) name-element uri-element
+                                 (or email-element child))
+                  (recur (inc i) name-element uri-element email-element))
+                (recur (inc i) name-element uri-element email-element)))
+            (recur (inc i) name-element uri-element email-element)))
+        {:name  (element-text name-element)
+         :uri   (element-text uri-element)
+         :email (element-text email-element)}))))
 
 (defn- parse-atom10-category
   [^Element element]
@@ -799,51 +825,115 @@
 
 (defn- parse-atom10-content
   [^Element element]
-  {:type  (atom10-attr-value element "type")
-   :value (atom10-text-construct element)})
+  (let [type (atom10-attr-value element "type")]
+    {:type  type
+     :value (atom10-text-construct element type)}))
 
 (defn- parse-atom10-persons
-  [^Element element ^String child-name]
-  (let [elements (.getChildren element child-name atom10-ns)]
-    (if (seq elements)
-      (mapv parse-atom10-person elements)
-      [])))
+  [elements]
+  (if (seq elements)
+    (mapv parse-atom10-person elements)
+    []))
 
 (declare parse-atom10-entry-wire)
 
+(defn- module-namespace-present?
+  [elements uri-set]
+  (let [n (count elements)]
+    (loop [i 0]
+      (if (< i n)
+        (let [^Element element (nth elements i)]
+          (if (contains? uri-set (.getURI (.getNamespace element)))
+            true
+            (recur (inc i))))
+        false))))
+
+(defn- scan-atom10-feed
+  [^Element element ^Locale locale]
+  (let [n (.getContentSize element)]
+    (loop [i 0
+           title nil subtitle nil id nil rights nil icon nil logo nil updated nil
+           links [] categories [] authors [] contributors [] entries [] others []]
+      (if (< i n)
+        (let [content (.getContent element (int i))]
+          (if (instance? Element content)
+            (let [^Element child content]
+              (if (.equals atom10-ns (.getNamespace child))
+                (case (.getName child)
+                  "title"
+                  (recur (inc i) (or title child) subtitle id rights icon logo
+                         updated links categories authors contributors entries others)
+                  "subtitle"
+                  (recur (inc i) title (or subtitle child) id rights icon logo
+                         updated links categories authors contributors entries others)
+                  "id"
+                  (recur (inc i) title subtitle (or id child) rights icon logo
+                         updated links categories authors contributors entries others)
+                  "rights"
+                  (recur (inc i) title subtitle id (or rights child) icon logo
+                         updated links categories authors contributors entries others)
+                  "icon"
+                  (recur (inc i) title subtitle id rights (or icon child) logo
+                         updated links categories authors contributors entries others)
+                  "logo"
+                  (recur (inc i) title subtitle id rights icon (or logo child)
+                         updated links categories authors contributors entries others)
+                  "updated"
+                  (recur (inc i) title subtitle id rights icon logo
+                         (or updated child) links categories authors contributors entries others)
+                  "link"
+                  (recur (inc i) title subtitle id rights icon logo updated
+                         (conj links child) categories authors contributors entries others)
+                  "category"
+                  (recur (inc i) title subtitle id rights icon logo updated
+                         links (conj categories child) authors contributors entries others)
+                  "author"
+                  (recur (inc i) title subtitle id rights icon logo updated
+                         links categories (conj authors child) contributors entries others)
+                  "contributor"
+                  (recur (inc i) title subtitle id rights icon logo updated
+                         links categories authors (conj contributors child) entries others)
+                  "entry"
+                  (recur (inc i) title subtitle id rights icon logo updated
+                         links categories authors contributors (conj entries child) others)
+                  (recur (inc i) title subtitle id rights icon logo updated
+                         links categories authors contributors entries others))
+                (recur (inc i) title subtitle id rights icon logo updated
+                       links categories authors contributors entries (conj others child))))
+            (recur (inc i) title subtitle id rights icon logo updated
+                   links categories authors contributors entries others)))
+        (let [[alternate-links other-links] (parse-atom10-links links)]
+          [{:title           (when title (parse-atom10-content title))
+            :alternate-links alternate-links
+            :other-links     other-links
+            :categories      (mapv parse-atom10-category categories)
+            :authors         (parse-atom10-persons authors)
+            :contributors    (parse-atom10-persons contributors)
+            :subtitle        (when subtitle (parse-atom10-content subtitle))
+            :id              (element-text id)
+            :rights          (when rights (atom10-text-construct rights))
+            :icon            (element-text icon)
+            :logo            (element-text logo)
+            :updated         (when updated
+                               (date/parse-date (element-text updated) locale))}
+           entries
+           others])))))
+
 (defn- parse-atom10-feed-metadata
   [^Element element ^Locale locale]
-  (let [title        (.getChild element "title" atom10-ns)
-        subtitle     (.getChild element "subtitle" atom10-ns)
-        id           (.getChild element "id" atom10-ns)
-        rights       (.getChild element "rights" atom10-ns)
-        icon         (.getChild element "icon" atom10-ns)
-        logo         (.getChild element "logo" atom10-ns)
-        updated      (.getChild element "updated" atom10-ns)
-        link-elements (.getChildren element "link" atom10-ns)
-        categories   (.getChildren element "category" atom10-ns)]
-    {:title           (when title (parse-atom10-content title))
-     :alternate-links (parse-atom10-alternate-links link-elements)
-     :other-links     (parse-atom10-other-links link-elements)
-     :categories      (mapv parse-atom10-category categories)
-     :authors         (parse-atom10-persons element "author")
-     :contributors    (parse-atom10-persons element "contributor")
-     :subtitle        (when subtitle (parse-atom10-content subtitle))
-     :id              (when id (.getText id))
-     :rights          (when rights (atom10-text-construct rights))
-     :icon            (when icon (.getText icon))
-     :logo            (when logo (.getText logo))
-     :updated         (when updated
-                        (date/parse-date (.getText updated) locale))}))
+  (first (scan-atom10-feed element locale)))
 
 (defn- parse-atom10-feed-wire
   [^Element root ^Locale locale]
-  (let [metadata (parse-atom10-feed-metadata root locale)
+  (let [[metadata entry-elements others] (scan-atom10-feed root locale)
         style    (style-sheet (.getDocument root))
-        modules  (common/parse-modules root atom10-parse-feed-module-uris locale)
-        entries  (mapv #(parse-atom10-entry-wire % locale)
-                       (.getChildren root "entry" atom10-ns))
-        foreign  (common/extract-foreign-markup root atom10-ns modules)]
+        modules  (if (module-namespace-present? others atom10-parse-feed-module-uri-set)
+                   (common/parse-modules root atom10-parse-feed-module-uris locale)
+                   [])
+        entries  (mapv #(parse-atom10-entry-wire % locale) entry-elements)
+        foreign  (if (seq others)
+                   (common/extract-foreign-markup root atom10-ns modules)
+                   [])]
     (assoc metadata
            :feed-type      "atom_1.0"
            :encoding       nil
@@ -854,36 +944,86 @@
 
 (defn- parse-atom10-entry-wire
   [^Element element ^Locale locale]
-  (let [title        (.getChild element "title" atom10-ns)
-        link-elements (.getChildren element "link" atom10-ns)
-        id           (.getChild element "id" atom10-ns)
-        updated      (.getChild element "updated" atom10-ns)
-        published    (.getChild element "published" atom10-ns)
-        summary      (.getChild element "summary" atom10-ns)
-        content      (.getChild element "content" atom10-ns)
-        rights       (.getChild element "rights" atom10-ns)
-        categories   (.getChildren element "category" atom10-ns)
-        source       (.getChild element "source" atom10-ns)
-        modules      (common/parse-modules element atom10-item-module-uris locale)
-        foreign      (common/extract-foreign-markup element atom10-ns modules)]
-    {:title           (when title (parse-atom10-content title))
-     :alternate-links (parse-atom10-alternate-links link-elements)
-     :other-links     (parse-atom10-other-links link-elements)
-     :authors         (parse-atom10-persons element "author")
-     :contributors    (parse-atom10-persons element "contributor")
-     :id              (when id (.getText id))
-     :updated         (when updated
-                        (date/parse-date (.getText updated) locale))
-     :published       (when published
-                        (date/parse-date (.getText published) locale))
-     :summary         (when summary (parse-atom10-content summary))
-     :contents        (if content [(parse-atom10-content content)] [])
-     :rights          (when rights (.getText rights))
-     :categories      (mapv parse-atom10-category categories)
-     :source          (when source
-                        (parse-atom10-feed-metadata source locale))
-     :modules         modules
-     :foreign-markup  foreign}))
+  (let [n (.getContentSize element)]
+    (loop [i 0
+           title nil id nil updated nil published nil summary nil content-element nil
+           rights nil source nil links [] categories [] authors [] contributors [] others []]
+      (if (< i n)
+        (let [content (.getContent element (int i))]
+          (if (instance? Element content)
+            (let [^Element child content]
+              (if (.equals atom10-ns (.getNamespace child))
+                (case (.getName child)
+                  "title"
+                  (recur (inc i) (or title child) id updated published summary
+                         content-element rights source links categories authors contributors others)
+                  "id"
+                  (recur (inc i) title (or id child) updated published summary
+                         content-element rights source links categories authors contributors others)
+                  "updated"
+                  (recur (inc i) title id (or updated child) published summary
+                         content-element rights source links categories authors contributors others)
+                  "published"
+                  (recur (inc i) title id updated (or published child) summary
+                         content-element rights source links categories authors contributors others)
+                  "summary"
+                  (recur (inc i) title id updated published (or summary child)
+                         content-element rights source links categories authors contributors others)
+                  "content"
+                  (recur (inc i) title id updated published summary
+                         (or content-element child) rights source links categories authors contributors others)
+                  "rights"
+                  (recur (inc i) title id updated published summary content-element
+                         (or rights child) source links categories authors contributors others)
+                  "source"
+                  (recur (inc i) title id updated published summary content-element
+                         rights (or source child) links categories authors contributors others)
+                  "link"
+                  (recur (inc i) title id updated published summary content-element
+                         rights source (conj links child) categories authors contributors others)
+                  "category"
+                  (recur (inc i) title id updated published summary content-element
+                         rights source links (conj categories child) authors contributors others)
+                  "author"
+                  (recur (inc i) title id updated published summary content-element
+                         rights source links categories (conj authors child) contributors others)
+                  "contributor"
+                  (recur (inc i) title id updated published summary content-element
+                         rights source links categories authors (conj contributors child) others)
+                  (recur (inc i) title id updated published summary content-element
+                         rights source links categories authors contributors others))
+                (recur (inc i) title id updated published summary content-element
+                       rights source links categories authors contributors
+                       (conj others child))))
+            (recur (inc i) title id updated published summary content-element
+                   rights source links categories authors contributors others)))
+        (let [[alternate-links other-links] (parse-atom10-links links)
+              modules (if (module-namespace-present? others atom10-item-module-uri-set)
+                        (common/parse-modules element atom10-item-module-uris locale)
+                        [])
+              foreign (if (seq others)
+                        (common/extract-foreign-markup element atom10-ns modules)
+                        [])]
+          {:title           (when title (parse-atom10-content title))
+           :alternate-links alternate-links
+           :other-links     other-links
+           :authors         (parse-atom10-persons authors)
+           :contributors    (parse-atom10-persons contributors)
+           :id              (element-text id)
+           :updated         (when updated
+                              (date/parse-date (element-text updated) locale))
+           :published       (when published
+                              (date/parse-date (element-text published) locale))
+           :summary         (when summary (parse-atom10-content summary))
+           :contents        (if content-element
+                              [(parse-atom10-content content-element)]
+                              [])
+           :rights          (element-text rights)
+           :categories      (mapv parse-atom10-category categories)
+           :source          (when source
+                              (parse-atom10-feed-metadata source locale))
+           :modules         modules
+           :foreign-markup  foreign})))))
 
 ;; ---------------------------------------------------------------------------
 ;; Atom 1.0 wire -> Synd model

@@ -1,9 +1,10 @@
 (ns buran.format.common-test
   (:require [buran.data :as data]
             [buran.format.common :as common]
+            [buran.xml :as xml]
             [clojure.test :refer :all])
-  (:import [java.util Date]
-           [org.jdom2 Element Namespace]))
+  (:import [java.util Date Locale]
+           [org.jdom2 Document Element Namespace]))
 
 (def ^:private d1 (Date. 1000))
 (def ^:private d2 (Date. 2000))
@@ -876,3 +877,114 @@
     (is (empty? (.getChildren source)))
     (is (identical? target (common/generate-foreign-markup target nil)))
     (is (= 2 (count (.getChildren target))))))
+
+(defn- parsed-root
+  [s]
+  (.getRootElement ^Document (xml/parse s)))
+
+(deftest module-parser-edge-parity
+  (testing "DC parser groups children in document order and preserves subject structure"
+    (let [root (parsed-root
+                (str "<root xmlns:dc=\"" common/dc-uri "\""
+                     " xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\""
+                     " xmlns:taxo=\"http://purl.org/rss/1.0/modules/taxonomy/\""
+                     " xmlns:x=\"urn:x\">"
+                     "<dc:title>T1</dc:title><dc:title>T2</dc:title>"
+                     "<x:title>ignored</x:title>"
+                     "<dc:creator>C1</dc:creator><dc:creator>C2</dc:creator>"
+                     "<dc:subject>Plain</dc:subject>"
+                     "<dc:subject><rdf:Description>"
+                     "<taxo:topic rdf:resource=\"urn:tax\"/>"
+                     "<rdf:value>V1</rdf:value><rdf:value>V2</rdf:value>"
+                     "</rdf:Description></dc:subject>"
+                     "<dc:description>D1</dc:description>"
+                     "<dc:publisher>P1</dc:publisher>"
+                     "<dc:contributor>Co1</dc:contributor>"
+                     "<dc:date>2019-01-01T00:00:00Z</dc:date>"
+                     "<dc:date>2020-01-01T00:00:00Z</dc:date>"
+                     "<dc:type>Ty1</dc:type><dc:format>F1</dc:format>"
+                     "<dc:identifier>I1</dc:identifier>"
+                     "<dc:source>S1</dc:source>"
+                     "<dc:language>en</dc:language>"
+                     "<dc:relation>R1</dc:relation>"
+                     "<dc:coverage>Cv1</dc:coverage>"
+                     "<dc:rights>Rt1</dc:rights></root>"))]
+      (is (= {:uri         common/dc-uri
+              :titles      ["T1" "T2"]
+              :creators    ["C1" "C2"]
+              :subjects    [{:name "Plain" :taxonomy-uri nil}
+                            {:name "V1" :taxonomy-uri "urn:tax"}
+                            {:name "V2" :taxonomy-uri "urn:tax"}]
+              :descriptions ["D1"]
+              :publishers  ["P1"]
+              :contributors ["Co1"]
+              :dates       [#inst "2019-01-01T00:00:00.000Z"
+                            #inst "2020-01-01T00:00:00.000Z"]
+              :types       ["Ty1"]
+              :formats     ["F1"]
+              :identifiers ["I1"]
+              :sources     ["S1"]
+              :languages   ["en"]
+              :relations   ["R1"]
+              :coverages   ["Cv1"]
+              :rights      ["Rt1"]}
+             (common/parse-dc-module root Locale/US))))
+    (is (nil? (common/parse-dc-module
+               (parsed-root (str "<root xmlns:dc=\"" common/dc-uri "\">"
+                                 "<dc:foo>X</dc:foo></root>"))
+               Locale/US))))
+
+  (testing "module parsing preserves requested order, URI matching, and unknown-URI filtering"
+    (let [root (parsed-root
+                (str "<root xmlns:d=\"" common/dc-uri "\""
+                     " xmlns:s=\"" common/sy-uri "\">"
+                     "<s:updatePeriod>hourly</s:updatePeriod>"
+                     "<s:updateFrequency>3</s:updateFrequency>"
+                     "<s:updateBase>2020-01-02T03:04:05Z</s:updateBase>"
+                     "<d:title>DT</d:title></root>"))
+          dc (common/parse-dc-module root Locale/US)
+          sy (common/parse-sy-module root Locale/US)]
+      (is (= [{:uri              common/sy-uri
+               :update-period    "hourly"
+               :update-frequency 3
+               :update-base      #inst "2020-01-02T03:04:05.000Z"}]
+             (common/parse-modules root [common/sy-uri "urn:unknown"] Locale/US)))
+      (is (= [sy dc]
+             (common/parse-modules
+              root [common/sy-uri common/dc-uri] Locale/US)))
+      (is (= [dc sy]
+             (common/parse-modules
+              root [common/dc-uri common/sy-uri] Locale/US)))
+      (is (= [] (common/parse-modules
+                 (parsed-root "<root><title>x</title></root>")
+                 [common/dc-uri common/sy-uri] Locale/US)))
+      (is (= [] (common/parse-modules
+                 (parsed-root (str "<root xmlns:dc=\"" common/dc-uri "\">"
+                                   "<dc:foo>x</dc:foo></root>"))
+                 [common/dc-uri] Locale/US)))))
+
+  (testing "foreign markup extraction clones in order without detaching originals"
+    (let [root (parsed-root
+                (str "<r xmlns:a=\"http://www.w3.org/2005/Atom\""
+                     " xmlns:dc=\"" common/dc-uri "\""
+                     " xmlns:x=\"urn:x\">"
+                     "<a:title>Atom</a:title>"
+                     "<dc:creator>DC</dc:creator>"
+                     "<x:one>1</x:one><plain>P</plain>"
+                     "<x:two>2</x:two><x:one>dup</x:one></r>"))
+          handled (Namespace/getNamespace "a" "http://www.w3.org/2005/Atom")
+          dc-module (common/parse-dc-module root Locale/US)
+          foreign (common/extract-foreign-markup root handled [dc-module])]
+      (is (= ["one" "plain" "two" "one"]
+             (mapv #(.getName ^Element %) foreign)))
+      (is (= ["1" "P" "2" "dup"]
+             (mapv #(.getText ^Element %) foreign)))
+      (is (every? #(nil? (.getParent ^Element %)) foreign))
+      (is (= 6 (count (.getChildren root)))))
+    (let [root (parsed-root
+                (str "<r xmlns:dc=\"" common/dc-uri "\">"
+                     "<dc:foo>F</dc:foo></r>"))
+          foreign (common/extract-foreign-markup
+                   root (Namespace/getNamespace "a" "http://www.w3.org/2005/Atom")
+                   [])]
+      (is (= ["foo"] (mapv #(.getName ^Element %) foreign))))))

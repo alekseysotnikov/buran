@@ -341,12 +341,11 @@
 (def ^:private ^Namespace taxo-namespace (Namespace/getNamespace taxo-uri))
 
 (defn- child-values
-  [^Element root element-name ^Namespace namespace]
-  (mapv #(.getText ^Element %)
-        (.getChildren root element-name namespace)))
+  [elements]
+  (mapv #(.getText ^Element %) elements))
 
 (defn- parse-dc-subjects
-  [^Element root]
+  [subjects]
   (vec
    (mapcat
     (fn [^Element e-subject]
@@ -359,46 +358,80 @@
                 (.getChildren description "value" rdf-namespace)))
         [{:name (.getText e-subject)
           :taxonomy-uri nil}]))
-    (.getChildren root "subject" dc-namespace))))
+    subjects)))
+
+(defn- dc-field-key
+  [^String name]
+  (case name
+    "title" :titles
+    "creator" :creators
+    "subject" :subjects
+    "description" :descriptions
+    "publisher" :publishers
+    "contributor" :contributors
+    "date" :dates
+    "type" :types
+    "format" :formats
+    "identifier" :identifiers
+    "source" :sources
+    "language" :languages
+    "relation" :relations
+    "coverage" :coverages
+    "rights" :rights
+    nil))
 
 (defn parse-dc-module
   "Parse a Dublin Core module from a JDOM2 element, or return nil when absent."
   [^Element root ^Locale locale]
-  (let [titles       (.getChildren root "title" dc-namespace)
-        creators     (.getChildren root "creator" dc-namespace)
-        subjects     (.getChildren root "subject" dc-namespace)
-        descriptions (.getChildren root "description" dc-namespace)
-        publishers   (.getChildren root "publisher" dc-namespace)
-        contributors (.getChildren root "contributor" dc-namespace)
-        dates        (.getChildren root "date" dc-namespace)
-        types        (.getChildren root "type" dc-namespace)
-        formats      (.getChildren root "format" dc-namespace)
-        identifiers  (.getChildren root "identifier" dc-namespace)
-        sources      (.getChildren root "source" dc-namespace)
-        languages    (.getChildren root "language" dc-namespace)
-        relations    (.getChildren root "relation" dc-namespace)
-        coverages    (.getChildren root "coverage" dc-namespace)
-        rights       (.getChildren root "rights" dc-namespace)]
-    (when (or (seq titles) (seq creators) (seq subjects) (seq descriptions)
-              (seq publishers) (seq contributors) (seq dates) (seq types)
-              (seq formats) (seq identifiers) (seq sources) (seq languages)
-              (seq relations) (seq coverages) (seq rights))
+  (let [n (.getContentSize root)
+        groups (loop [i 0
+                      groups {}]
+                 (if (< i n)
+                   (let [content (.getContent root (int i))]
+                     (if (instance? Element content)
+                       (let [^Element child content]
+                         (if (.equals dc-namespace (.getNamespace child))
+                           (if-let [k (dc-field-key (.getName child))]
+                             (recur (inc i)
+                                    (assoc groups k
+                                           (conj (get groups k []) child)))
+                             (recur (inc i) groups))
+                           (recur (inc i) groups)))
+                       (recur (inc i) groups)))
+                   groups))]
+    (when (seq groups)
       (cond-> (new-dc-module)
-        (seq titles)       (assoc :titles (child-values root "title" dc-namespace))
-        (seq creators)     (assoc :creators (child-values root "creator" dc-namespace))
-        (seq subjects)     (assoc :subjects (parse-dc-subjects root))
-        (seq descriptions) (assoc :descriptions (child-values root "description" dc-namespace))
-        (seq publishers)   (assoc :publishers (child-values root "publisher" dc-namespace))
-        (seq contributors) (assoc :contributors (child-values root "contributor" dc-namespace))
-        (seq dates)        (assoc :dates (mapv #(date/parse-date (.getText ^Element %) locale) dates))
-        (seq types)        (assoc :types (child-values root "type" dc-namespace))
-        (seq formats)      (assoc :formats (child-values root "format" dc-namespace))
-        (seq identifiers)  (assoc :identifiers (child-values root "identifier" dc-namespace))
-        (seq sources)      (assoc :sources (child-values root "source" dc-namespace))
-        (seq languages)    (assoc :languages (child-values root "language" dc-namespace))
-        (seq relations)    (assoc :relations (child-values root "relation" dc-namespace))
-        (seq coverages)    (assoc :coverages (child-values root "coverage" dc-namespace))
-        (seq rights)       (assoc :rights (child-values root "rights" dc-namespace))))))
+        (get groups :titles)
+        (assoc :titles (child-values (get groups :titles)))
+        (get groups :creators)
+        (assoc :creators (child-values (get groups :creators)))
+        (get groups :subjects)
+        (assoc :subjects (parse-dc-subjects (get groups :subjects)))
+        (get groups :descriptions)
+        (assoc :descriptions (child-values (get groups :descriptions)))
+        (get groups :publishers)
+        (assoc :publishers (child-values (get groups :publishers)))
+        (get groups :contributors)
+        (assoc :contributors (child-values (get groups :contributors)))
+        (get groups :dates)
+        (assoc :dates (mapv #(date/parse-date (.getText ^Element %) locale)
+                            (get groups :dates)))
+        (get groups :types)
+        (assoc :types (child-values (get groups :types)))
+        (get groups :formats)
+        (assoc :formats (child-values (get groups :formats)))
+        (get groups :identifiers)
+        (assoc :identifiers (child-values (get groups :identifiers)))
+        (get groups :sources)
+        (assoc :sources (child-values (get groups :sources)))
+        (get groups :languages)
+        (assoc :languages (child-values (get groups :languages)))
+        (get groups :relations)
+        (assoc :relations (child-values (get groups :relations)))
+        (get groups :coverages)
+        (assoc :coverages (child-values (get groups :coverages)))
+        (get groups :rights)
+        (assoc :rights (child-values (get groups :rights)))))))
 
 (defn parse-sy-module
   "Parse a Syndication module from a JDOM2 element, or return nil when absent."
@@ -426,31 +459,46 @@
 (defn parse-modules
   "Parse modules from a JDOM2 element in the given URI order."
   [^Element root module-uris ^Locale locale]
-  (vec
-   (keep
-    (fn [uri]
-      (let [namespace (Namespace/getNamespace uri)]
-        (when (some #(= namespace (.getNamespace ^Element %))
-                    (.getChildren root))
+  (let [n (.getContentSize root)
+        present (loop [i 0
+                       present #{}]
+                  (if (< i n)
+                    (let [content (.getContent root (int i))]
+                      (if (instance? Element content)
+                        (recur (inc i)
+                               (conj present
+                                     (.getURI (.getNamespace ^Element content))))
+                        (recur (inc i) present)))
+                    present))]
+    (vec
+     (keep
+      (fn [uri]
+        (when (contains? present uri)
           (when-let [parser (get module-parsers uri)]
-            (parser root locale)))))
-    module-uris)))
+            (parser root locale))))
+      module-uris))))
 
 (defn extract-foreign-markup
   "Clone foreign child elements, excluding the handled namespace and parsed modules."
   [^Element root ^Namespace handled-namespace modules]
-  (let [module-uris (set (keep :uri modules))]
-    (vec
-     (keep
-      (fn [^Element child]
-        (let [child-namespace (.getNamespace child)
-              child-uri       (.getURI child-namespace)]
-          (when (and (not (.equals handled-namespace child-namespace))
-                     (not (contains? module-uris child-uri)))
-            (let [^Element cloned (.clone child)]
-              (.detach cloned)
-              cloned))))
-      (.getChildren root)))))
+  (let [module-uris (set (keep :uri modules))
+        n (.getContentSize root)]
+    (loop [i 0
+           out (transient [])]
+      (if (< i n)
+        (let [content (.getContent root (int i))]
+          (if (instance? Element content)
+            (let [^Element child content
+                  child-namespace (.getNamespace child)
+                  child-uri (.getURI child-namespace)]
+              (if (and (not (.equals handled-namespace child-namespace))
+                       (not (contains? module-uris child-uri)))
+                (let [^Element cloned (.clone child)]
+                  (.detach cloned)
+                  (recur (inc i) (conj! out cloned)))
+                (recur (inc i) out)))
+            (recur (inc i) out)))
+        (persistent! out)))))
 
 ;; ---------------------------------------------------------------------------
 ;; Module generators (DC and Syndication modules) and shared generator helpers

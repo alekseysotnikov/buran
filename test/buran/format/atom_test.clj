@@ -827,6 +827,117 @@
     (is (= "C" (get-in parsed [:info :author])))
     (is (nil? (:foreign-markup parsed)))))
 
+(deftest atom10-parse-duplicate-and-ordered-children
+  (let [parsed (parse-xml
+                (atom10
+                 (str "<title>First</title><title>Second</title>"
+                      "<subtitle>Sub1</subtitle><subtitle>Sub2</subtitle>"
+                      "<id>urn:first</id><id>urn:second</id>"
+                      "<rights>R1</rights><rights>R2</rights>"
+                      "<icon>i1</icon><icon>i2</icon>"
+                      "<logo>l1</logo><logo>l2</logo>"
+                      "<updated>2020-01-01T00:00:00Z</updated>"
+                      "<updated>2021-01-01T00:00:00Z</updated>"
+                      "<link href=\"http://a\"/>"
+                      "<link rel=\"self\" href=\"http://self\"/>"
+                      "<link rel=\"alternate\" href=\"http://b\"/>"
+                      "<category term=\"c1\"/><category term=\"c2\"/>"
+                      "<author><name>A1</name></author>"
+                      "<author><name>A2</name></author>"
+                      "<contributor><name>C1</name></contributor>"
+                      "<contributor><name>C2</name></contributor>"
+                      "<entry><title>E1</title></entry>"
+                      "<entry><title>E2</title></entry>")
+                 " xmlns:a=\"http://www.w3.org/2005/Atom\""))]
+    (is (= "First" (get-in parsed [:info :title])))
+    (is (= "Sub1" (get-in parsed [:info :description])))
+    (is (= "urn:first" (get-in parsed [:info :uri])))
+    (is (= "R1" (get-in parsed [:info :copyright])))
+    (is (= "i1" (get-in parsed [:info :icon :url])))
+    (is (= "l1" (get-in parsed [:info :image :url])))
+    (is (= #inst "2020-01-01T00:00:00.000Z"
+           (get-in parsed [:info :published-date])))
+    (is (= [{:name "A1" :email nil :uri nil}
+            {:name "A2" :email nil :uri nil}]
+           (get-in parsed [:info :authors])))
+    (is (= [{:name "C1" :email nil :uri nil}
+            {:name "C2" :email nil :uri nil}]
+           (get-in parsed [:info :contributors])))
+    (is (= ["http://a" "http://b" "http://self"]
+           (mapv :href (get-in parsed [:info :links]))))
+    (is (= ["E1" "E2"] (mapv :title (:entries parsed)))))
+  (let [parsed (parse-xml
+                (atom10
+                 (str "<entry>"
+                      "<title>First</title><title>Second</title>"
+                      "<id>urn:e1</id><id>urn:e1b</id>"
+                      "<updated>2020-01-01T00:00:00Z</updated>"
+                      "<updated>2021-01-01T00:00:00Z</updated>"
+                      "<published>2020-01-02T00:00:00Z</published>"
+                      "<published>2021-01-02T00:00:00Z</published>"
+                      "<summary>Sum1</summary><summary>Sum2</summary>"
+                      "<content>Body1</content><content>Body2</content>"
+                      "<rights>ER1</rights><rights>ER2</rights>"
+                      "<category term=\"t1\" scheme=\"s1\" label=\"l1\"/>"
+                      "<category term=\"t2\"/>"
+                      "<link href=\"http://a\"/>"
+                      "<link rel=\"  \" href=\"http://blank\"/>"
+                      "<link rel=\"self\" href=\"http://self\"/>"
+                      "<link rel=\"alternate\" href=\"http://b\"/>"
+                      "<link rel=\"enclosure\" href=\"http://enc\""
+                      " type=\"audio/mpeg\" length=\" 12 \"/>"
+                      "<author><name>N1</name><name>N2</name>"
+                      "<uri>u1</uri><uri>u2</uri>"
+                      "<email>e1@x</email><email>e2@x</email></author>"
+                      "<author><name>N3</name></author>"
+                      "<contributor><name>C1</name></contributor>"
+                      "<contributor><name>C2</name></contributor>"
+                      "<x:one xmlns:x=\"urn:x\">1</x:one>"
+                      "<x:two xmlns:x=\"urn:x\">2</x:two>"
+                      "</entry>")))]
+    (let [entry (first (:entries parsed))]
+      (is (= "First" (:title entry)))
+      (is (= "urn:e1" (:uri entry)))
+      (is (= #inst "2020-01-01T00:00:00.000Z" (:updated-date entry)))
+      (is (= #inst "2020-01-02T00:00:00.000Z" (:published-date entry)))
+      (is (= {:mode nil :type nil :value "Sum1"} (:description entry)))
+      (is (= [{:mode nil :type nil :value "Body1"}] (:contents entry)))
+      (is (= [{:name "t1" :taxonomy-uri "s1"}
+              {:name "t2" :taxonomy-uri nil}]
+             (:categories entry)))
+      (is (= ["http://a" "http://blank" "http://b"
+              "http://blank" "http://self" "http://enc"]
+             (mapv :href (:links entry))))
+      (is (= "http://a" (:link entry)))
+      (is (= [{:url "http://enc" :type "audio/mpeg" :length 12}]
+             (:enclosures entry)))
+      (is (= [{:name "N1" :email "e1@x" :uri "u1"}
+              {:name "N3" :email nil :uri nil}]
+             (:authors entry)))
+      (is (= "N1" (:author entry)))
+      (is (= [{:name "C1" :email nil :uri nil}
+              {:name "C2" :email nil :uri nil}]
+             (:contributors entry)))
+      (is (= [[:x/one {:xmlns/x "urn:x"} "1"]
+              [:x/two {:xmlns/x "urn:x"} "2"]]
+             (:foreign-markup entry))))
+    (let [parsed (parse-xml
+                  (atom10
+                   (str "<entry>"
+                        "<link rel=\"alternate\" a:rel=\"self\""
+                        " a:href=\"http://ns\" href=\"http://plain\""
+                        " a:type=\"text/html\" title=\"T\""
+                        " a:title=\"Ignored\"/>"
+                        "<link a:rel=\"related\" a:href=\"http://related\"/>"
+                        "</entry>")
+                   " xmlns:a=\"http://www.w3.org/2005/Atom\""))
+          entry (first (:entries parsed))]
+      (is (= [{:hreflang nil :title "T" :href "http://plain"
+               :type "text/html" :rel "alternate" :length 0}
+              {:hreflang nil :title nil :href "http://related"
+               :type nil :rel "related" :length 0}]
+             (:links entry))))))
+
 (deftest atom10-parse-errors
   (doseq [[label xml message]
           [["invalid sy period"
