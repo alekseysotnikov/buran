@@ -4,8 +4,8 @@
             [clojure.test :refer :all]))
 
 (defn- project-map []
-  (let [[_ _ _ & kvs] (read-string (slurp "project.clj"))]
-    (apply hash-map kvs)))
+  (let [[_ _ version & kvs] (read-string (slurp "project.clj"))]
+    (assoc (apply hash-map kvs) :version version)))
 
 (defn- dependency-pairs [dependencies]
   (set (map (fn [[artifact version]]
@@ -58,3 +58,54 @@
   (let [source (slurp (io/file "script/gen-golden.clj"))]
     (is (not (re-find #"buran\.oracle" source)))
     (is (re-find #"\[buran\.core :as" source))))
+
+(deftest version-is-0-3-0-everywhere
+  (let [project (project-map)
+        pom     (slurp (io/file "pom.xml"))
+        readme  (slurp (io/file "README.md"))]
+    (is (= "0.3.0" (:version project)))
+    (is (re-find #"(?s)<version>0\.3\.0</version>" pom))
+    (is (not (str/includes? pom "0.2.2")))
+    (is (str/includes? readme "buran/buran {:mvn/version \"0.3.0\"}"))
+    (is (str/includes? readme "[buran \"0.3.0\"]"))
+    (is (str/includes? readme "buran-0.3.0-macos-arm64.tar.gz"))
+    (is (not (str/includes? readme "0.2.2")))))
+
+(deftest readme-describes-native-engine-and-supported-api
+  (let [readme (slurp (io/file "README.md"))]
+    (is (str/includes? readme "JDOM2"))
+    (is (str/includes? readme "## Feed behavior notes"))
+    (is (not (str/includes? readme "## ROME compatibility notes")))
+    (is (not (str/includes? readme "Built on [ROME Tools]")))
+    (is (not (str/includes? readme "ROME defaults")))
+    (is (not (str/includes? readme "ROME's `XmlReader`")))
+    (is (not (str/includes? readme "ROME/JDOM reflection")))
+    (is (not (re-find #"(?i)slf4j" readme)))
+    (is (str/includes? readme "The supported public API is `buran.core`, the `buran.cli` entrypoint, and the retained `buran.data` helpers"))
+    (is (not (str/includes? readme "buran.xml")))
+    (is (not (str/includes? readme "buran.date")))
+    (is (not (str/includes? readme "buran.format")))
+    (is (not (str/includes? readme "buran.output")))
+    (is (str/includes? readme "User-Agent: buran"))
+    (is (str/includes? readme "xml.namespaces.max"))
+    (is (str/includes? readme "rome.properties"))
+    (is (str/includes? readme "exception classes"))
+    (is (str/includes? readme "buran.data"))
+    (is (str/includes? readme "ROME/Synd* interop"))))
+
+(deftest third-party-attribution-present
+  (let [notices (slurp (io/file "THIRD_PARTY_NOTICES.md"))]
+    (is (str/includes? notices "ROME 2.2.0"))
+    (is (str/includes? notices "Apache License"))
+    (is (str/includes? notices "Version 2.0"))
+    (is (str/includes? notices "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION")))
+  (doseq [file ["src/buran/xml.clj"
+                "src/buran/date.clj"
+                "src/buran/format.clj"
+                "src/buran/format/atom.clj"
+                "src/buran/format/common.clj"
+                "src/buran/format/rss.clj"]]
+    (let [source (slurp (io/file file))]
+      (is (str/includes? source "ROME 2.2.0") file)
+      (is (str/includes? source "Apache License, Version 2.0") file)
+      (is (str/includes? source "THIRD_PARTY_NOTICES.md") file))))

@@ -11,17 +11,17 @@
 [![CodeScene System Mastery](https://codescene.io/projects/9187/status-badges/system-mastery)](https://codescene.io/projects/9187)
 [![CodeScene Code Health](https://codescene.io/projects/9187/status-badges/code-health)](https://codescene.io/projects/9187)
 
-Buran is a bidirectional feed library: parse any RSS/Atom feed into Clojure data structures, transform them with standard functions, and produce feeds in any format. Built on [ROME Tools](https://rometools.github.io/rome/) with a data-driven approach.
+Buran is a bidirectional feed library: parse any RSS/Atom feed into Clojure data structures, transform them with standard functions, and produce feeds in any format. Implemented in native Clojure on top of [JDOM2](https://github.com/hunterhacker/jdom) with a data-driven approach and no ROME runtime dependency.
 
 Buran can be used as an aggregator for various feed formats, converting them into regular Clojure data structures. When consuming a feed, Buran creates a map, which can be read or manipulated using regular functions such as ```filter```, ```sort```, ```assoc```, ```dissoc```, and more. After the modifications, Buran can generate your own feed, for example, in a different format (RSS 2.0, 1.0, 0.9x or Atom 1.0, 0.3).
 
 ## Quick Start
 ````clojure
 ;; Add to deps.edn
-{:deps {buran/buran {:mvn/version "0.2.2"}}}
+{:deps {buran/buran {:mvn/version "0.3.0"}}}
 
 ;; Or to project.clj
-[buran "0.2.2"]
+[buran "0.3.0"]
 
 ;; In your namespace
 (ns your.app
@@ -191,12 +191,12 @@ Fetch and parse a feed over HTTP.
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `:from` | String URL, `java.net.URL`, File, InputStream | **required** | URL or source to fetch |
-| `:headers` | map | `{}` | HTTP headers (e.g., `{"User-Agent" "MyApp"}`); for `InputStream`, a case-insensitive `:content-type` / `"Content-Type"` / `"content-type"` entry supplies the content type |
+| `:headers` | map | `{}` | HTTP headers; `User-Agent: buran` is sent by default and entries here (e.g., `{"User-Agent" "MyApp"}`) override defaults; for `InputStream`, a case-insensitive `:content-type` / `"Content-Type"` / `"content-type"` entry supplies the content type |
 | `:lenient` | boolean | `true` | Relaxed charset encoding detection |
 | `:default-encoding` | String | `"US-ASCII"` | Fallback encoding: `UTF-8`, `UTF-16`, `UTF-16BE`, `UTF-16LE`, `CP1047`, `US-ASCII` |
 | `:content-type` | String | `nil` | Content-Type override for InputStream sources (takes precedence over `:headers`) |
 
-*Beware!* ```consume-http``` from either http url string or URL is rudimentary and works only for simplest cases. It uses `java.net.URLConnection` and ROME defaults: same-protocol redirects are followed automatically, while cross-protocol redirects may not be, and non-2xx responses fail.
+*Beware!* ```consume-http``` from either http url string or URL is rudimentary and works only for simplest cases. It uses `java.net.URLConnection` with default connection behavior: same-protocol redirects are followed automatically, while cross-protocol redirects may not be, and non-2xx responses fail.
 Please consider using a separate library like [clj-http](https://github.com/dakrone/clj-http) or [http-kit](http://www.http-kit.org/client.html) for fetching the feed.
 
 
@@ -291,7 +291,7 @@ Download the archive for your platform from [GitHub Releases](https://github.com
 Extract it and put `buran` on your `PATH`:
 
 ```bash
-tar -xzf buran-0.2.2-macos-arm64.tar.gz
+tar -xzf buran-0.3.0-macos-arm64.tar.gz
 sudo mv buran /usr/local/bin/
 buran --version
 ```
@@ -360,7 +360,7 @@ buran convert https://example.com/feed.xml -H 'Authorization: Bearer token' --ty
 
 ### `consume-http` caveat
 
-URL sources use Buran's `consume-http`, which opens the URL with `java.net.URLConnection` and parses the response via ROME's `XmlReader`. Non-2xx responses fail with exit code `1`, same-protocol redirects are followed by the default `URLConnection` behavior (cross-protocol redirects may not be), and request headers can be added with `-H`. Charset detection defaults to lenient mode; use `--strict` or `--default-encoding ENC` to control it. As with the library, only fetch feeds you trust.
+URL sources use Buran's `consume-http`, which opens the URL with `java.net.URLConnection` and parses the response with Buran's native XML parser. Non-2xx responses fail with exit code `1`, same-protocol redirects are followed by the default `URLConnection` behavior (cross-protocol redirects may not be), and request headers can be added with `-H`. Charset detection defaults to lenient mode; use `--strict` or `--default-encoding ENC` to control it. As with the library, only fetch feeds you trust.
 
 ### Building from source
 
@@ -373,22 +373,22 @@ script/gen-native-metadata.sh   # regenerates reachability metadata
 ```
 
 - `script/build-native.sh` AOT-compiles `buran.cli` (`lein with-profile +native compile`) and runs `native-image` with `--no-fallback --initialize-at-build-time --enable-url-protocols=http,https -H:+AddAllCharsets -H:+ReportExceptionStackTraces -march=compatibility -Dburan.version=<version>`. The version in `buran --version` is read from `project.clj` and embedded at build time.
-- Reachability metadata for ROME/JDOM reflection is committed at `resources/META-INF/native-image/buran/buran/reachability-metadata.json` and picked up automatically from the classpath. Regenerate it with `script/gen-native-metadata.sh` whenever code paths that touch reflection or resources change.
+- Reachability metadata for JDOM2 and Clojure reflection is committed at `resources/META-INF/native-image/buran/buran/reachability-metadata.json` and picked up automatically from the classpath. Regenerate it with `script/gen-native-metadata.sh` whenever code paths that touch reflection or resources change.
 - `script/native-smoke-test.sh` compares the native binary against the JVM CLI over all fixtures × all 10 feed types × every command, file/stdin/stdout, HTTP cases served by a local `com.sun.net.httpserver.HttpServer` (no external network), and error paths, including exit codes and streams.
 - CircleCI runs the native build and smoke test on `ghcr.io/graalvm/native-image-community:25.0.1` and stores the binary as an artifact.
 - [Release workflow](.github/workflows/release.yml) (`<version>` tags or `workflow_dispatch`) builds Linux/macOS amd64/arm64 archives, publishes the GitHub Release, and updates `Formula/buran.rb` on `master`. [Clojars workflow](.github/workflows/clojars.yml) deploys the jar using `CLOJARS_USERNAME` and `CLOJARS_TOKEN` secrets.
-- The `:native` profile adds `org.slf4j/slf4j-nop` to silence SLF4J 2.x warnings for CLI builds; the published library jar and its dependencies are unchanged.
+## Feed behavior notes
 
-## ROME compatibility notes
+Buran's public feed data structure and `buran.core` signatures are unchanged, with these behavior and migration notes:
 
-Buran uses ROME 2.2.0. Public function signatures and the feed data structure are unchanged, with these behavior notes:
-
-- Atom 1.0 `:info :link` keeps the pre-2.x semantics: it is the first `rel="alternate"` link (or a link with omitted/blank `rel`), not the first `rel="self"` link. `:info :links` still contains all links.
-- ROME limits each parsed document to 100 distinct namespace prefix/URI declarations by default. To raise or disable this limit (negative value), add a `rome.properties` file to the classpath with `xml.namespaces.max=<n>`.
-- Inherited ROME fixes include XML-healer DoS protection, isolated parser features for `:allow-doctypes` (including on Java 25), date parsing corrections, skipping empty RSS 0.92 categories, stylesheet processing instructions, and `length="0"` for zero-length RSS enclosures.
-- ROME 2.2.0 adds parsing of compact numeric timezone offsets (for example `+0230`), falls back to US locale when parsing RFC 822 dates with English names under a non-US `:locale`, and decodes Atom 0.3 `mode="base64"` content containing line breaks or indentation.
-- `:style-sheet` is now emitted when producing feeds.
-- `slf4j-api` is upgraded to 2.0.x; applications providing an SLF4J binding should use a compatible 2.x provider.
+- Atom 1.0 `:info :link` keeps the legacy semantics: it is the first `rel="alternate"` link (or a link with omitted/blank `rel`), not the first `rel="self"` link. `:info :links` still contains all links.
+- Each parsed document is limited to 100 distinct namespace prefix/URI declarations by default. Repeated declarations of the same prefix/URI pair count once, and the count resets for every parse. To raise or disable this limit (a negative value disables it), add a `rome.properties` file to the classpath with `xml.namespaces.max=<n>`; when multiple `rome.properties` resources are present, the last one wins. A non-integer value throws `IllegalStateException` with the message `Invalid value '<value>' for xml.namespaces.max in rome.properties, an integer is required`.
+- Buran parses compact numeric timezone offsets (for example `+0230`), falls back to the US locale when parsing RFC 822 dates with English names under a non-US `:locale`, and decodes Atom 0.3 `mode="base64"` content containing line breaks or indentation.
+- Other parsing and generation behavior includes XML-healer DoS protection, isolated parser features for `:allow-doctypes` (including on Java 25), date parsing corrections, skipping empty RSS 0.92 categories, stylesheet processing instructions, and `length="0"` for zero-length RSS enclosures. `:style-sheet` is emitted when producing feeds.
+- `consume-http` sends `User-Agent: buran` by default; entries in `:headers` are applied afterward, so a custom `User-Agent` or other header overrides the default.
+- 0.3.0 removed ROME as a runtime dependency and replaced it with a native Clojure implementation on JDOM2. The `buran.data` ROME/Synd* interop functions (such as `feed->clj`, `clj->feed`, `enclosure->clj`, and `clj->enclosure`) were removed. The retained `buran.data` helpers are `foreign-markup->hiccup`, `foreign-markup->jdom2`, `legacy-atom-link`, and `rss-description`.
+- The `{:message string :error Throwable}` error shape, error messages, and `:throw-exception` behavior are unchanged, but exception classes changed: ROME's `FeedException` and `ParsingFeedException` are no longer used. Failures now throw JDK exceptions (`IOException`, `IllegalArgumentException`, `IllegalStateException`) or Clojure `ExceptionInfo` created with `ex-info`; Buran-categorized exceptions carry `:type` `:buran/parse-error`, `:buran/generate-error`, or `:buran.data/invalid-hiccup`.
+- The supported public API is `buran.core`, the `buran.cli` entrypoint, and the retained `buran.data` helpers listed above. Other namespaces are internal implementation details, not part of the supported API.
 
 ## Integration tests
 

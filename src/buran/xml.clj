@@ -1,3 +1,6 @@
+;; Portions of this namespace are ported from ROME 2.2.0
+;; (https://github.com/rometools/rome), licensed under the Apache License, Version 2.0.
+;; See THIRD_PARTY_NOTICES.md for the notice and license text.
 (ns buran.xml
   "Internal XML runtime around JDOM2.
   Charset detection and XML healing behavior are ported from ROME 2.2.0

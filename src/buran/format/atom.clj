@@ -1,3 +1,6 @@
+;; Portions of this namespace are ported from ROME 2.2.0
+;; (https://github.com/rometools/rome), licensed under the Apache License, Version 2.0.
+;; See THIRD_PARTY_NOTICES.md for the notice and license text.
 (ns buran.format.atom
   "Native Atom 0.3 and 1.0 parsers and generators ported from ROME 2.2.0."
   (:require [buran.date :as date]

@@ -1,4 +1,4 @@
-(defproject buran "0.2.2"
+(defproject buran "0.3.0"
   :description "Bidirectional, data-driven RSS/Atom feed consumer, producer and feeds aggregator"
   :url "https://github.com/alekseysotnikov/buran"
   :main buran.cli
