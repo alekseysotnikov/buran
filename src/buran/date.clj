@@ -7,6 +7,14 @@
   (:import [java.text ParsePosition SimpleDateFormat]
            [java.util Date Locale TimeZone]))
 
+(set! *warn-on-reflection* true)
+
+(def ^:private rfc822-format-pattern "EEE, dd MMM yyyy HH:mm:ss 'GMT'")
+(def ^:private w3c-format-pattern "yyyy-MM-dd'T'HH:mm:ss'Z'")
+(def ^:private ^TimeZone gmt-time-zone (TimeZone/getTimeZone "GMT"))
+(def ^:private ^ThreadLocal formatter-cache (ThreadLocal.))
+(def ^:private ^ThreadLocal parse-position-cache (ThreadLocal.))
+
 (def ^:private rfc822-masks
   ["EEE, dd MMM yy HH:mm:ss z"
    "EEE, dd MMM yy HH:mm z"
@@ -34,23 +42,43 @@
    "yyyy-MM"
    "yyyy"])
 
+(defn- ^SimpleDateFormat cached-formatter [^String pattern ^Locale locale]
+  (let [cache     (or (.get formatter-cache) {})
+        by-locale (get cache pattern)
+        cached    (get by-locale locale)]
+    (if cached
+      cached
+      (let [formatter (SimpleDateFormat. pattern locale)]
+        (.set formatter-cache (assoc-in cache [pattern locale] formatter))
+        formatter))))
+
+(defn- ^ParsePosition cached-parse-position []
+  (or (.get parse-position-cache)
+      (let [pp (ParsePosition. 0)]
+        (.set parse-position-cache pp)
+        pp)))
+
 (defn- parse-using-mask
   [masks ^String sdate ^Locale locale]
   (when sdate
-    (let [sdate (.trim sdate)]
+    (let [sdate (.trim sdate)
+          default-time-zone (TimeZone/getDefault)]
       (loop [i 0
              d nil]
         (if (or d (>= i (count masks)))
           d
-          (let [^SimpleDateFormat df (SimpleDateFormat. (.trim ^String (nth masks i))
-                                                        locale)]
+          (let [^SimpleDateFormat df (cached-formatter (.trim ^String (nth masks i))
+                                                       locale)]
             (.setLenient df true)
+            (.setTimeZone df default-time-zone)
             (let [result (try
-                           (let [pp     (ParsePosition. 0)
-                                 parsed (.parse df sdate pp)]
-                             (if (and parsed (= (.getIndex pp) (.length sdate)))
-                               parsed
-                               ::invalid))
+                           (let [^ParsePosition pp (cached-parse-position)]
+                             (.setIndex pp 0)
+                             (.setErrorIndex pp -1)
+                             (let [parsed (.parse df sdate pp)]
+                               (if (and parsed (= (.getIndex pp) (.length sdate)))
+                                 parsed
+                                 ::invalid)))
                            (catch Exception _
                              ::invalid))]
               (if (= ::invalid result)
@@ -117,15 +145,13 @@
 (defn format-rfc822
   "Format Date as an English RFC822 GMT date string using locale."
   [^Date date ^Locale locale]
-  (let [^SimpleDateFormat formatter
-        (SimpleDateFormat. "EEE, dd MMM yyyy HH:mm:ss 'GMT'" locale)]
-    (.setTimeZone formatter (TimeZone/getTimeZone "GMT"))
+  (let [^SimpleDateFormat formatter (cached-formatter rfc822-format-pattern locale)]
+    (.setTimeZone formatter gmt-time-zone)
     (.format formatter date)))
 
 (defn format-w3c-date-time
   "Format Date as a W3C GMT date-time string using locale."
   [^Date date ^Locale locale]
-  (let [^SimpleDateFormat formatter
-        (SimpleDateFormat. "yyyy-MM-dd'T'HH:mm:ss'Z'" locale)]
-    (.setTimeZone formatter (TimeZone/getTimeZone "GMT"))
+  (let [^SimpleDateFormat formatter (cached-formatter w3c-format-pattern locale)]
+    (.setTimeZone formatter gmt-time-zone)
     (.format formatter date)))
