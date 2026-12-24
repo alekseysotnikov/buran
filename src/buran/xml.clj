@@ -5,7 +5,8 @@
   (:require [clojure.string :as str])
   (:import [java.io BufferedInputStream ByteArrayInputStream File FileReader
             IOException InputStream InputStreamReader Reader StringReader]
-           [java.util HashSet Locale]
+           [java.net URL]
+           [java.util HashSet Locale Properties]
            [javax.xml.parsers ParserConfigurationException SAXParserFactory]
            [org.jdom2 Document JDOMException]
            [org.jdom2.input DOMBuilder JDOMParseException SAXBuilder]
@@ -523,8 +524,37 @@
 
 ;; JDOM2 SAXBuilder setup, security, and namespace limit
 
-(def ^:private max-namespaces 100)
+(def ^:private default-max-namespaces 100)
 (def ^:private max-namespaces-property "xml.namespaces.max")
+(def ^:private max-namespaces-resource "rome.properties")
+
+(defn- read-classpath-properties [^URL url]
+  (let [properties (Properties.)]
+    (with-open [stream (.openStream url)]
+      (.load properties stream))
+    properties))
+
+(defn- configured-max-namespaces []
+  (let [loader    (or (.getContextClassLoader (Thread/currentThread))
+                      (.getClassLoader clojure.lang.RT))
+        resources (enumeration-seq (.getResources ^ClassLoader loader
+                                                  max-namespaces-resource))]
+    (loop [urls  resources
+           value nil]
+      (if-let [url (first urls)]
+        (let [properties (read-classpath-properties url)
+              property   (.getProperty properties max-namespaces-property)]
+          (recur (next urls) (if property property value)))
+        (if (nil? value)
+          default-max-namespaces
+          (let [trimmed (.trim ^String value)]
+            (try
+              (Integer/parseInt trimmed)
+              (catch NumberFormatException e
+                (throw (IllegalStateException.
+                        (str "Invalid value '" trimmed "' for " max-namespaces-property
+                             " in rome.properties, an integer is required")
+                        e))))))))))
 
 (defn- namespace-limiting-filter [^XMLReader parent max]
   (let [declared (HashSet.)
@@ -571,7 +601,8 @@
       false)))
 
 (defn- secure-sax-builder [allow-doctypes]
-  (let [builder (SAXBuilder. ^XMLReaderJDOMFactory (secure-reader-factory max-namespaces))]
+  (let [builder (SAXBuilder. ^XMLReaderJDOMFactory
+                 (secure-reader-factory (configured-max-namespaces)))]
     (.setEntityResolver builder
                         (reify EntityResolver
                           (resolveEntity [_ public-id system-id]

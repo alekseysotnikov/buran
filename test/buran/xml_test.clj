@@ -5,6 +5,7 @@
             [clojure.test :refer :all])
   (:import [java.io ByteArrayInputStream ByteArrayOutputStream File FileOutputStream
             StringReader]
+           [java.net URL URLClassLoader]
            [java.nio.charset Charset StandardCharsets]
            [javax.xml.parsers DocumentBuilderFactory]
            [org.jdom2 Document]
@@ -33,6 +34,29 @@
     nil
     (catch Throwable e
       (.getMessage e))))
+
+(defn- temporary-properties-dir [content]
+  (let [dir (doto (File/createTempFile "buran-rome-properties" "")
+              (.delete))]
+    (.mkdir dir)
+    (.deleteOnExit dir)
+    (let [file (File. dir "rome.properties")]
+      (.deleteOnExit file)
+      (spit file content :encoding "ISO-8859-1"))
+    dir))
+
+(defn- with-rome-properties [contents f]
+  (let [dirs   (mapv temporary-properties-dir contents)
+        urls   (into-array URL (map #(.toURL (.toURI ^File %)) dirs))
+        loader (URLClassLoader. urls (.getContextClassLoader (Thread/currentThread)))
+        thread (Thread/currentThread)
+        old    (.getContextClassLoader thread)]
+    (try
+      (.setContextClassLoader thread loader)
+      (f)
+      (finally
+        (.setContextClassLoader thread old)
+        (.close loader)))))
 
 (deftest charset-detection
   (testing "XML prolog declares ISO-8859-1"
@@ -170,6 +194,71 @@
     (let [msg (thrown-message #(xml/parse (atom-feed-with-namespaces 101)))]
       (is (str/includes? msg "Invalid XML: Error on line 1: Document declares more than 100 distinct namespaces."))
       (is (str/includes? msg "property 'xml.namespaces.max' in a rome.properties file on the classpath")))))
+
+(deftest namespace-limit-configuration
+  (testing "classpath rome.properties raises the limit"
+    (with-rome-properties ["xml.namespaces.max=105"]
+      #(do
+         (is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 105))
+                                        "title")))
+         (let [msg (thrown-message (fn [] (xml/parse (atom-feed-with-namespaces 106))))]
+           (is (str/includes? msg "Invalid XML: Error on line 1: Document declares more than 105 distinct namespaces."))))))
+
+  (testing "negative configured value disables the limit"
+    (with-rome-properties ["xml.namespaces.max = -1"]
+      #(is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 150))
+                                      "title")))))
+
+  (testing "malformed configured value uses ROME error behavior and message"
+    (with-rome-properties ["xml.namespaces.max=not-a-number"]
+      #(let [e (try
+                 (xml/parse (atom-feed-with-namespaces 1))
+                 nil
+                 (catch Throwable e e))]
+         (is (instance? IllegalStateException e))
+         (is (instance? NumberFormatException (.getCause e)))
+         (is (= "Invalid value 'not-a-number' for xml.namespaces.max in rome.properties, an integer is required"
+                (.getMessage e))))))
+
+  (testing "properties file without the key leaves the default limit of 100"
+    (with-rome-properties ["other.property=true"]
+      #(do
+         (is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 100))
+                                        "title")))
+         (is (str/includes? (thrown-message (fn [] (xml/parse (atom-feed-with-namespaces 101))))
+                            "Document declares more than 100 distinct namespaces.")))))
+
+  (testing "last rome.properties resource wins"
+    (with-rome-properties ["xml.namespaces.max=1" "xml.namespaces.max=120"]
+      #(is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 120))
+                                      "title"))))
+    (with-rome-properties ["xml.namespaces.max=120" "xml.namespaces.max=1"]
+      #(is (str/includes? (thrown-message (fn [] (xml/parse (atom-feed-with-namespaces 2))))
+                          "Document declares more than 1 distinct namespaces.")))))
+
+(deftest namespace-limit-distinct-prefix-uri-pairs
+  (testing "repeated declaration of the same prefix/URI pair is counted once"
+    (with-rome-properties ["xml.namespaces.max=1"]
+      #(let [feed (str "<?xml version=\"1.0\"?><feed>"
+                       (apply str (repeat 150 "<item xmlns:n0=\"urn:example:0\"/>"))
+                       "</feed>")]
+         (is (= "feed" (.getName (root (xml/parse feed))))))))
+
+  (testing "same prefix with different URIs is counted separately"
+    (with-rome-properties ["xml.namespaces.max=1"]
+      #(is (str/includes?
+            (thrown-message
+             (fn [] (xml/parse (str "<?xml version=\"1.0\"?><feed>"
+                                    "<item xmlns:p=\"urn:example:1\"/>"
+                                    "<item xmlns:p=\"urn:example:2\"/>"
+                                    "</feed>"))))
+            "Document declares more than 1 distinct namespaces."))))
+
+  (testing "count is reset for every parse"
+    (with-rome-properties ["xml.namespaces.max=5"]
+      #(dotimes [_ 2]
+         (is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 5))
+                                        "title")))))))
 
 (deftest invalid-xml-error
   (let [e (try
