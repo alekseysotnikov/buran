@@ -591,3 +591,457 @@
     (is (= "Invalid XML" (.getMessage error)))
     (is (= :buran/generate-error (:type (ex-data error))))
     (is (some? (.getCause ^Throwable error)))))
+
+;; ---------------------------------------------------------------------------
+;; Atom 1.0
+
+(defn- atom10
+  ([inner] (atom10 inner ""))
+  ([inner & ns-decls]
+   (str "<feed xmlns=\"http://www.w3.org/2005/Atom\"" (apply str ns-decls) ">"
+        inner "</feed>")))
+
+(defn- atom10-goldens []
+  (filter (fn [[_ g]] (= "atom_1.0" (get-in g [:parsed :info :feed-type])))
+          (goldens)))
+
+(deftest atom10-detection-and-fixtures
+  (is (= "atom_1.0"
+         (format/detect-feed-type
+          (xml/parse (atom10 "<title>T</title>")))))
+  (is (= "atom_1.0"
+         (get-in (parse-xml (atom10 "<title>T</title>"))
+                 [:info :feed-type])))
+  (is (nil? (format/detect-feed-type
+             (xml/parse "<feed xmlns=\"urn:other\"><title>T</title></feed>"))))
+  (doseq [[file-name golden] (atom10-goldens)]
+    (testing file-name
+      (let [fixture (io/file "test/buran/fixtures" (:fixture golden))
+            actual  (parse-xml (slurp fixture))]
+        (is (= (:parsed golden) actual)))))
+  (doseq [[file-name golden] (goldens)
+          pretty? [false true]]
+    (let [feed     (assoc-in (:parsed golden) [:info :feed-type] "atom_1.0")
+          expected (get (:outputs golden) ["atom_1.0" pretty?])
+          actual   (try
+                     (generated-xml feed pretty?)
+                     (catch Throwable t
+                       {:error-message (.getMessage t)}))]
+      (testing (str file-name " pretty=" pretty?)
+        (is (= expected actual))))))
+
+(deftest atom10-parse-feed-fields
+  (let [parsed (parse-xml
+                (atom10
+                 (str "<title type=\"text/html\">&lt;b&gt;T&lt;/b&gt;</title>"
+                      "<subtitle>Sub</subtitle>"
+                      "<id>urn:f</id>"
+                      "<generator uri=\"u\" version=\"v\">G</generator>"
+                      "<rights>R</rights>"
+                      "<icon>ic</icon>"
+                      "<logo>lg</logo>"
+                      "<updated>2020-01-02T03:04:05Z</updated>"
+                      "<category term=\"C1\" scheme=\"S1\" label=\"L1\"/>"
+                      "<author><name>A1</name><uri>u1</uri><email>a1@x</email></author>"
+                      "<author><name>A2</name></author>"
+                      "<contributor><name>C1</name><uri>cu1</uri><email>c1@x</email></contributor>"
+                      "<link href=\"http://nil\"/>"
+                      "<link rel=\"alternate\" href=\"http://altern\" type=\"text/html\""
+                      " title=\"LT\" hreflang=\"fr\" length=\" 42\"/>"
+                      "<link rel=\"self\" href=\"http://self\" length=\"bad\"/>")))]
+    (is (= "<b>T</b>" (get-in parsed [:info :title])))
+    (is (= "Sub" (get-in parsed [:info :description])))
+    (is (= "urn:f" (get-in parsed [:info :uri])))
+    (is (nil? (get-in parsed [:info :generator])))
+    (is (= "R" (get-in parsed [:info :copyright])))
+    (is (= {:title nil :url "ic" :width nil :description nil :height nil :link nil}
+           (get-in parsed [:info :icon])))
+    (is (= {:title nil :url "lg" :width nil :description nil :height nil :link nil}
+           (get-in parsed [:info :image])))
+    (is (= #inst "2020-01-02T03:04:05.000-00:00"
+           (get-in parsed [:info :published-date])))
+    (is (= [] (get-in parsed [:info :categories])))
+    (is (= [{:name "A1" :email "a1@x" :uri "u1"}
+            {:name "A2" :email nil :uri nil}]
+           (get-in parsed [:info :authors])))
+    (is (= [{:name "C1" :email "c1@x" :uri "cu1"}]
+           (get-in parsed [:info :contributors])))
+    (is (= "http://nil" (get-in parsed [:info :link])))
+    (is (= [{:hreflang nil :title nil :href "http://nil" :type nil
+             :rel "alternate" :length 0}
+            {:hreflang "fr" :title "LT" :href "http://altern" :type "text/html"
+             :rel "alternate" :length 42}
+            {:hreflang nil :title nil :href "http://self" :type nil
+             :rel "self" :length 0}]
+           (get-in parsed [:info :links]))))
+  (let [parsed (parse-xml
+                (str "<?xml version=\"1.0\"?>"
+                     "<?xml-stylesheet type=\"text/xsl\" href=\"feed.xsl\"?>"
+                     "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+                     "<title>T</title><link rel=\"  \" href=\"http://blank\"/>"
+                     "</feed>"))]
+    (is (= "feed.xsl" (get-in parsed [:info :style-sheet])))
+    (is (= [{:hreflang nil :title nil :href "http://blank" :type nil
+             :rel "  " :length 0}
+            {:hreflang nil :title nil :href "http://blank" :type nil
+             :rel "  " :length 0}]
+           (get-in parsed [:info :links])))))
+
+(deftest atom10-parse-entry-fields
+  (let [parsed (parse-xml
+                (atom10
+                 (str "<entry>"
+                      "<title type=\"html\">&lt;i&gt;E&lt;/i&gt;</title>"
+                      "<id>urn:e</id>"
+                      "<updated>2020-01-02T00:00:00Z</updated>"
+                      "<published>2020-01-03T00:00:00Z</published>"
+                      "<summary type=\"html\">&lt;p&gt;S&lt;/p&gt;</summary>"
+                      "<content type=\"html\">&lt;b&gt;C&lt;/b&gt;</content>"
+                      "<content type=\"text\">second</content>"
+                      "<rights>ER</rights>"
+                      "<category term=\"EC\" scheme=\"ES\" label=\"EL\"/>"
+                      "<link rel=\"alternate\" href=\"http://alt\" type=\"text/html\""
+                      " title=\"T\" hreflang=\"de\" length=\"7\"/>"
+                      "<link rel=\"enclosure\" href=\"http://enc\" type=\"audio/mpeg\""
+                      " length=\"9\"/>"
+                      "<link rel=\"related\" href=\"http://rel\"/>"
+                      "<author><name>EA</name><uri>eu</uri><email>ee</email></author>"
+                      "<contributor><name>ECON</name></contributor>"
+                      "<source><id>urn:src</id><title>ST</title>"
+                      "<updated>2018-01-01T00:00:00Z</updated></source>"
+                      "<dc:creator>EDC</dc:creator>"
+                      "<dc:date>2017-01-01T00:00:00Z</dc:date>"
+                      "<re:rank>2</re:rank>"
+                      "</entry>"
+                      "<entry><title>E2</title><dc:creator>EDC2</dc:creator>"
+                      "<dc:date>2016-01-01T00:00:00Z</dc:date></entry>"
+                      "<entry><title>E3</title>"
+                      "<link rel=\"alternate\" href=\"http://alt3\"/>"
+                      "<link rel=\"alternate\" href=\"http://alt3b\"/></entry>")
+                 " xmlns:dc=\"http://purl.org/dc/elements/1.1/\""
+                 " xmlns:re=\"http://purl.org/atompub/rank/1.0\""))]
+    (let [[e1 e2 e3] (:entries parsed)]
+      (is (= "<i>E</i>" (:title e1)))
+      (is (= "urn:e" (:uri e1)))
+      (is (= #inst "2020-01-02T00:00:00.000-00:00" (:updated-date e1)))
+      (is (= #inst "2020-01-03T00:00:00.000-00:00" (:published-date e1)))
+      (is (= {:mode nil :type "html" :value "<p>S</p>"} (:description e1)))
+      (is (= [{:mode nil :type "html" :value "<b>C</b>"}] (:contents e1)))
+      (is (= "EA" (:author e1)))
+      (is (= [{:name "EA" :email "ee" :uri "eu"}] (:authors e1)))
+      (is (= [{:name "ECON" :email nil :uri nil}] (:contributors e1)))
+      (is (= [{:name "EC" :taxonomy-uri "ES"}] (:categories e1)))
+      (is (= "http://alt" (:link e1)))
+      (is (= [{:hreflang "de" :title "T" :href "http://alt" :type "text/html"
+               :rel "alternate" :length 7}
+              {:hreflang nil :title nil :href "http://enc" :type "audio/mpeg"
+               :rel "enclosure" :length 9}
+              {:hreflang nil :title nil :href "http://rel" :type nil
+               :rel "related" :length 0}]
+             (:links e1)))
+      (is (= [{:url "http://enc" :type "audio/mpeg" :length 9}]
+             (:enclosures e1)))
+      (is (= [[:re/rank {:xmlns/re "http://purl.org/atompub/rank/1.0"} "2"]]
+             (:foreign-markup e1)))
+      (is (= "E2" (:title e2)))
+      (is (= "EDC2" (:author e2)))
+      (is (= #inst "2016-01-01T00:00:00.000-00:00" (:published-date e2)))
+      (is (nil? (:updated-date e2)))
+      (is (nil? (:uri e2)))
+      (is (nil? (:link e2)))
+      (is (= [] (:links e2)))
+      (is (= [] (:contents e2)))
+      (is (nil? (:description e2)))
+      (is (nil? (:foreign-markup e2)))
+      (is (= "http://alt3" (:link e3)))
+      (is (= "http://alt3" (:uri e3)))
+      (is (= ["http://alt3" "http://alt3b"]
+             (mapv :href (:links e3))))
+      (is (= "http://alt3b" (:href (second (:links e3))))))))
+
+(deftest atom10-parse-content-types
+  (let [parsed (parse-xml
+                (atom10
+                 (str "<title type=\"xhtml\">"
+                      "<div xmlns=\"http://www.w3.org/2005/Atom\">Hi <b>bold</b></div>"
+                      "</title>"
+                      "<entry>"
+                      "<content type=\"xhtml\">"
+                      "<div xmlns=\"http://www.w3.org/2005/Atom\"><p>P</p>"
+                      "<x:y xmlns:x=\"urn:x\">Y</x:y></div></content>"
+                      "</entry>"
+                      "<entry><summary type=\"application/xml\">"
+                      "<a xmlns=\"http://www.w3.org/2005/Atom\">1</a>"
+                      "<b xmlns=\"urn:b\">2</b>"
+                      "</summary></entry>"
+                      "<entry><content type=\"text\">plain "
+                      "<b xmlns=\"http://www.w3.org/2005/Atom\">ignored</b> tail"
+                      "</content></entry>"
+                      "<entry><summary>plain</summary><content>body</content></entry>")))]
+    (is (= "<div>Hi <b xmlns=\"http://www.w3.org/2005/Atom\">bold</b></div>"
+           (get-in parsed [:info :title])))
+    (let [[e1 e2 e3 e4] (:entries parsed)]
+      (is (= [{:mode nil :type "xhtml"
+               :value "<div><p xmlns=\"http://www.w3.org/2005/Atom\">P</p><x:y xmlns:x=\"urn:x\">Y</x:y></div>"}]
+             (:contents e1)))
+      (is (= {:mode nil :type "application/xml"
+              :value "<a>1</a><b xmlns=\"urn:b\">2</b>"}
+             (:description e2)))
+      (is (= [{:mode nil :type "text" :value "plain  tail"}]
+             (:contents e3)))
+      (is (= {:mode nil :type nil :value "plain"} (:description e4)))
+      (is (= [{:mode nil :type nil :value "body"}] (:contents e4))))))
+
+(deftest atom10-parse-modules-and-foreign-markup
+  (let [parsed (parse-xml
+                (atom10
+                 (str "<title>T</title>"
+                      "<updated>2020-01-02T03:04:05Z</updated>"
+                      "<rights>R</rights>"
+                      "<dc:creator>DC</dc:creator>"
+                      "<dc:date>2019-01-01T00:00:00Z</dc:date>"
+                      "<dc:rights>DCR</dc:rights>"
+                      "<dc:language>en</dc:language>"
+                      "<dc:subject>DS</dc:subject>"
+                      "<sy:updatePeriod>hourly</sy:updatePeriod>"
+                      "<sy:updateFrequency>2</sy:updateFrequency>"
+                      "<x:foo xmlns:x=\"urn:x\" a=\"1\">F</x:foo>"
+                      "<entry><y:bar xmlns:y=\"urn:y\">B</y:bar></entry>")
+                 (str " xmlns:dc=\"http://purl.org/dc/elements/1.1/\""
+                      " xmlns:sy=\"http://purl.org/rss/1.0/modules/syndication/\"")))]
+    (is (= "DC" (get-in parsed [:info :author])))
+    (is (= #inst "2020-01-02T03:04:05.000-00:00"
+           (get-in parsed [:info :published-date])))
+    (is (= "R" (get-in parsed [:info :copyright])))
+    (is (= "en" (get-in parsed [:info :language])))
+    (is (= [{:name "DS" :taxonomy-uri nil}]
+           (get-in parsed [:info :categories])))
+    (is (= [[:x/foo {:a "1" :xmlns/x "urn:x"} "F"]]
+           (:foreign-markup parsed)))
+    (is (= [[:y/bar {:xmlns/y "urn:y"} "B"]]
+           (:foreign-markup (first (:entries parsed))))))
+  (let [parsed (parse-xml
+                (atom10
+                 (str "<dc:creator xmlns:dc=\"http://purl.org/dc/elements/1.1/\">C</dc:creator>"
+                      "<dc:foo xmlns:dc=\"http://purl.org/dc/elements/1.1/\">X</dc:foo>")))]
+    (is (= "C" (get-in parsed [:info :author])))
+    (is (nil? (:foreign-markup parsed)))))
+
+(deftest atom10-parse-errors
+  (doseq [[label xml message]
+          [["invalid sy period"
+            (atom10 "<sy:updatePeriod>nope</sy:updatePeriod>"
+                    " xmlns:sy=\"http://purl.org/rss/1.0/modules/syndication/\"")
+            "Invalid period [nope]"]
+           ["invalid sy frequency"
+            (atom10 "<sy:updateFrequency>x</sy:updateFrequency>"
+                    " xmlns:sy=\"http://purl.org/rss/1.0/modules/syndication/\"")
+            "For input string: \"x\""]]]
+    (testing label
+      (let [error (try (parse-xml xml) nil (catch Throwable t t))]
+        (is (some? error))
+        (is (= message (.getMessage error)))
+        (is (= :buran/parse-error (:type (ex-data error))))))))
+
+(def ^:private atom10-feed-base
+  {:info {:feed-type "atom_1.0" :encoding "UTF-8" :title "T"}
+   :entries []})
+
+(deftest atom10-generate-feed-fields
+  (is (instance? Document (format/generate atom10-feed-base)))
+  (is (= (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
+              "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+              "<title>T</title><subtitle /></feed>\r\n")
+         (generated-xml atom10-feed-base false)))
+  (let [feed (assoc-in atom10-feed-base [:info :title] nil)]
+    (is (= (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
+                "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+                "<title /><subtitle /></feed>\r\n")
+           (generated-xml feed false))))
+  (let [feed
+        {:info {:feed-type "atom_1.0"
+                :encoding "UTF-8"
+                :title "T"
+                :description "Sub"
+                :link "https://scalar"
+                :links [{:rel nil :href "https://nil" :type "text/plain" :length 0}
+                        {:rel "alternate" :href "https://alt" :type "text/html"
+                         :length 3 :title "LT" :hreflang "fr"}
+                        {:rel "self" :href "https://self" :length 0}]
+                :author "FeedAuthor"
+                :authors [{:name "A1" :email "a1@x" :uri "u1"}
+                          {:name "A2"}]
+                :contributors [{:name "C1" :uri "cu1" :email "c1@x"}]
+                :categories [{:name "Cat" :taxonomy-uri nil}
+                             {:name "Tax" :taxonomy-uri "urn:tax"}]
+                :uri "urn:feed"
+                :generator "Gen"
+                :copyright "Copy"
+                :published-date #inst "2020-01-02T03:04:05.000-00:00"
+                :language "en"
+                :image {:url "https://logo"}
+                :icon {:url "https://icon"}}
+         :entries [{:title "E"
+                    :link "https://entry-scalar"
+                    :uri "urn:e"
+                    :links [{:rel nil :href "https://nil" :type "text/plain" :length 0}
+                            {:rel "alternate" :href "https://alt" :type "text/html"
+                             :length 0}
+                            {:rel "related" :href "https://rel" :type "text/plain"
+                             :length 0 :title "LT" :hreflang "fr"}
+                            {:rel "enclosure" :href "https://existing-enc"
+                             :type "audio/ogg" :length 4}]
+                    :enclosures [{:url "https://enc" :type "audio/mpeg" :length 12}]
+                    :author "ScalarAuth"
+                    :authors [{:name "A1" :email "a1@x" :uri "u1"}
+                              {:name "A2"}]
+                    :contributors [{:name "C1"}]
+                    :description {:type "text/html" :value "<p>D</p>"}
+                    :contents [{:type "text/html" :value "<b>C</b>" :mode "escaped"}
+                               {:type "text/plain" :value "ignored" :mode "xml"}]
+                    :published-date #inst "2020-01-02T00:00:00.000-00:00"
+                    :updated-date #inst "2020-03-04T00:00:00.000-00:00"
+                    :categories [{:name "EC" :taxonomy-uri "urn:ec"}]
+                    :foreign-markup [[:x/item {:xmlns/x "urn:x"} "Foreign"]]}
+                   {:title "E2" :link "https://e2-link"}]
+         :foreign-markup [[:x/f {:xmlns/x "urn:x"} "FeedForeign"]]}]
+    (is (= (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
+                "<feed xmlns=\"http://www.w3.org/2005/Atom\""
+                " xmlns:dc=\"http://purl.org/dc/elements/1.1/\""
+                " xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\""
+                " xmlns:taxo=\"http://purl.org/rss/1.0/modules/taxonomy/\">"
+                "<title>T</title>"
+                "<link type=\"text/plain\" href=\"https://nil\" />"
+                "<link rel=\"alternate\" type=\"text/html\" href=\"https://alt\""
+                " hreflang=\"fr\" title=\"LT\" length=\"3\" />"
+                "<link rel=\"self\" href=\"https://self\" />"
+                "<category term=\"Cat\" />"
+                "<category term=\"Tax\" scheme=\"urn:tax\" />"
+                "<author><name>A1</name><uri>u1</uri><email>a1@x</email></author>"
+                "<author><name>A2</name></author>"
+                "<contributor><name>C1</name><uri>cu1</uri><email>c1@x</email></contributor>"
+                "<subtitle>Sub</subtitle>"
+                "<id>urn:feed</id>"
+                "<rights>Copy</rights>"
+                "<icon>https://icon</icon>"
+                "<logo>https://logo</logo>"
+                "<updated>2020-01-02T03:04:05Z</updated>"
+                "<x:f xmlns:x=\"urn:x\">FeedForeign</x:f>"
+                "<dc:creator>FeedAuthor</dc:creator>"
+                "<dc:subject>Cat</dc:subject>"
+                "<dc:subject><rdf:Description>"
+                "<taxo:topic rdf:resource=\"urn:tax\" />"
+                "<rdf:value>Tax</rdf:value></rdf:Description></dc:subject>"
+                "<dc:date>2020-01-02T03:04:05Z</dc:date>"
+                "<dc:language>en</dc:language>"
+                "<dc:rights>Copy</dc:rights>"
+                "<entry>"
+                "<title>E</title>"
+                "<link type=\"text/plain\" href=\"https://nil\" />"
+                "<link rel=\"alternate\" type=\"text/html\" href=\"https://alt\" />"
+                "<link rel=\"related\" type=\"text/plain\" href=\"https://rel\""
+                " hreflang=\"fr\" title=\"LT\" />"
+                "<link rel=\"enclosure\" type=\"audio/ogg\""
+                " href=\"https://existing-enc\" length=\"4\" />"
+                "<category term=\"EC\" scheme=\"urn:ec\" />"
+                "<author><name>A1</name><uri>u1</uri><email>a1@x</email></author>"
+                "<author><name>A2</name></author>"
+                "<contributor><name>C1</name></contributor>"
+                "<id>urn:e</id>"
+                "<updated>2020-03-04T00:00:00Z</updated>"
+                "<published>2020-01-02T00:00:00Z</published>"
+                "<content type=\"html\">&lt;b&gt;C&lt;/b&gt;</content>"
+                "<summary type=\"html\">&lt;p&gt;D&lt;/p&gt;</summary>"
+                "<x:item xmlns:x=\"urn:x\">Foreign</x:item>"
+                "<dc:creator>ScalarAuth</dc:creator>"
+                "<dc:date>2020-01-02T00:00:00Z</dc:date>"
+                "</entry>"
+                "<entry>"
+                "<title>E2</title>"
+                "<link rel=\"alternate\" href=\"https://e2-link\" />"
+                "<author><name /></author>"
+                "</entry>"
+                "</feed>\r\n")
+           (generated-xml feed false)))))
+
+(deftest atom10-generate-content-types
+  (let [with-content
+        (fn [content]
+          (generated-xml
+           (assoc atom10-feed-base
+                  :entries [{:title "E" :contents [content]}])
+           false))
+        prefix (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
+                    "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+                    "<title>T</title><subtitle />"
+                    "<entry><title>E</title><author><name /></author>")
+        suffix "</entry></feed>\r\n"]
+    (is (= (str prefix "<content type=\"text\">just text</content>" suffix)
+           (with-content {:type "text/plain" :value "just text"})))
+    (is (= (str prefix "<content type=\"html\">&lt;b&gt;B&lt;/b&gt;</content>" suffix)
+           (with-content {:type "text/html" :value "<b>B</b>"})))
+    (is (= (str prefix "<content type=\"xhtml\"><div><p>P</p></div></content>" suffix)
+           (with-content {:type "application/xhtml+xml"
+                          :value "<div xmlns='http://www.w3.org/2005/Atom'><p>P</p></div>"})))
+    (is (= (str prefix "<content type=\"xhtml\"><div>X</div></content>" suffix)
+           (with-content {:type "xhtml"
+                          :value "<div xmlns='http://www.w3.org/2005/Atom'>X</div>"})))
+    (is (= (str prefix "<content type=\"application/xml\">"
+                "<a xmlns=\"\">1</a><b xmlns=\"urn:b\">2</b></content>"
+                suffix)
+           (with-content {:type "application/xml"
+                          :value "<a>1</a><b xmlns='urn:b'>2</b>"})))
+    (is (= (str prefix "<content>a &amp; &lt;b&gt;</content>" suffix)
+           (with-content {:type nil :value "a & <b>"})))
+    (is (= (str prefix "<content type=\"html\">a &amp; &lt;b&gt;</content>" suffix)
+           (with-content {:type "html" :value "a & <b>"})))))
+
+(deftest atom10-generate-entry-dates-links-and-enclosures
+  (let [feed {:info {:feed-type "atom_1.0" :encoding "UTF-8" :title "F"}
+              :entries [{:title "E"
+                         :link "http://l"
+                         :enclosures [{:url "http://enc" :type "audio/mpeg" :length 12}]}
+                        {:title "E2"
+                         :published-date #inst "2020-01-02T00:00:00.000-00:00"}
+                        {:title "E3"
+                         :updated-date #inst "2020-03-04T00:00:00.000-00:00"}]}
+        xml (generated-xml feed false)]
+    (is (= (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n"
+                "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
+                "<title>F</title><subtitle />"
+                "<entry><title>E</title>"
+                "<link rel=\"alternate\" href=\"http://l\" />"
+                "<link rel=\"enclosure\" type=\"audio/mpeg\" href=\"http://enc\""
+                " length=\"12\" />"
+                "<author><name /></author></entry>"
+                "<entry><title>E2</title>"
+                "<author><name /></author>"
+                "<updated>2020-01-02T00:00:00Z</updated>"
+                "<published>2020-01-02T00:00:00Z</published>"
+                "<dc:date>2020-01-02T00:00:00Z</dc:date>"
+                "</entry>"
+                "<entry><title>E3</title>"
+                "<author><name /></author>"
+                "<updated>2020-03-04T00:00:00Z</updated>"
+                "</entry>"
+                "</feed>\r\n")
+           (str/replace xml
+                        " xmlns:dc=\"http://purl.org/dc/elements/1.1/\""
+                        "")))
+    (is (str/includes? xml
+                       "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">"))
+    (is (str/includes? xml
+                       "<entry><title>E3</title><author><name /></author>"))
+    (is (str/includes? xml
+                       "<updated>2020-03-04T00:00:00Z</updated></entry>"))))
+
+(deftest atom10-generate-errors
+  (let [feed (assoc atom10-feed-base
+                    :entries [{:title "E"
+                               :contents [{:type "application/xml"
+                                           :value "<x:a>"}]}])
+        error (generation-error feed)]
+    (is (some? error))
+    (is (= "Invalid XML" (.getMessage error)))
+    (is (= :buran/generate-error (:type (ex-data error))))
+    (is (some? (.getCause ^Throwable error)))))

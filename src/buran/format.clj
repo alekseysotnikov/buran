@@ -160,7 +160,7 @@
    :rss10     rss/parse-rss10
    :rss20-wns rss/parse-rss20-wns
    :rss20     rss/parse-rss20
-   :atom10    (unimplemented-parser :atom10)
+   :atom10    atom/parse-atom10
    :atom03    atom/parse-atom03})
 
 (defn- placeholder-rss-generator
@@ -191,7 +191,7 @@
    "rss_0.94"  rss/generate-rss094
    "rss_1.0"   rss/generate-rss10
    "rss_2.0"   rss/generate-rss20
-   "atom_1.0"  (placeholder-atom-generator "atom_1.0")
+   "atom_1.0"  atom/generate-atom10
    "atom_0.3"  atom/generate-atom03})
 
 ;; ---------------------------------------------------------------------------

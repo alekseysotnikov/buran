@@ -1,5 +1,5 @@
 (ns buran.format.atom
-  "Native Atom 0.3 parser and generator ported from ROME 2.2.0."
+  "Native Atom 0.3 and 1.0 parsers and generators ported from ROME 2.2.0."
   (:require [buran.date :as date]
             [buran.format.common :as common]
             [clojure.string :as str])
@@ -701,3 +701,627 @@
   "Generate an Atom 0.3 JDOM2 Document from a Buran feed map."
   [feed]
   (generate-atom-wire (synd-feed->atom-wire (common/buran->synd feed))))
+
+;; ---------------------------------------------------------------------------
+;; Atom 1.0 wire model
+
+(def ^:private atom10-uri "http://www.w3.org/2005/Atom")
+(def ^:private atom10-ns (Namespace/getNamespace atom10-uri))
+(def ^:private atom10-parse-feed-module-uris [common/sy-uri common/dc-uri])
+(def ^:private atom10-generate-feed-module-uris [common/dc-uri common/sy-uri])
+(def ^:private atom10-item-module-uris [common/dc-uri])
+
+(defn- atom10-attr-value
+  [^Element element ^String name]
+  (if-let [attribute (.getAttribute element name)]
+    (.getValue attribute)
+    (when-let [attribute (.getAttribute element name atom10-ns)]
+      (.getValue attribute))))
+
+(defn- parse-atom10-long
+  [value]
+  (when value
+    (try
+      (Long/parseLong (.trim ^String value))
+      (catch Exception _ nil))))
+
+;; ---------------------------------------------------------------------------
+;; JDOM2 -> Atom 1.0 wire
+
+(defn- atom10-text-construct
+  [^Element element]
+  (let [type (or (atom10-attr-value element "type") "text")]
+    (if (or (= type "xhtml")
+            (str/includes? type "/xml")
+            (str/includes? type "+xml"))
+      (do
+        (doseq [^Content content (.getContent element)]
+          (when (instance? Element content)
+            (let [^Element child content]
+              (when (= atom10-ns (.getNamespace child))
+                (.setNamespace child no-ns)))))
+        (let [outputter (XMLOutputter.)]
+          (.outputString outputter (.getContent element))))
+      (.getText element))))
+
+(defn- parse-atom10-link
+  [^Element element]
+  (let [rel      (atom10-attr-value element "rel")
+        type     (atom10-attr-value element "type")
+        href     (atom10-attr-value element "href")
+        title    (atom10-attr-value element "title")
+        hreflang (atom10-attr-value element "hreflang")
+        length   (parse-atom10-long (atom10-attr-value element "length"))]
+    {:href     href
+     :rel      (if (some? rel) rel "alternate")
+     :type     type
+     :hreflang hreflang
+     :title    title
+     :length   (if (some? length) (long length) 0)}))
+
+(defn- parse-atom10-alternate-links
+  [elements]
+  (vec
+   (keep
+    (fn [^Element element]
+      (let [link (parse-atom10-link element)
+            rel  (:rel link)]
+        (when (or (nil? rel) (str/blank? rel) (= "alternate" rel))
+          link)))
+    elements)))
+
+(defn- parse-atom10-other-links
+  [elements]
+  (vec
+   (keep
+    (fn [^Element element]
+      (let [link (parse-atom10-link element)]
+        (when (not= "alternate" (:rel link))
+          link)))
+    elements)))
+
+(defn- parse-atom10-person
+  [^Element element]
+  {:name  (some-> (.getChild element "name" atom10-ns) .getText)
+   :uri   (some-> (.getChild element "uri" atom10-ns) .getText)
+   :email (some-> (.getChild element "email" atom10-ns) .getText)})
+
+(defn- parse-atom10-category
+  [^Element element]
+  {:term   (atom10-attr-value element "term")
+   :scheme (atom10-attr-value element "scheme")
+   :label  (atom10-attr-value element "label")})
+
+(defn- parse-atom10-content
+  [^Element element]
+  {:type  (atom10-attr-value element "type")
+   :value (atom10-text-construct element)})
+
+(defn- parse-atom10-persons
+  [^Element element ^String child-name]
+  (let [elements (.getChildren element child-name atom10-ns)]
+    (if (seq elements)
+      (mapv parse-atom10-person elements)
+      [])))
+
+(declare parse-atom10-entry-wire)
+
+(defn- parse-atom10-feed-metadata
+  [^Element element ^Locale locale]
+  (let [title        (.getChild element "title" atom10-ns)
+        subtitle     (.getChild element "subtitle" atom10-ns)
+        id           (.getChild element "id" atom10-ns)
+        rights       (.getChild element "rights" atom10-ns)
+        icon         (.getChild element "icon" atom10-ns)
+        logo         (.getChild element "logo" atom10-ns)
+        updated      (.getChild element "updated" atom10-ns)
+        link-elements (.getChildren element "link" atom10-ns)
+        categories   (.getChildren element "category" atom10-ns)]
+    {:title           (when title (parse-atom10-content title))
+     :alternate-links (parse-atom10-alternate-links link-elements)
+     :other-links     (parse-atom10-other-links link-elements)
+     :categories      (mapv parse-atom10-category categories)
+     :authors         (parse-atom10-persons element "author")
+     :contributors    (parse-atom10-persons element "contributor")
+     :subtitle        (when subtitle (parse-atom10-content subtitle))
+     :id              (when id (.getText id))
+     :rights          (when rights (atom10-text-construct rights))
+     :icon            (when icon (.getText icon))
+     :logo            (when logo (.getText logo))
+     :updated         (when updated
+                        (date/parse-date (.getText updated) locale))}))
+
+(defn- parse-atom10-feed-wire
+  [^Element root ^Locale locale]
+  (let [metadata (parse-atom10-feed-metadata root locale)
+        style    (style-sheet (.getDocument root))
+        modules  (common/parse-modules root atom10-parse-feed-module-uris locale)
+        entries  (mapv #(parse-atom10-entry-wire % locale)
+                       (.getChildren root "entry" atom10-ns))
+        foreign  (common/extract-foreign-markup root atom10-ns modules)]
+    (assoc metadata
+           :feed-type      "atom_1.0"
+           :encoding       nil
+           :style-sheet    style
+           :modules        modules
+           :entries        entries
+           :foreign-markup foreign)))
+
+(defn- parse-atom10-entry-wire
+  [^Element element ^Locale locale]
+  (let [title        (.getChild element "title" atom10-ns)
+        link-elements (.getChildren element "link" atom10-ns)
+        id           (.getChild element "id" atom10-ns)
+        updated      (.getChild element "updated" atom10-ns)
+        published    (.getChild element "published" atom10-ns)
+        summary      (.getChild element "summary" atom10-ns)
+        content      (.getChild element "content" atom10-ns)
+        rights       (.getChild element "rights" atom10-ns)
+        categories   (.getChildren element "category" atom10-ns)
+        source       (.getChild element "source" atom10-ns)
+        modules      (common/parse-modules element atom10-item-module-uris locale)
+        foreign      (common/extract-foreign-markup element atom10-ns modules)]
+    {:title           (when title (parse-atom10-content title))
+     :alternate-links (parse-atom10-alternate-links link-elements)
+     :other-links     (parse-atom10-other-links link-elements)
+     :authors         (parse-atom10-persons element "author")
+     :contributors    (parse-atom10-persons element "contributor")
+     :id              (when id (.getText id))
+     :updated         (when updated
+                        (date/parse-date (.getText updated) locale))
+     :published       (when published
+                        (date/parse-date (.getText published) locale))
+     :summary         (when summary (parse-atom10-content summary))
+     :contents        (if content [(parse-atom10-content content)] [])
+     :rights          (when rights (.getText rights))
+     :categories      (mapv parse-atom10-category categories)
+     :source          (when source
+                        (parse-atom10-feed-metadata source locale))
+     :modules         modules
+     :foreign-markup  foreign}))
+
+;; ---------------------------------------------------------------------------
+;; Atom 1.0 wire -> Synd model
+
+(defn- wire10-content->synd
+  [content]
+  (when content
+    (assoc (common/new-synd-content)
+           :type (:type content)
+           :mode nil
+           :value (:value content))))
+
+(defn- wire10-link->synd
+  [link]
+  (assoc (common/new-synd-link)
+         :rel (:rel link)
+         :type (:type link)
+         :href (:href link)
+         :title (:title link)
+         :hreflang (:hreflang link)
+         :length (:length link)))
+
+(defn- wire10-person->synd
+  [person]
+  (assoc (common/new-synd-person)
+         :name (:name person)
+         :email (:email person)
+         :uri (:uri person)))
+
+(defn- wire10-category->synd
+  [category]
+  (assoc (common/new-synd-category)
+         :name (:term category)
+         :taxonomy-uri (:scheme category)))
+
+(defn- wire10-links->synd
+  [links]
+  (mapv wire10-link->synd links))
+
+(declare entry10-wire->synd)
+
+(defn- feed10-wire->synd
+  [wire]
+  (let [alternate-links (:alternate-links wire)
+        other-links     (:other-links wire)
+        links           (wire10-links->synd (concat alternate-links other-links))
+        self-link       (some (fn [link]
+                                (when (= "self" (:rel link))
+                                  (:href link)))
+                              other-links)
+        link            (or self-link
+                            (some-> alternate-links first :href))
+        modules         (vec (or (common/clone-modules (:modules wire)) []))
+        foreign         (:foreign-markup wire)
+        entry-wires     (:entries wire)
+        authors         (mapv wire10-person->synd (:authors wire))
+        contributors    (mapv wire10-person->synd (:contributors wire))
+        synd-feed       (-> (common/new-synd-feed)
+                            (assoc :feed-type "atom_1.0"
+                                   :encoding (:encoding wire)
+                                   :style-sheet (:style-sheet wire)
+                                   :modules modules
+                                   :foreign-markup (if (seq foreign) (vec foreign) [])
+                                   :entries (mapv entry10-wire->synd entry-wires)
+                                   :links links
+                                   :authors authors
+                                   :contributors contributors
+                                   :categories []
+                                   :title (wire10-content->synd (:title wire))
+                                   :description (wire10-content->synd (:subtitle wire))
+                                   :link link
+                                   :uri (:id wire)
+                                   :image (when-let [logo (:logo wire)]
+                                            (assoc (common/new-synd-image) :url logo))
+                                   :icon (when-let [icon (:icon wire)]
+                                           (assoc (common/new-synd-image) :url icon))
+                                   :published-date nil
+                                   :copyright nil
+                                   :language nil
+                                   :author nil
+                                   :docs nil
+                                   :managing-editor nil
+                                   :web-master nil
+                                   :generator nil))
+        synd-feed       (if (some? (:rights wire))
+                          (set-dc-single synd-feed :rights (:rights wire))
+                          synd-feed)
+        synd-feed       (if (some? (:updated wire))
+                          (set-dc-single synd-feed :dates (:updated wire))
+                          synd-feed)]
+    synd-feed))
+
+(defn- entry10-wire->synd
+  [wire]
+  (let [alternate-links (:alternate-links wire)
+        other-links     (:other-links wire)
+        link            (some-> alternate-links first :href)
+        enclosures      (vec
+                         (keep (fn [link]
+                                 (when (= "enclosure" (:rel link))
+                                   (assoc (common/new-synd-enclosure)
+                                          :url (:href link)
+                                          :type (:type link)
+                                          :length (:length link))))
+                               other-links))
+        links           (wire10-links->synd (concat alternate-links other-links))
+        authors         (mapv wire10-person->synd (:authors wire))
+        contributors    (mapv wire10-person->synd (:contributors wire))
+        categories      (mapv wire10-category->synd (:categories wire))
+        contents        (mapv wire10-content->synd (:contents wire))
+        foreign         (:foreign-markup wire)
+        id              (:id wire)
+        uri             (if (some? id) id link)
+        published       (:published wire)
+        updated         (:updated wire)
+        modules         (vec (or (common/clone-modules (:modules wire)) []))
+        synd-entry      (-> (common/new-synd-entry)
+                            (assoc :uri uri
+                                   :title (wire10-content->synd (:title wire))
+                                   :description (wire10-content->synd (:summary wire))
+                                   :link link
+                                   :comments nil
+                                   :published-date nil
+                                   :updated-date updated
+                                   :author (when (seq authors)
+                                             (:name (first authors)))
+                                   :source nil
+                                   :contents contents
+                                   :categories categories
+                                   :links links
+                                   :authors authors
+                                   :contributors contributors
+                                   :enclosures enclosures
+                                   :modules modules
+                                   :foreign-markup (if (seq foreign) (vec foreign) [])))
+        synd-entry      (if (some? published)
+                          (set-dc-single synd-entry :dates published)
+                          synd-entry)]
+    synd-entry))
+
+;; ---------------------------------------------------------------------------
+;; Synd model -> Atom 1.0 wire
+
+(defn- synd10-content->wire
+  [content]
+  (when content
+    {:type (:type content)
+     :value (:value content)}))
+
+(defn- synd10-link->wire
+  [link]
+  {:rel (:rel link)
+   :type (:type link)
+   :href (:href link)
+   :hreflang (:hreflang link)
+   :title (:title link)
+   :length (or (:length link) 0)})
+
+(defn- alternate10-link?
+  [link]
+  (or (str/blank? (:rel link))
+      (= "alternate" (:rel link))))
+
+(defn- synd10-person->wire
+  [person]
+  {:name (:name person)
+   :uri (:uri person)
+   :email (:email person)
+   :modules (:modules person)})
+
+(defn- synd10-category->wire
+  [category]
+  {:term (:name category)
+   :label (:label category)
+   :scheme (:taxonomy-uri category)})
+
+(declare synd10-entry->wire)
+
+(defn- synd10-feed->wire
+  [synd]
+  (let [wire-links      (mapv synd10-link->wire (:links synd))
+        alternate-links (vec (filter alternate10-link? wire-links))
+        other-links     (vec (remove alternate10-link? wire-links))
+        alternate-links (if (and (empty? alternate-links)
+                                 (some? (:link synd)))
+                          (conj alternate-links
+                                {:rel "alternate"
+                                 :href (:link synd)
+                                 :length 0})
+                          alternate-links)
+        image           (:image synd)
+        icon            (:icon synd)]
+    {:title           (synd10-content->wire (:title synd))
+     :alternate-links alternate-links
+     :other-links     other-links
+     :categories      (mapv synd10-category->wire (:categories synd))
+     :authors         (mapv synd10-person->wire (:authors synd))
+     :contributors    (mapv synd10-person->wire (:contributors synd))
+     :subtitle        (synd10-content->wire (:description synd))
+     :id              (:uri synd)
+     :rights          (:copyright synd)
+     :icon            (when icon (:url icon))
+     :logo            (when image (:url image))
+     :updated         (:published-date synd)
+     :modules         (common/clone-modules (:modules synd))
+     :entries         (mapv synd10-entry->wire (:entries synd))
+     :foreign-markup  (or (:foreign-markup synd) [])}))
+
+(defn- synd10-entry->wire
+  [entry]
+  (let [wire-links          (mapv synd10-link->wire (:links entry))
+        alternate-links     (vec (filter alternate10-link? wire-links))
+        other-links         (vec (remove alternate10-link? wire-links))
+        alternate-links     (if (and (empty? alternate-links)
+                                     (some? (:link entry)))
+                              (conj alternate-links
+                                    {:rel "alternate"
+                                     :href (:link entry)
+                                     :length 0})
+                              alternate-links)
+        link-enclosure?     (boolean (some #(= "enclosure" (:rel %))
+                                           (:links entry)))
+        enclosures          (:enclosures entry)
+        enclosure-links     (if link-enclosure?
+                              []
+                              (mapv (fn [enclosure]
+                                      {:rel "enclosure"
+                                       :type (:type enclosure)
+                                       :href (:url enclosure)
+                                       :length (or (:length enclosure) 0)})
+                                    enclosures))
+        other-links         (into other-links enclosure-links)
+        authors             (:authors entry)
+        author              (:author entry)
+        wire-authors        (if (seq authors)
+                              (mapv synd10-person->wire authors)
+                              (if (some? author)
+                                [{:name author :uri nil :email nil
+                                  :modules nil}]
+                                []))
+        updated             (or (:updated-date entry)
+                                (:published-date entry))]
+    {:title           (synd10-content->wire (:title entry))
+     :alternate-links alternate-links
+     :other-links     other-links
+     :categories      (mapv synd10-category->wire (:categories entry))
+     :authors         wire-authors
+     :contributors    (mapv synd10-person->wire (:contributors entry))
+     :id              (:uri entry)
+     :updated         updated
+     :published       (:published-date entry)
+     :contents        (mapv synd10-content->wire (:contents entry))
+     :summary         (synd10-content->wire (:description entry))
+     :modules         (common/clone-modules (:modules entry))
+     :foreign-markup  (or (:foreign-markup entry) [])}))
+
+;; ---------------------------------------------------------------------------
+;; Atom 1.0 wire -> JDOM2
+
+(defn- fill-atom10-content-element
+  [^Element element content]
+  (let [type      (:type content)
+        atom-type (cond
+                    (= "text/plain" type) "text"
+                    (= "text/html" type) "html"
+                    (= "application/xhtml+xml" type) "xhtml"
+                    :else type)]
+    (when (some? atom-type)
+      (.setAttribute element "type" (str atom-type)))
+    (when (some? (:value content))
+      (let [value (:value content)]
+        (if (and (some? atom-type)
+                 (or (= "xhtml" atom-type)
+                     (str/includes? atom-type "/xml")
+                     (str/includes? atom-type "+xml")))
+          (let [tmp-doc-string (str "<tmpdoc>" value "</tmpdoc>")
+                tmp-doc       (try
+                                (.build (SAXBuilder.)
+                                        (StringReader. tmp-doc-string))
+                                (catch Exception exception
+                                  (throw (Exception. "Invalid XML" exception))))
+                children      (.removeContent (.getRootElement tmp-doc))]
+            (doseq [^Content child children]
+              (.addContent element child)))
+          (.addContent element ^String (str value))))))
+  element)
+
+(defn- fill-atom10-person-element
+  [^Element element person]
+  (when-let [name (:name person)]
+    (.addContent element ^Element
+                 (common/generate-simple-element atom10-ns "name" name)))
+  (when-let [uri (:uri person)]
+    (.addContent element ^Element
+                 (common/generate-simple-element atom10-ns "uri" uri)))
+  (when-let [email (:email person)]
+    (.addContent element ^Element
+                 (common/generate-simple-element atom10-ns "email" email)))
+  (common/generate-person-modules (:modules person) element)
+  element)
+
+(defn- generate-atom10-link-element
+  [link]
+  (let [element (Element. "link" atom10-ns)]
+    (when (some? (:rel link))
+      (.setAttribute element "rel" (str (:rel link))))
+    (when (some? (:type link))
+      (.setAttribute element "type" (str (:type link))))
+    (when (some? (:href link))
+      (.setAttribute element "href" (str (:href link))))
+    (when (some? (:hreflang link))
+      (.setAttribute element "hreflang" (str (:hreflang link))))
+    (when (some? (:title link))
+      (.setAttribute element "title" (str (:title link))))
+    (when (and (some? (:length link))
+               (not (zero? (:length link))))
+      (.setAttribute element "length" (str (:length link))))
+    element))
+
+(defn- generate-atom10-category-element
+  [category]
+  (let [element (Element. "category" atom10-ns)]
+    (when (some? (:term category))
+      (.setAttribute element "term" (str (:term category))))
+    (when (some? (:label category))
+      (.setAttribute element "label" (str (:label category))))
+    (when (some? (:scheme category))
+      (.setAttribute element "scheme" (str (:scheme category))))
+    element))
+
+(defn- generate-atom10-date-element
+  [^Element parent ^String element-name date]
+  (let [element (Element. element-name atom10-ns)]
+    (.addContent element ^String (date/format-w3c-date-time date Locale/US))
+    (.addContent parent element)
+    element))
+
+(defn- populate-atom10-feed-header
+  [^Element root wire]
+  (when-let [title (:title wire)]
+    (let [element (Element. "title" atom10-ns)]
+      (fill-atom10-content-element element title)
+      (.addContent root element)))
+  (doseq [link (:alternate-links wire)]
+    (.addContent root ^Element (generate-atom10-link-element link)))
+  (doseq [link (:other-links wire)]
+    (.addContent root ^Element (generate-atom10-link-element link)))
+  (doseq [category (:categories wire)]
+    (.addContent root ^Element (generate-atom10-category-element category)))
+  (doseq [author (:authors wire)]
+    (let [element (Element. "author" atom10-ns)]
+      (fill-atom10-person-element element author)
+      (.addContent root element)))
+  (doseq [contributor (:contributors wire)]
+    (let [element (Element. "contributor" atom10-ns)]
+      (fill-atom10-person-element element contributor)
+      (.addContent root element)))
+  (when-let [subtitle (:subtitle wire)]
+    (let [element (Element. "subtitle" atom10-ns)]
+      (fill-atom10-content-element element subtitle)
+      (.addContent root element)))
+  (when (some? (:id wire))
+    (.addContent root ^Element
+                 (common/generate-simple-element atom10-ns "id" (:id wire))))
+  (when (some? (:rights wire))
+    (.addContent root ^Element
+                 (common/generate-simple-element atom10-ns "rights" (:rights wire))))
+  (when (some? (:icon wire))
+    (.addContent root ^Element
+                 (common/generate-simple-element atom10-ns "icon" (:icon wire))))
+  (when (some? (:logo wire))
+    (.addContent root ^Element
+                 (common/generate-simple-element atom10-ns "logo" (:logo wire))))
+  (when (some? (:updated wire))
+    (generate-atom10-date-element root "updated" (:updated wire)))
+  root)
+
+(defn- populate-atom10-entry
+  [^Element entry wire]
+  (when-let [title (:title wire)]
+    (let [element (Element. "title" atom10-ns)]
+      (fill-atom10-content-element element title)
+      (.addContent entry element)))
+  (doseq [link (:alternate-links wire)]
+    (.addContent entry ^Element (generate-atom10-link-element link)))
+  (doseq [link (:other-links wire)]
+    (.addContent entry ^Element (generate-atom10-link-element link)))
+  (doseq [category (:categories wire)]
+    (.addContent entry ^Element (generate-atom10-category-element category)))
+  (doseq [author (:authors wire)]
+    (let [element (Element. "author" atom10-ns)]
+      (fill-atom10-person-element element author)
+      (.addContent entry element)))
+  (doseq [contributor (:contributors wire)]
+    (let [element (Element. "contributor" atom10-ns)]
+      (fill-atom10-person-element element contributor)
+      (.addContent entry element)))
+  (when (some? (:id wire))
+    (.addContent entry ^Element
+                 (common/generate-simple-element atom10-ns "id" (:id wire))))
+  (when (some? (:updated wire))
+    (generate-atom10-date-element entry "updated" (:updated wire)))
+  (when (some? (:published wire))
+    (generate-atom10-date-element entry "published" (:published wire)))
+  (when-let [content (first (:contents wire))]
+    (let [element (Element. "content" atom10-ns)]
+      (fill-atom10-content-element element content)
+      (.addContent entry element)))
+  (when-let [summary (:summary wire)]
+    (let [element (Element. "summary" atom10-ns)]
+      (fill-atom10-content-element element summary)
+      (.addContent entry element)))
+  entry)
+
+(defn- generate-atom10-wire
+  [wire]
+  (let [root (Element. "feed" atom10-ns)]
+    (.addNamespaceDeclaration root atom10-ns)
+    (common/generate-module-namespace-defs root atom10-generate-feed-module-uris)
+    (populate-atom10-feed-header root wire)
+    (common/generate-foreign-markup root (:foreign-markup wire))
+    (common/generate-modules (:modules wire) root atom10-generate-feed-module-uris)
+    (doseq [entry-wire (:entries wire)]
+      (let [entry (Element. "entry" atom10-ns)]
+        (populate-atom10-entry entry entry-wire)
+        (common/generate-foreign-markup entry (:foreign-markup entry-wire))
+        (common/generate-modules (:modules entry-wire) entry atom10-item-module-uris)
+        (.addContent root entry)))
+    (common/purge-unused-namespace-declarations root)
+    (Document. root)))
+
+;; ---------------------------------------------------------------------------
+;; Public Atom 1.0 parser and generator
+
+(defn parse-atom10
+  "Parse an Atom 1.0 JDOM2 Document into a Buran feed map."
+  [^Document document ^Locale locale]
+  (let [wire (parse-atom10-feed-wire (.getRootElement document)
+                                     (or locale Locale/US))
+        synd (feed10-wire->synd wire)]
+    (common/synd->buran synd)))
+
+(defn generate-atom10
+  "Generate an Atom 1.0 JDOM2 Document from a Buran feed map."
+  [feed]
+  (generate-atom10-wire (synd10-feed->wire (common/buran->synd feed))))
