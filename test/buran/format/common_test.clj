@@ -3,7 +3,7 @@
             [buran.format.common :as common]
             [clojure.test :refer :all])
   (:import [java.util Date]
-           [org.jdom2 Element]))
+           [org.jdom2 Element Namespace]))
 
 (def ^:private d1 (Date. 1000))
 (def ^:private d2 (Date. 2000))
@@ -642,3 +642,237 @@
     (is (= d c))
     (is (not (identical? d c)))
     (is (nil? (common/copy-date nil)))))
+
+(deftest dc-module-generation-parity
+  (let [dc-ns    (Namespace/getNamespace "dc" common/dc-uri)
+        rdf-uri  "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+        taxo-uri "http://purl.org/rss/1.0/modules/taxonomy/"
+        rdf-ns   (Namespace/getNamespace "rdf" rdf-uri)
+        taxo-ns  (Namespace/getNamespace "taxo" taxo-uri)
+        module   (assoc (common/new-dc-module)
+                        :titles ["Title 1" "Title 2"]
+                        :creators ["Creator 1" "Creator 2"]
+                        :subjects [{:name "Plain" :taxonomy-uri nil}
+                                   {:name "Typed" :taxonomy-uri "urn:taxonomy"}]
+                        :descriptions ["Desc 1" "Desc 2"]
+                        :publishers ["Pub 1" "Pub 2"]
+                        :contributors ["Contrib 1" "Contrib 2"]
+                        :dates [d1 d2]
+                        :types ["Type 1" "Type 2"]
+                        :formats ["format/1" "format/2"]
+                        :identifiers ["id-1" "id-2"]
+                        :sources ["src-1" "src-2"]
+                        :languages ["en" "fr"]
+                        :relations ["rel-1" "rel-2"]
+                        :coverages ["cov-1" "cov-2"]
+                        :rights ["Rights 1" "Rights 2"])
+        root     (Element. "root")
+        result   (common/generate-dc-module module root)
+        children (.getChildren root)]
+    (is (identical? root result))
+    (is (= ["title" "title" "creator" "creator" "subject" "subject"
+            "description" "description" "publisher" "publisher"
+            "contributor" "contributor" "date" "date" "type" "type"
+            "format" "format" "identifier" "identifier" "source" "source"
+            "language" "language" "relation" "relation"
+            "coverage" "coverage" "rights" "rights"]
+           (mapv #(.getName ^Element %) children)))
+    (is (every? #(and (= common/dc-uri (.getNamespaceURI ^Element %))
+                      (= "dc" (.getNamespacePrefix ^Element %)))
+                children))
+    (is (= ["Title 1" "Title 2"]
+           (mapv #(.getText ^Element %) (.getChildren root "title" dc-ns))))
+    (is (= ["1970-01-01T00:00:01Z" "1970-01-01T00:00:02Z"]
+           (mapv #(.getText ^Element %) (.getChildren root "date" dc-ns))))
+    (let [[plain typed] (vec (.getChildren root "subject" dc-ns))
+          description (.getChild typed "Description" rdf-ns)
+          topic       (.getChild description "topic" taxo-ns)
+          value       (.getChild description "value" rdf-ns)]
+      (is (= "Plain" (.getText plain)))
+      (is (empty? (.getChildren plain)))
+      (is (= "urn:taxonomy" (.getAttributeValue topic "resource" rdf-ns)))
+      (is (= "Typed" (.getText value))))
+    (is (= ["Creator 1" "Creator 2"]
+           (mapv #(.getText ^Element %) (.getChildren root "creator" dc-ns))))
+    (is (= ["Rights 1" "Rights 2"]
+           (mapv #(.getText ^Element %) (.getChildren root "rights" dc-ns)))))
+  (testing "first-value presence checks match ROME"
+    (let [module (assoc (common/new-dc-module)
+                        :titles [nil "Hidden"]
+                        :creators ["Shown"]
+                        :dates [nil d1]
+                        :rights [nil "Hidden"])
+          root   (Element. "root")]
+      (common/generate-dc-module module root)
+      (is (= ["creator"]
+             (mapv #(.getName ^Element %) (.getChildren root)))))
+    (is (empty? (.getChildren
+                 (common/generate-dc-module
+                  (common/new-dc-module)
+                  (Element. "root")))))))
+
+(deftest sy-module-generation-parity
+  (let [root     (Element. "root")
+        module   (assoc (common/new-sy-module)
+                        :update-period "hourly"
+                        :update-frequency 1
+                        :update-base d1)
+        result   (common/generate-sy-module module root)
+        children (.getChildren root)]
+    (is (identical? root result))
+    (is (= ["updatePeriod" "updateFrequency" "updateBase"]
+           (mapv #(.getName ^Element %) children)))
+    (is (= ["hourly" "1" "1970-01-01T00:00:01Z"]
+           (mapv #(.getText ^Element %) children)))
+    (is (every? #(and (= common/sy-uri (.getNamespaceURI ^Element %))
+                      (= "sy" (.getNamespacePrefix ^Element %)))
+                children)))
+  (testing "updateFrequency is always emitted and defaults to 0"
+    (let [root (Element. "root")]
+      (common/generate-sy-module
+       (assoc (common/new-sy-module) :update-frequency 0)
+       root)
+      (is (= ["updateFrequency"]
+             (mapv #(.getName ^Element %) (.getChildren root))))
+      (is (= ["0"] (mapv #(.getText ^Element %) (.getChildren root)))))
+    (let [root (Element. "root")]
+      (common/generate-sy-module {:uri common/sy-uri :update-frequency nil} root)
+      (is (= ["updateFrequency"]
+             (mapv #(.getName ^Element %) (.getChildren root))))
+      (is (= ["0"] (mapv #(.getText ^Element %) (.getChildren root)))))))
+
+(deftest module-generator-lookup-and-namespace-collection
+  (let [dc-gen (common/get-module-generator common/dc-uri)
+        sy-gen (common/get-module-generator common/sy-uri)]
+    (is (= common/dc-uri (:uri dc-gen)))
+    (is (= common/sy-uri (:uri sy-gen)))
+    (is (fn? (:generate dc-gen)))
+    (is (fn? (:generate sy-gen)))
+    (is (nil? (common/get-module-generator "urn:unknown")))
+    (is (= #{common/dc-uri common/sy-uri}
+           (set (map :uri (keep common/get-module-generator
+                                [common/dc-uri common/sy-uri "urn:unknown"]))))))
+  (let [rdf-uri  "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+        taxo-uri "http://purl.org/rss/1.0/modules/taxonomy/"
+        all      (common/all-module-namespaces)]
+    (is (= #{["dc" common/dc-uri]
+             ["rdf" rdf-uri]
+             ["taxo" taxo-uri]
+             ["sy" common/sy-uri]}
+           (set (map (juxt #(.getPrefix ^Namespace %) #(.getURI ^Namespace %)) all))))
+    (is (= 4 (count all))))
+  (testing "namespace declarations are added for all or selected generators"
+    (let [root (Element. "root")]
+      (is (identical? root (common/generate-module-namespace-defs root)))
+      (is (= #{"dc" "rdf" "taxo" "sy"}
+             (set (map #(.getPrefix ^Namespace %)
+                       (.getAdditionalNamespaces root))))))
+    (let [root (Element. "root")]
+      (common/generate-module-namespace-defs root [common/dc-uri])
+      (is (= #{"dc" "rdf" "taxo"}
+             (set (map #(.getPrefix ^Namespace %)
+                       (.getAdditionalNamespaces root))))))
+    (let [root (Element. "root")]
+      (common/generate-module-namespace-defs root [common/sy-uri])
+      (is (= #{"sy"}
+             (set (map #(.getPrefix ^Namespace %)
+                       (.getAdditionalNamespaces root))))))))
+
+(deftest module-generation-dispatch-and-unknown-uris
+  (let [dc     (assoc (common/new-dc-module) :titles ["DC Title"] :dates [d1])
+        sy     (assoc (common/new-sy-module) :update-period "daily" :update-frequency 2)
+        root   (Element. "root")
+        result (common/generate-modules [{:uri "urn:unknown" :value "ignored"} dc sy] root)]
+    (is (identical? root result))
+    (is (= ["title" "date" "updatePeriod" "updateFrequency"]
+           (mapv #(.getName ^Element %) (.getChildren root))))
+    (is (= ["DC Title" "1970-01-01T00:00:01Z" "daily" "2"]
+           (mapv #(.getText ^Element %) (.getChildren root)))))
+  (let [root (Element. "root")]
+    (common/generate-modules
+     [(assoc (common/new-dc-module) :titles ["Ignored"])
+      (assoc (common/new-sy-module) :update-frequency 3)]
+     root
+     [common/sy-uri])
+    (is (= ["updateFrequency"]
+           (mapv #(.getName ^Element %) (.getChildren root)))))
+  (testing "feed, item, and person wrappers share static dispatch"
+    (let [root (Element. "root")]
+      (common/generate-feed-modules
+       [(assoc (common/new-dc-module) :creators ["Feed"])] root)
+      (common/generate-item-modules
+       [(assoc (common/new-dc-module) :creators ["Item"])] root)
+      (common/generate-person-modules
+       [(assoc (common/new-dc-module) :creators ["Person"])] root)
+      (is (= ["Feed" "Item" "Person"]
+             (mapv #(.getText ^Element %) (.getChildren root)))))))
+
+(deftest shared-element-and-constraint-helpers
+  (let [ns (Namespace/getNamespace "rss" "urn:rss")
+        e1 (common/generate-simple-element "title" "Hello" ns)
+        e2 (common/generate-simple-element ns "description" "World")
+        e3 (common/generate-simple-element "empty" nil ns)]
+    (is (instance? Element e1))
+    (is (= ["title" "Hello" "rss" "urn:rss"]
+           [(.getName e1) (.getText e1)
+            (.getNamespacePrefix e1) (.getNamespaceURI e1)]))
+    (is (= ["description" "World"] [(.getName e2) (.getText e2)]))
+    (is (= "" (.getText e3))))
+  (let [no-ns  Namespace/NO_NAMESPACE
+        parent (Element. "channel" no-ns)]
+    (is (nil? (common/check-length "rss_2.0" parent "title" 1 100)))
+    (is (thrown-with-msg?
+         IllegalArgumentException
+         #"^Invalid rss_2\.0 feed, missing channel title$"
+         (common/check-not-null-and-length "rss_2.0" parent "title" 0 100)))
+    (.addContent parent (common/generate-simple-element "title" "" no-ns))
+    (is (thrown-with-msg?
+         IllegalArgumentException
+         #"^Invalid rss_0\.91U feed, channel titleshort of 1 length$"
+         (common/check-not-null-and-length "rss_0.91U" parent "title" 1 100)))
+    (is (nil? (common/check-length "rss_0.91U" parent "title" 0 100)))
+    (is (nil? (common/check-length "rss_0.91U" parent "link" 1 500))))
+  (let [no-ns      Namespace/NO_NAMESPACE
+        parent     (Element. "channel" no-ns)
+        long-title (apply str (repeat 101 "x"))]
+    (.addContent parent (common/generate-simple-element "title" long-title no-ns))
+    (is (thrown-with-msg?
+         IllegalArgumentException
+         #"^Invalid rss_0\.92 feed, channel titleexceeds 100 length$"
+         (common/check-not-null-and-length "rss_0.92" parent "title" 1 100)))
+    (is (nil? (common/check-length "rss_0.92" parent "title" 1 -1))))
+  (let [ns     (Namespace/getNamespace "urn:rss09")
+        parent (Element. "channel" ns)]
+    (.addContent parent (common/generate-simple-element "title" "T" ns))
+    (is (nil? (common/check-not-null-and-length "rss_0.9" parent "title" 1 40)))))
+
+(deftest namespace-purge-and-foreign-markup
+  (let [dc-ns   (Namespace/getNamespace "dc" common/dc-uri)
+        sy-ns   (Namespace/getNamespace "sy" common/sy-uri)
+        x-ns    (Namespace/getNamespace "x" "urn:x")
+        root    (Element. "root")
+        _       (.addNamespaceDeclaration root dc-ns)
+        _       (.addNamespaceDeclaration root sy-ns)
+        _       (.addNamespaceDeclaration root x-ns)
+        wrapper (Element. "wrapper")
+        _       (.addContent root wrapper)
+        _       (.addContent wrapper (Element. "title" dc-ns))
+        result  (common/purge-unused-namespace-declarations root)]
+    (is (identical? root result))
+    (is (= #{"dc"}
+           (set (map #(.getPrefix ^Namespace %)
+                     (.getAdditionalNamespaces root))))))
+  (let [target (Element. "root")
+        source (Element. "source")
+        x-ns   (Namespace/getNamespace "x" "urn:x")
+        f1     (Element. "one" x-ns)
+        f2     (Element. "two" x-ns)]
+    (.addContent source f1)
+    (.addContent source f2)
+    (is (identical? target (common/generate-foreign-markup target [f1 f2])))
+    (is (= ["one" "two"] (mapv #(.getName ^Element %) (.getChildren target))))
+    (is (every? #(identical? target (.getParent ^Element %))
+                (.getChildren target)))
+    (is (empty? (.getChildren source)))
+    (is (identical? target (common/generate-foreign-markup target nil)))
+    (is (= 2 (count (.getChildren target))))))

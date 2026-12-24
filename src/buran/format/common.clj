@@ -1,7 +1,10 @@
 (ns buran.format.common
   "Shared ROME-like wire/synd models and RSS converter parity helpers."
   (:require [buran.data :as data]
-            [clojure.string :as str]))
+            [buran.date :as date]
+            [clojure.string :as str])
+  (:import [java.util Locale]
+           [org.jdom2 Element Namespace Parent]))
 
 (def dc-uri "http://purl.org/dc/elements/1.1/")
 (def sy-uri "http://purl.org/rss/1.0/modules/syndication/")
@@ -320,6 +323,374 @@
     (throw (IllegalArgumentException.
             (str "Invalid period [" (if (nil? period) "null" period) "]"))))
   (assoc sy-module :update-period period))
+
+;; ---------------------------------------------------------------------------
+;; Module parsers (DC and Syndication modules)
+
+(def ^:private rdf-uri "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+(def ^:private taxo-uri "http://purl.org/rss/1.0/modules/taxonomy/")
+
+(def ^:private dc-namespace (Namespace/getNamespace dc-uri))
+(def ^:private sy-namespace (Namespace/getNamespace sy-uri))
+(def ^:private rdf-namespace (Namespace/getNamespace rdf-uri))
+(def ^:private taxo-namespace (Namespace/getNamespace taxo-uri))
+
+(defn- child-values
+  [^Element root element-name ^Namespace namespace]
+  (mapv #(.getText ^Element %)
+        (.getChildren root element-name namespace)))
+
+(defn- parse-dc-subjects
+  [^Element root]
+  (vec
+   (mapcat
+    (fn [^Element e-subject]
+      (if-let [^Element description (.getChild e-subject "Description" rdf-namespace)]
+        (let [taxonomy (when-let [^Element topic (.getChild description "topic" taxo-namespace)]
+                         (.getAttributeValue topic "resource" rdf-namespace))]
+          (mapv (fn [^Element value]
+                  {:name (.getText value)
+                   :taxonomy-uri taxonomy})
+                (.getChildren description "value" rdf-namespace)))
+        [{:name (.getText e-subject)
+          :taxonomy-uri nil}]))
+    (.getChildren root "subject" dc-namespace))))
+
+(defn parse-dc-module
+  "Parse a Dublin Core module from a JDOM2 element, or return nil when absent."
+  [^Element root ^Locale locale]
+  (let [titles       (.getChildren root "title" dc-namespace)
+        creators     (.getChildren root "creator" dc-namespace)
+        subjects     (.getChildren root "subject" dc-namespace)
+        descriptions (.getChildren root "description" dc-namespace)
+        publishers   (.getChildren root "publisher" dc-namespace)
+        contributors (.getChildren root "contributor" dc-namespace)
+        dates        (.getChildren root "date" dc-namespace)
+        types        (.getChildren root "type" dc-namespace)
+        formats      (.getChildren root "format" dc-namespace)
+        identifiers  (.getChildren root "identifier" dc-namespace)
+        sources      (.getChildren root "source" dc-namespace)
+        languages    (.getChildren root "language" dc-namespace)
+        relations    (.getChildren root "relation" dc-namespace)
+        coverages    (.getChildren root "coverage" dc-namespace)
+        rights       (.getChildren root "rights" dc-namespace)]
+    (when (or (seq titles) (seq creators) (seq subjects) (seq descriptions)
+              (seq publishers) (seq contributors) (seq dates) (seq types)
+              (seq formats) (seq identifiers) (seq sources) (seq languages)
+              (seq relations) (seq coverages) (seq rights))
+      (cond-> (new-dc-module)
+        (seq titles)       (assoc :titles (child-values root "title" dc-namespace))
+        (seq creators)     (assoc :creators (child-values root "creator" dc-namespace))
+        (seq subjects)     (assoc :subjects (parse-dc-subjects root))
+        (seq descriptions) (assoc :descriptions (child-values root "description" dc-namespace))
+        (seq publishers)   (assoc :publishers (child-values root "publisher" dc-namespace))
+        (seq contributors) (assoc :contributors (child-values root "contributor" dc-namespace))
+        (seq dates)        (assoc :dates (mapv #(date/parse-date (.getText ^Element %) locale) dates))
+        (seq types)        (assoc :types (child-values root "type" dc-namespace))
+        (seq formats)      (assoc :formats (child-values root "format" dc-namespace))
+        (seq identifiers)  (assoc :identifiers (child-values root "identifier" dc-namespace))
+        (seq sources)      (assoc :sources (child-values root "source" dc-namespace))
+        (seq languages)    (assoc :languages (child-values root "language" dc-namespace))
+        (seq relations)    (assoc :relations (child-values root "relation" dc-namespace))
+        (seq coverages)    (assoc :coverages (child-values root "coverage" dc-namespace))
+        (seq rights)       (assoc :rights (child-values root "rights" dc-namespace))))))
+
+(defn parse-sy-module
+  "Parse a Syndication module from a JDOM2 element, or return nil when absent."
+  [^Element root ^Locale locale]
+  (let [update-period    (.getChild root "updatePeriod" sy-namespace)
+        update-frequency (.getChild root "updateFrequency" sy-namespace)
+        update-base      (.getChild root "updateBase" sy-namespace)]
+    (when (or update-period update-frequency update-base)
+      (cond-> (new-sy-module)
+        update-period
+        (set-sy-update-period (.trim (.getText ^Element update-period)))
+
+        update-frequency
+        (assoc :update-frequency
+               (Integer/parseInt (.trim (.getText ^Element update-frequency))))
+
+        update-base
+        (assoc :update-base
+               (date/parse-date (.getText ^Element update-base) locale))))))
+
+(def ^:private module-parsers
+  {dc-uri parse-dc-module
+   sy-uri parse-sy-module})
+
+(defn parse-modules
+  "Parse modules from a JDOM2 element in the given URI order."
+  [^Element root module-uris ^Locale locale]
+  (vec
+   (keep
+    (fn [uri]
+      (let [namespace (Namespace/getNamespace uri)]
+        (when (some #(= namespace (.getNamespace ^Element %))
+                    (.getChildren root))
+          (when-let [parser (get module-parsers uri)]
+            (parser root locale)))))
+    module-uris)))
+
+(defn extract-foreign-markup
+  "Clone foreign child elements, excluding the handled namespace and parsed modules."
+  [^Element root ^Namespace handled-namespace modules]
+  (let [module-uris (set (keep :uri modules))]
+    (vec
+     (keep
+      (fn [^Element child]
+        (let [child-namespace (.getNamespace child)
+              child-uri       (.getURI child-namespace)]
+          (when (and (not (.equals handled-namespace child-namespace))
+                     (not (contains? module-uris child-uri)))
+            (let [^Element cloned (.clone child)]
+              (.detach cloned)
+              cloned))))
+      (.getChildren root)))))
+
+;; ---------------------------------------------------------------------------
+;; Module generators (DC and Syndication modules) and shared generator helpers
+
+(def ^:private dc-gen-namespace (Namespace/getNamespace "dc" dc-uri))
+(def ^:private sy-gen-namespace (Namespace/getNamespace "sy" sy-uri))
+(def ^:private rdf-gen-namespace (Namespace/getNamespace "rdf" rdf-uri))
+(def ^:private taxo-gen-namespace (Namespace/getNamespace "taxo" taxo-uri))
+
+(defn generate-simple-element
+  "Create a JDOM2 Element with optional text content in namespace.
+  Accepts either [element-name value namespace] or [namespace element-name value]."
+  [a b c]
+  (let [[element-name value namespace] (if (instance? Namespace a)
+                                         [b c a]
+                                         [a b c])
+        ^Namespace ns (if (instance? Namespace namespace)
+                        namespace
+                        (Namespace/getNamespace (str namespace)))
+        element       (Element. (str element-name) ns)]
+    (when (some? value)
+      (.addContent element (str value)))
+    element))
+
+(defn- add-dc-simple-list
+  [^Element element dc k element-name]
+  (let [values (get dc k)]
+    (when (first values)
+      (doseq [value values]
+        (.addContent element ^Element (generate-simple-element
+                                       dc-gen-namespace element-name value))))
+    element))
+
+(defn- generate-dc-subject
+  [subject]
+  (let [subject-element (Element. "subject" dc-gen-namespace)
+        taxonomy-uri   (:taxonomy-uri subject)
+        value          (:name subject)]
+    (if (some? taxonomy-uri)
+      (let [topic       (Element. "topic" taxo-gen-namespace)
+            description (Element. "Description" rdf-gen-namespace)]
+        (.setAttribute topic "resource" taxonomy-uri rdf-gen-namespace)
+        (.addContent description topic)
+        (when (some? value)
+          (.addContent description ^Element
+                       (generate-simple-element rdf-gen-namespace "value" value)))
+        (.addContent subject-element description))
+      (when (some? value)
+        (.addContent subject-element (str value))))
+    subject-element))
+
+(defn generate-dc-module
+  "Generate built-in Dublin Core module elements into element in ROME order."
+  [dc-module ^Element element]
+  (add-dc-simple-list element dc-module :titles "title")
+  (add-dc-simple-list element dc-module :creators "creator")
+  (doseq [subject (:subjects dc-module)]
+    (.addContent element ^Element (generate-dc-subject subject)))
+  (add-dc-simple-list element dc-module :descriptions "description")
+  (add-dc-simple-list element dc-module :publishers "publisher")
+  (let [contributors (:contributors dc-module)]
+    (when (some? contributors)
+      (doseq [value contributors]
+        (.addContent element ^Element (generate-simple-element
+                                       dc-gen-namespace "contributor" value)))))
+  (let [dates (:dates dc-module)]
+    (when (first dates)
+      (doseq [d dates]
+        (.addContent element ^Element
+                     (generate-simple-element
+                      dc-gen-namespace "date"
+                      (date/format-w3c-date-time d Locale/US))))))
+  (add-dc-simple-list element dc-module :types "type")
+  (add-dc-simple-list element dc-module :formats "format")
+  (add-dc-simple-list element dc-module :identifiers "identifier")
+  (add-dc-simple-list element dc-module :sources "source")
+  (add-dc-simple-list element dc-module :languages "language")
+  (add-dc-simple-list element dc-module :relations "relation")
+  (add-dc-simple-list element dc-module :coverages "coverage")
+  (add-dc-simple-list element dc-module :rights "rights")
+  element)
+
+(defn generate-sy-module
+  "Generate built-in Syndication module elements into element in ROME order."
+  [sy-module ^Element element]
+  (when-let [update-period (:update-period sy-module)]
+    (.addContent element ^Element
+                 (generate-simple-element sy-gen-namespace
+                                          "updatePeriod" update-period)))
+  (.addContent element ^Element
+               (generate-simple-element sy-gen-namespace
+                                        "updateFrequency"
+                                        (str (or (:update-frequency sy-module) 0))))
+  (when-let [update-base (:update-base sy-module)]
+    (.addContent element ^Element
+                 (generate-simple-element
+                  sy-gen-namespace "updateBase"
+                  (date/format-w3c-date-time update-base Locale/US))))
+  element)
+
+(def ^:private module-generator-order [dc-uri sy-uri])
+
+(def ^:private module-generators
+  {dc-uri {:uri        dc-uri
+           :namespaces [dc-gen-namespace rdf-gen-namespace taxo-gen-namespace]
+           :generate   generate-dc-module}
+   sy-uri {:uri        sy-uri
+           :namespaces [sy-gen-namespace]
+           :generate   generate-sy-module}})
+
+(defn get-module-generator
+  "Return the built-in module generator descriptor for uri, or nil."
+  [uri]
+  (get module-generators uri))
+
+(defn- distinct-namespaces
+  [namespaces]
+  (loop [remaining namespaces
+         seen      #{}
+         result    []]
+    (if-let [^Namespace namespace (first remaining)]
+      (let [uri (.getURI namespace)]
+        (if (contains? seen uri)
+          (recur (next remaining) seen result)
+          (recur (next remaining) (conj seen uri) (conj result namespace))))
+      result)))
+
+(defn all-module-namespaces
+  "Return built-in module generator namespaces in stable order.
+  With module-uris, return only namespaces for the selected generator URIs."
+  ([]
+   (all-module-namespaces module-generator-order))
+  ([module-uris]
+   (distinct-namespaces
+    (mapcat (fn [uri]
+              (:namespaces (get module-generators uri)))
+            module-uris))))
+
+(defn generate-module-namespace-defs
+  "Add built-in module namespace declarations to root element and return root."
+  ([^Element root]
+   (generate-module-namespace-defs root module-generator-order))
+  ([^Element root module-uris]
+   (doseq [^Namespace namespace (all-module-namespaces module-uris)]
+     (.addNamespaceDeclaration root namespace))
+   root))
+
+(defn generate-modules
+  "Generate built-in module elements for modules into element, ignoring unknown URIs.
+  With module-uris, only generate modules whose URI is in the selected generator URIs."
+  ([modules ^Element element]
+   (generate-modules modules element module-generator-order))
+  ([modules ^Element element module-uris]
+   (let [allowed (set module-uris)]
+     (doseq [module modules]
+       (let [uri       (:uri module)
+             generator (get module-generators uri)]
+         (when (and generator (contains? allowed uri))
+           ((:generate generator) module element))))
+     element)))
+
+(defn generate-feed-modules
+  "Generate built-in feed-level module elements into element, optionally limited to module-uris."
+  ([modules element]
+   (generate-modules modules element))
+  ([modules element module-uris]
+   (generate-modules modules element module-uris)))
+
+(defn generate-item-modules
+  "Generate built-in item-level module elements into element, optionally limited to module-uris."
+  ([modules element]
+   (generate-modules modules element))
+  ([modules element module-uris]
+   (generate-modules modules element module-uris)))
+
+(defn generate-person-modules
+  "Generate built-in person-level module elements into element, optionally limited to module-uris."
+  ([modules element]
+   (generate-modules modules element))
+  ([modules element module-uris]
+   (generate-modules modules element module-uris)))
+
+(defn generate-foreign-markup
+  "Move foreign JDOM2 elements onto element, detaching them from prior parents."
+  [^Element element foreign-elements]
+  (doseq [^Element foreign-element foreign-elements]
+    (when-let [^Parent parent (.getParent foreign-element)]
+      (.removeContent parent foreign-element))
+    (.addContent element foreign-element))
+  element)
+
+(defn check-length
+  "Validate the text length of a child element, matching ROME constraint messages.
+  The optional namespace defaults to the parent element namespace."
+  ([feed-type ^Element parent child-name min-len max-len]
+   (check-length feed-type parent child-name min-len max-len (.getNamespace parent)))
+  ([feed-type ^Element parent child-name min-len max-len ^Namespace namespace]
+   (when-let [^Element child (.getChild parent child-name namespace)]
+     (let [length (.length (.getText child))]
+       (when (and (pos? min-len) (< length min-len))
+         (throw (IllegalArgumentException.
+                 (str "Invalid " feed-type " feed, " (.getName parent) " "
+                      child-name "short of " min-len " length"))))
+       (when (and (> max-len -1) (> length max-len))
+         (throw (IllegalArgumentException.
+                 (str "Invalid " feed-type " feed, " (.getName parent) " "
+                      child-name "exceeds " max-len " length"))))))
+   nil))
+
+(defn check-not-null-and-length
+  "Require a child element then validate its text length, matching ROME constraints.
+  The optional namespace defaults to the parent element namespace."
+  ([feed-type ^Element parent child-name min-len max-len]
+   (check-not-null-and-length feed-type parent child-name min-len max-len
+                              (.getNamespace parent)))
+  ([feed-type ^Element parent child-name min-len max-len ^Namespace namespace]
+   (when-not (.getChild parent child-name namespace)
+     (throw (IllegalArgumentException.
+             (str "Invalid " feed-type " feed, missing " (.getName parent) " "
+                  child-name))))
+   (check-length feed-type parent child-name min-len max-len namespace)
+   nil))
+
+(defn- collect-used-prefixes
+  [^Element element]
+  (let [prefix (.getNamespacePrefix element)
+        own    (if (and prefix (pos? (.length prefix)))
+                 #{prefix}
+                 #{})]
+    (reduce (fn [acc child]
+              (into acc (collect-used-prefixes child)))
+            own
+            (.getChildren element))))
+
+(defn purge-unused-namespace-declarations
+  "Remove root namespace declarations with non-empty prefixes unused in the tree, and return root."
+  [^Element root]
+  (let [used-prefixes   (collect-used-prefixes root)
+        declarations    (vec (.getAdditionalNamespaces root))]
+    (doseq [^Namespace namespace declarations]
+      (let [prefix (.getPrefix namespace)]
+        (when (and prefix (pos? (.length prefix))
+                   (not (contains? used-prefixes prefix)))
+          (.removeNamespaceDeclaration root namespace))))
+    root))
 
 ;; ---------------------------------------------------------------------------
 ;; Content, foreign markup, and Buran map helpers

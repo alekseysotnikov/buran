@@ -2,6 +2,8 @@
   "Native feed format dispatch and shared parse/generate error contract."
   (:require [buran.data :as data]
             [buran.format.common :as common]
+            [buran.format.rss :as rss]
+            [buran.output :as output]
             [clojure.string :as str])
   (:import [java.util Locale]
            [org.jdom2 Attribute DocType Document Element Namespace]))
@@ -148,15 +150,15 @@
 ;; Parser functions take the parsed JDOM2 Document and Locale and return a
 ;; Buran feed map. RSS tasks and Atom tasks replace these explicit entries.
 (def ^:private parser-dispatch
-  {:rss090    (unimplemented-parser :rss090)
-   :rss091n   (unimplemented-parser :rss091n)
-   :rss091u   (unimplemented-parser :rss091u)
-   :rss092    (unimplemented-parser :rss092)
-   :rss093    (unimplemented-parser :rss093)
-   :rss094    (unimplemented-parser :rss094)
-   :rss10     (unimplemented-parser :rss10)
-   :rss20-wns (unimplemented-parser :rss20-wns)
-   :rss20     (unimplemented-parser :rss20)
+  {:rss090    rss/parse-rss090
+   :rss091n   rss/parse-rss091n
+   :rss091u   rss/parse-rss091u
+   :rss092    rss/parse-rss092
+   :rss093    rss/parse-rss093
+   :rss094    rss/parse-rss094
+   :rss10     rss/parse-rss10
+   :rss20-wns rss/parse-rss20-wns
+   :rss20     rss/parse-rss20
    :atom10    (unimplemented-parser :atom10)
    :atom03    (unimplemented-parser :atom03)})
 
@@ -180,14 +182,14 @@
 ;; Explicit feed-type -> generator map for all ten ROME feed types. Each
 ;; generator takes a Buran feed map and returns a JDOM2 Document.
 (def feed-type-generators
-  {"rss_0.9"   (placeholder-rss-generator "rss_0.9")
-   "rss_0.91N" (placeholder-rss-generator "rss_0.91N")
-   "rss_0.91U" (placeholder-rss-generator "rss_0.91U")
-   "rss_0.92"  (placeholder-rss-generator "rss_0.92")
-   "rss_0.93"  (placeholder-rss-generator "rss_0.93")
-   "rss_0.94"  (placeholder-rss-generator "rss_0.94")
-   "rss_1.0"   (placeholder-rss-generator "rss_1.0")
-   "rss_2.0"   (placeholder-rss-generator "rss_2.0")
+  {"rss_0.9"   rss/generate-rss090
+   "rss_0.91N" rss/generate-rss091n
+   "rss_0.91U" rss/generate-rss091u
+   "rss_0.92"  rss/generate-rss092
+   "rss_0.93"  rss/generate-rss093
+   "rss_0.94"  rss/generate-rss094
+   "rss_1.0"   rss/generate-rss10
+   "rss_2.0"   rss/generate-rss20
    "atom_1.0"  (placeholder-atom-generator "atom_1.0")
    "atom_0.3"  (placeholder-atom-generator "atom_0.3")})
 
@@ -265,8 +267,11 @@
   (try
     (let [feed-type (get-in feed [:info :feed-type])
           _         (validate-generator-feed-type! feed-type)
-          generator (get feed-type-generators feed-type)]
-      (generator feed))
+          generator (get feed-type-generators feed-type)
+          document  (generator feed)]
+      (if-let [style-sheet (get-in feed [:info :style-sheet])]
+        (output/prepend-style-sheet document style-sheet)
+        document))
     (catch Throwable t
       (if (or (generate-error? t) (invalid-hiccup? t))
         (throw t)
