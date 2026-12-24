@@ -7,11 +7,8 @@
   :dependencies [[org.clojure/clojure "1.8.0"]
                  [org.jdom/jdom2 "2.0.6.1"]]
   :plugins [[lein-cloverage "1.1.1"]]
-  :profiles {:dev     {:source-paths ["dev"]
-                       :dependencies [[com.rometools/rome "2.2.0"]]}
-             :uberjar {:aot :all}
-             :native  {:aot          [buran.cli]
-                       :dependencies [[org.slf4j/slf4j-nop "2.0.20"]]}
+  :profiles {:uberjar {:aot :all}
+             :native  {:aot [buran.cli]}
              :linters {:dependencies [[org.clojure/clojure "1.10.0"]
                                       [clj-kondo "2019.07.18-alpha-SNAPSHOT"]]
                        :plugins      [[lein-kibit "0.1.7"]

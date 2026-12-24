@@ -4,220 +4,56 @@
       "type": "boolean[]"
     },
     {
-      "type": "buran.cli$eval1",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
       "type": "buran.cli__init"
     },
     {
-      "type": "buran.core$combine_feeds",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$consume",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$consume_http",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$content_type_header",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$content_walker",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$escape_text",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$eval13",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$eval15",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$eval3",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$eval7",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$filter_entries",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$fn__64",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$http_reader",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$output_format",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$produce",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$set_request_headers_BANG_",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$shrink",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$simple_walker",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$sort_entries_by",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$url_reader",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$with_exception",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core$xml_outputter",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "buran.core.proxy$org.jdom2.output.support.AbstractXMLOutputProcessor$ff19274a"
+      "type": "buran.core__init"
     },
     {
       "type": "buran.data__init"
+    },
+    {
+      "type": "buran.date__init"
+    },
+    {
+      "type": "buran.format.atom__init"
+    },
+    {
+      "type": "buran.format.common__init"
+    },
+    {
+      "type": "buran.format.rss__init"
+    },
+    {
+      "type": "buran.format__init"
+    },
+    {
+      "type": "buran.output__init"
+    },
+    {
+      "type": "buran.xml.proxy$org.xml.sax.helpers.XMLFilterImpl$ff19274a",
+      "methods": [
+        {
+          "name": "setDocumentLocator",
+          "parameterTypes": [
+            "org.xml.sax.Locator"
+          ]
+        },
+        {
+          "name": "startDocument",
+          "parameterTypes": []
+        },
+        {
+          "name": "startPrefixMapping",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "buran.xml__init"
     },
     {
       "type": "byte[]"
@@ -361,9 +197,6 @@
       "type": "clojure.lang.IKVReduce"
     },
     {
-      "type": "clojure.lang.IObj"
-    },
-    {
       "type": "clojure.lang.IPersistentCollection"
     },
     {
@@ -403,16 +236,10 @@
       "type": "clojure.lang.LineNumberingPushbackReader"
     },
     {
-      "type": "clojure.lang.LockingTransaction"
-    },
-    {
       "type": "clojure.lang.Murmur3"
     },
     {
       "type": "clojure.lang.Namespace"
-    },
-    {
-      "type": "clojure.lang.Numbers"
     },
     {
       "type": "clojure.lang.PersistentHashMap"
@@ -461,604 +288,6 @@
     },
     {
       "type": "clojure.uuid__init"
-    },
-    {
-      "type": "com.rometools.rome.feed.CopyFrom",
-      "methods": [
-        {
-          "name": "getInterface",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.WireFeed"
-    },
-    {
-      "type": "com.rometools.rome.feed.module.DCModuleImpl",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        },
-        {
-          "name": "getContributors",
-          "parameterTypes": []
-        },
-        {
-          "name": "getCoverages",
-          "parameterTypes": []
-        },
-        {
-          "name": "getCreators",
-          "parameterTypes": []
-        },
-        {
-          "name": "getDates",
-          "parameterTypes": []
-        },
-        {
-          "name": "getDescriptions",
-          "parameterTypes": []
-        },
-        {
-          "name": "getFormats",
-          "parameterTypes": []
-        },
-        {
-          "name": "getIdentifiers",
-          "parameterTypes": []
-        },
-        {
-          "name": "getLanguages",
-          "parameterTypes": []
-        },
-        {
-          "name": "getPublishers",
-          "parameterTypes": []
-        },
-        {
-          "name": "getRelations",
-          "parameterTypes": []
-        },
-        {
-          "name": "getRightsList",
-          "parameterTypes": []
-        },
-        {
-          "name": "getSources",
-          "parameterTypes": []
-        },
-        {
-          "name": "getSubjects",
-          "parameterTypes": []
-        },
-        {
-          "name": "getTitles",
-          "parameterTypes": []
-        },
-        {
-          "name": "getTypes",
-          "parameterTypes": []
-        },
-        {
-          "name": "setContributors",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setCoverages",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setCreators",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setDates",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setDescriptions",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setFormats",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setIdentifiers",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setLanguages",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setPublishers",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setRelations",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setRightsList",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setSources",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setSubjects",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setTitles",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        },
-        {
-          "name": "setTypes",
-          "parameterTypes": [
-            "java.util.List"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.module.DCSubjectImpl",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        },
-        {
-          "name": "clone",
-          "parameterTypes": []
-        },
-        {
-          "name": "getTaxonomyUri",
-          "parameterTypes": []
-        },
-        {
-          "name": "getValue",
-          "parameterTypes": []
-        },
-        {
-          "name": "setValue",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndCategory",
-      "methods": [
-        {
-          "name": "getLabel",
-          "parameterTypes": []
-        },
-        {
-          "name": "getName",
-          "parameterTypes": []
-        },
-        {
-          "name": "getTaxonomyUri",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndCategoryImpl"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndContent"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndContentImpl"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndEnclosure"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndEnclosureImpl"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndEntry"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndEntryImpl"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndFeed"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndFeedImpl"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndImage"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndImageImpl"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndLink"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndLinkImpl"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndPerson"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.SyndPersonImpl"
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForAtom03",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForAtom10",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForRSS090",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForRSS091Netscape",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForRSS091Userland",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForRSS092",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForRSS093",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForRSS094",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForRSS10",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.feed.synd.impl.ConverterForRSS20",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.SyndFeedInput",
-      "methods": [
-        {
-          "name": "build",
-          "parameterTypes": [
-            "java.io.File"
-          ]
-        },
-        {
-          "name": "build",
-          "parameterTypes": [
-            "java.io.Reader"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.WireFeedOutput"
-    },
-    {
-      "type": "com.rometools.rome.io.XmlReader"
-    },
-    {
-      "type": "com.rometools.rome.io.impl.Atom03Generator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.Atom03Parser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.Atom10Generator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.Atom10Parser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.DCModuleGenerator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.DCModuleParser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS090Generator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS090Parser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS091NetscapeGenerator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS091NetscapeParser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS091UserlandGenerator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS091UserlandParser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS092Generator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS092Parser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS093Generator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS093Parser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS094Generator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS094Parser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS10Generator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS10Parser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS20Generator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS20Parser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.RSS20wNSParser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.SyModuleGenerator",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
-    },
-    {
-      "type": "com.rometools.rome.io.impl.SyModuleParser",
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": []
-        }
-      ]
     },
     {
       "type": "com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl",
@@ -1123,6 +352,9 @@
       "type": "java.io.FileOutputStream"
     },
     {
+      "type": "java.io.FileReader"
+    },
+    {
       "type": "java.io.FileWriter"
     },
     {
@@ -1182,12 +414,6 @@
       "type": "java.lang.Double"
     },
     {
-      "type": "java.lang.Exception"
-    },
-    {
-      "type": "java.lang.IllegalArgumentException"
-    },
-    {
       "type": "java.lang.Iterable"
     },
     {
@@ -1201,9 +427,6 @@
     },
     {
       "type": "java.lang.Object[]"
-    },
-    {
-      "type": "java.lang.Package"
     },
     {
       "type": "java.lang.StackTraceElement"
@@ -1286,10 +509,19 @@
       "type": "java.net.URLEncoder"
     },
     {
+      "type": "java.nio.charset.StandardCharsets"
+    },
+    {
       "type": "java.sql.Timestamp"
     },
     {
+      "type": "java.text.ParsePosition"
+    },
+    {
       "type": "java.text.SimpleDateFormat"
+    },
+    {
+      "type": "java.util.Base64"
     },
     {
       "type": "java.util.Calendar"
@@ -1298,16 +530,16 @@
       "type": "java.util.Collection"
     },
     {
-      "type": "java.util.Date",
-      "methods": [
-        {
-          "name": "clone",
-          "parameterTypes": []
-        }
-      ]
+      "type": "java.util.Date"
     },
     {
       "type": "java.util.GregorianCalendar"
+    },
+    {
+      "type": "java.util.HashSet"
+    },
+    {
+      "type": "java.util.LinkedHashMap"
     },
     {
       "type": "java.util.List"
@@ -1357,6 +589,12 @@
       "type": "java.util.regex.Pattern"
     },
     {
+      "type": "javax.xml.parsers.ParserConfigurationException"
+    },
+    {
+      "type": "javax.xml.parsers.SAXParserFactory"
+    },
+    {
       "type": "long[]"
     },
     {
@@ -1375,6 +613,20 @@
       "type": "org.jdom2.Content[]"
     },
     {
+      "type": "org.jdom2.DocType"
+    },
+    {
+      "type": "org.jdom2.Document",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "org.jdom2.Element"
+          ]
+        }
+      ]
+    },
+    {
       "type": "org.jdom2.Element",
       "methods": [
         {
@@ -1389,8 +641,21 @@
           "parameterTypes": [
             "org.jdom2.Content"
           ]
+        },
+        {
+          "name": "setAttribute",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String"
+          ]
         }
       ]
+    },
+    {
+      "type": "org.jdom2.EntityRef"
+    },
+    {
+      "type": "org.jdom2.JDOMException"
     },
     {
       "type": "org.jdom2.Namespace"
@@ -1399,7 +664,36 @@
       "type": "org.jdom2.Namespace[]"
     },
     {
+      "type": "org.jdom2.Parent"
+    },
+    {
+      "type": "org.jdom2.ProcessingInstruction"
+    },
+    {
       "type": "org.jdom2.Text"
+    },
+    {
+      "type": "org.jdom2.input.DOMBuilder"
+    },
+    {
+      "type": "org.jdom2.input.JDOMParseException"
+    },
+    {
+      "type": "org.jdom2.input.SAXBuilder",
+      "methods": [
+        {
+          "name": "build",
+          "parameterTypes": [
+            "java.io.Reader"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jdom2.input.sax.XMLReaderJDOMFactory"
+    },
+    {
+      "type": "org.jdom2.output.DOMOutputter"
     },
     {
       "type": "org.jdom2.output.Format"
@@ -1408,22 +702,7 @@
       "type": "org.jdom2.output.Format$TextMode"
     },
     {
-      "type": "org.jdom2.output.XMLOutputter",
-      "methods": [
-        {
-          "name": "output",
-          "parameterTypes": [
-            "org.jdom2.Document",
-            "java.io.Writer"
-          ]
-        },
-        {
-          "name": "outputString",
-          "parameterTypes": [
-            "org.jdom2.Document"
-          ]
-        }
-      ]
+      "type": "org.jdom2.output.XMLOutputter"
     },
     {
       "type": "org.jdom2.output.support.AbstractXMLOutputProcessor"
@@ -1435,7 +714,25 @@
       "type": "org.jdom2.output.support.Walker"
     },
     {
-      "type": "org.slf4j.nop.NOPServiceProvider"
+      "type": "org.xml.sax.EntityResolver"
+    },
+    {
+      "type": "org.xml.sax.InputSource"
+    },
+    {
+      "type": "org.xml.sax.Locator"
+    },
+    {
+      "type": "org.xml.sax.SAXException"
+    },
+    {
+      "type": "org.xml.sax.SAXParseException"
+    },
+    {
+      "type": "org.xml.sax.XMLReader"
+    },
+    {
+      "type": "org.xml.sax.helpers.XMLFilterImpl"
     },
     {
       "type": "short[]"
@@ -1464,9 +761,6 @@
       "glob": "META-INF/services/javax.xml.parsers.SAXParserFactory"
     },
     {
-      "glob": "META-INF/services/org.slf4j.spi.SLF4JServiceProvider"
-    },
-    {
       "glob": "buran-version.txt"
     },
     {
@@ -1486,6 +780,48 @@
     },
     {
       "glob": "buran/data__init.class"
+    },
+    {
+      "glob": "buran/date.clj"
+    },
+    {
+      "glob": "buran/date__init.class"
+    },
+    {
+      "glob": "buran/format.clj"
+    },
+    {
+      "glob": "buran/format/atom.clj"
+    },
+    {
+      "glob": "buran/format/atom__init.class"
+    },
+    {
+      "glob": "buran/format/common.clj"
+    },
+    {
+      "glob": "buran/format/common__init.class"
+    },
+    {
+      "glob": "buran/format/rss.clj"
+    },
+    {
+      "glob": "buran/format/rss__init.class"
+    },
+    {
+      "glob": "buran/format__init.class"
+    },
+    {
+      "glob": "buran/output.clj"
+    },
+    {
+      "glob": "buran/output__init.class"
+    },
+    {
+      "glob": "buran/xml.clj"
+    },
+    {
+      "glob": "buran/xml__init.class"
     },
     {
       "glob": "clojure/core.clj"
@@ -1575,16 +911,10 @@
       "glob": "clojure/version.properties"
     },
     {
-      "glob": "com/rometools/rome/rome.properties"
-    },
-    {
       "glob": "data_readers.clj"
     },
     {
       "glob": "data_readers.cljc"
-    },
-    {
-      "glob": "rome.properties"
     },
     {
       "glob": "user.clj"

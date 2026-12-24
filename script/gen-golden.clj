@@ -1,5 +1,5 @@
 (ns gen-golden
-  (:require [buran.oracle.core :as oracle]
+  (:require [buran.core :as core]
             [clojure.java.io :as io]
             [clojure.pprint :as pp])
   (:import [java.util Locale TimeZone]))
@@ -14,7 +14,7 @@
        (sort-by #(.getName ^java.io.File %))))
 
 (defn- produce-outcome [options]
-  (let [result (oracle/produce (dissoc options :throw-exception))]
+  (let [result (core/produce (dissoc options :throw-exception))]
     (if (map? result)
       {:error-message (:message result)}
       result)))
@@ -22,8 +22,8 @@
 (defn- golden-data [^java.io.File fixture]
   (let [fixture-name (.getName fixture)
         xml          (slurp fixture)
-        parsed       (oracle/consume {:from           xml
-                                      :throw-exception true})
+        parsed       (core/consume {:from           xml
+                                    :throw-exception true})
         outputs      (into {}
                            (for [feed-type feed-types
                                  pretty?   [false true]]
@@ -115,18 +115,18 @@
      (case kind
        :consume
        (assoc definition
-              :parsed (oracle/consume (merge {:from            input
-                                              :throw-exception true}
-                                             options)))
+              :parsed (core/consume (merge {:from            input
+                                            :throw-exception true}
+                                           options)))
        :consume-error
-       (let [{:keys [message]} (oracle/consume (merge {:from input}
-                                                      options))]
+       (let [{:keys [message]} (core/consume (merge {:from input}
+                                                    options))]
          (assoc definition :message message))
        :consume-http-error
-       (let [{:keys [message]} (oracle/consume-http input)]
+       (let [{:keys [message]} (core/consume-http input)]
          (assoc definition :message message))
        :produce-error
-       (let [{:keys [message]} (oracle/produce {:feed feed})]
+       (let [{:keys [message]} (core/produce {:feed feed})]
          (assoc definition :message message))))
    (edge-case-definitions)))
 
