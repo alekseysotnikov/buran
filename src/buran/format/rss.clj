@@ -9,19 +9,21 @@
            [org.jdom2 Content DocType Document Element EntityRef Namespace ProcessingInstruction Text]
            [org.jdom2.output XMLOutputter]))
 
+(set! *warn-on-reflection* true)
+
 (def ^:private rdf-uri "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
 (def ^:private rss09-uri "http://my.netscape.com/rdf/simple/0.9/")
 (def ^:private rss10-uri "http://purl.org/rss/1.0/")
 (def ^:private rss20-backend-uri "http://backend.userland.com/rss2")
 (def ^:private content-uri "http://purl.org/rss/1.0/modules/content/")
 
-(def ^:private rdf-ns (Namespace/getNamespace rdf-uri))
-(def ^:private rss09-ns (Namespace/getNamespace rss09-uri))
-(def ^:private rss10-ns (Namespace/getNamespace rss10-uri))
-(def ^:private rss20-backend-ns (Namespace/getNamespace rss20-backend-uri))
-(def ^:private content-ns (Namespace/getNamespace content-uri))
-(def ^:private no-ns Namespace/NO_NAMESPACE)
-(def ^:private rdf-gen-ns (Namespace/getNamespace "rdf" rdf-uri))
+(def ^:private ^Namespace rdf-ns (Namespace/getNamespace rdf-uri))
+(def ^:private ^Namespace rss09-ns (Namespace/getNamespace rss09-uri))
+(def ^:private ^Namespace rss10-ns (Namespace/getNamespace rss10-uri))
+(def ^:private ^Namespace rss20-backend-ns (Namespace/getNamespace rss20-backend-uri))
+(def ^:private ^Namespace content-ns (Namespace/getNamespace content-uri))
+(def ^:private ^Namespace no-ns Namespace/NO_NAMESPACE)
+(def ^:private ^Namespace rdf-gen-ns (Namespace/getNamespace "rdf" rdf-uri))
 (def ^:private rss091-netscape-public-id
   "-//Netscape Communications//DTD RSS 0.91//EN")
 (def ^:private rss091-netscape-system-id
@@ -572,9 +574,9 @@
 ;; ---------------------------------------------------------------------------
 ;; RSS 2.0 generator
 
-(def ^:private content-gen-ns (Namespace/getNamespace "content" content-uri))
+(def ^:private ^Namespace content-gen-ns (Namespace/getNamespace "content" content-uri))
 
-(defn- simple-element
+(defn- ^Element simple-element
   [^String name value ^Namespace namespace]
   (let [element (Element. name namespace)]
     (when (some? value)
@@ -586,7 +588,7 @@
   (when (some? value)
     (.addContent parent (simple-element name value no-ns))))
 
-(defn- generate-category
+(defn- ^Element generate-category
   [category]
   (let [element (Element. "category" no-ns)]
     (when (some? (:domain category))
@@ -595,7 +597,7 @@
       (.addContent element (str (:value category))))
     element))
 
-(defn- generate-cloud
+(defn- ^Element generate-cloud
   [cloud]
   (let [element (Element. "cloud" no-ns)
         port    (long (or (:port cloud) 0))]
@@ -612,7 +614,7 @@
       (.setAttribute element "protocol" (str (:protocol cloud))))
     element))
 
-(defn- generate-source
+(defn- ^Element generate-source
   [source]
   (let [element (Element. "source" no-ns)]
     (when (some? (:url source))
@@ -621,7 +623,7 @@
       (.addContent element (str (:value source))))
     element))
 
-(defn- generate-enclosure
+(defn- ^Element generate-enclosure
   [enclosure]
   (let [element (Element. "enclosure" no-ns)]
     (when (some? (:url enclosure))
@@ -785,7 +787,7 @@
     (add-items channel e-channel)
     e-channel))
 
-(defn- create-rss20-root
+(defn- ^Element create-rss20-root
   [channel]
   (let [root (Element. "rss" no-ns)]
     (.setAttribute root "version" "2.0")
@@ -928,7 +930,7 @@
               (str "Invalid rss_0.9 feed, item count is " item-count
                    " it must be between 1 an 15"))))))
 
-(defn- create-rss090-root
+(defn- ^Element create-rss090-root
   []
   (let [root (Element. "RDF" rdf-gen-ns)]
     (.addNamespaceDeclaration root rss09-ns)
@@ -1121,7 +1123,7 @@
     (add-rss091-items feed-type channel e-channel)
     e-channel))
 
-(defn- create-rss091-root
+(defn- ^Element create-rss091-root
   []
   (let [root (Element. "rss" no-ns)]
     (.setAttribute root "version" "0.91")
@@ -1259,7 +1261,7 @@
     (add-rss092-items populate-item-fn channel e-channel)
     e-channel))
 
-(defn- create-rss09x-root
+(defn- ^Element create-rss09x-root
   [version]
   (let [root (Element. "rss" no-ns)]
     (.setAttribute root "version" version)
@@ -1410,7 +1412,7 @@
   (doseq [item (:items channel)]
     (add-rss10-item item root)))
 
-(defn- create-rss10-root
+(defn- ^Element create-rss10-root
   []
   (let [root (Element. "RDF" rdf-gen-ns)]
     (.addNamespaceDeclaration root rss10-ns)

@@ -13,9 +13,11 @@
            [org.jdom2.input SAXBuilder]
            [org.jdom2.output XMLOutputter]))
 
+(set! *warn-on-reflection* true)
+
 (def ^:private atom03-uri "http://purl.org/atom/ns#")
-(def ^:private atom03-ns (Namespace/getNamespace atom03-uri))
-(def ^:private no-ns Namespace/NO_NAMESPACE)
+(def ^:private ^Namespace atom03-ns (Namespace/getNamespace atom03-uri))
+(def ^:private ^Namespace no-ns Namespace/NO_NAMESPACE)
 (def ^:private content-modes #{"xml" "base64" "escaped"})
 (def ^:private feed-module-uris [common/sy-uri common/dc-uri])
 (def ^:private item-module-uris [common/dc-uri])
@@ -546,11 +548,11 @@
 
         (= "xml" mode)
         (let [tmp-doc-string (str "<tmpdoc>" value "</tmpdoc>")
-              tmp-doc       (try
-                              (.build (SAXBuilder.)
-                                      (StringReader. tmp-doc-string))
-                              (catch Exception exception
-                                (throw (Exception. "Invalid XML" exception))))
+              ^Document tmp-doc (try
+                                  (.build (SAXBuilder.)
+                                          (StringReader. tmp-doc-string))
+                                  (catch Exception exception
+                                    (throw (Exception. "Invalid XML" exception))))
               children      (.removeContent (.getRootElement tmp-doc))]
           (doseq [^Content child children]
             (.addContent element child)))))))
@@ -709,7 +711,7 @@
 ;; Atom 1.0 wire model
 
 (def ^:private atom10-uri "http://www.w3.org/2005/Atom")
-(def ^:private atom10-ns (Namespace/getNamespace atom10-uri))
+(def ^:private ^Namespace atom10-ns (Namespace/getNamespace atom10-uri))
 (def ^:private atom10-parse-feed-module-uris [common/sy-uri common/dc-uri])
 (def ^:private atom10-generate-feed-module-uris [common/dc-uri common/sy-uri])
 (def ^:private atom10-item-module-uris [common/dc-uri])
@@ -1158,11 +1160,11 @@
                      (str/includes? atom-type "/xml")
                      (str/includes? atom-type "+xml")))
           (let [tmp-doc-string (str "<tmpdoc>" value "</tmpdoc>")
-                tmp-doc       (try
-                                (.build (SAXBuilder.)
-                                        (StringReader. tmp-doc-string))
-                                (catch Exception exception
-                                  (throw (Exception. "Invalid XML" exception))))
+                ^Document tmp-doc (try
+                                    (.build (SAXBuilder.)
+                                            (StringReader. tmp-doc-string))
+                                    (catch Exception exception
+                                      (throw (Exception. "Invalid XML" exception))))
                 children      (.removeContent (.getRootElement tmp-doc))]
             (doseq [^Content child children]
               (.addContent element child)))

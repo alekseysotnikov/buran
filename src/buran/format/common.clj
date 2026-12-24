@@ -9,6 +9,8 @@
   (:import [java.util Locale]
            [org.jdom2 Element Namespace Parent]))
 
+(set! *warn-on-reflection* true)
+
 (def dc-uri "http://purl.org/dc/elements/1.1/")
 (def sy-uri "http://purl.org/rss/1.0/modules/syndication/")
 
@@ -333,10 +335,10 @@
 (def ^:private rdf-uri "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
 (def ^:private taxo-uri "http://purl.org/rss/1.0/modules/taxonomy/")
 
-(def ^:private dc-namespace (Namespace/getNamespace dc-uri))
-(def ^:private sy-namespace (Namespace/getNamespace sy-uri))
-(def ^:private rdf-namespace (Namespace/getNamespace rdf-uri))
-(def ^:private taxo-namespace (Namespace/getNamespace taxo-uri))
+(def ^:private ^Namespace dc-namespace (Namespace/getNamespace dc-uri))
+(def ^:private ^Namespace sy-namespace (Namespace/getNamespace sy-uri))
+(def ^:private ^Namespace rdf-namespace (Namespace/getNamespace rdf-uri))
+(def ^:private ^Namespace taxo-namespace (Namespace/getNamespace taxo-uri))
 
 (defn- child-values
   [^Element root element-name ^Namespace namespace]
@@ -453,10 +455,10 @@
 ;; ---------------------------------------------------------------------------
 ;; Module generators (DC and Syndication modules) and shared generator helpers
 
-(def ^:private dc-gen-namespace (Namespace/getNamespace "dc" dc-uri))
-(def ^:private sy-gen-namespace (Namespace/getNamespace "sy" sy-uri))
-(def ^:private rdf-gen-namespace (Namespace/getNamespace "rdf" rdf-uri))
-(def ^:private taxo-gen-namespace (Namespace/getNamespace "taxo" taxo-uri))
+(def ^:private ^Namespace dc-gen-namespace (Namespace/getNamespace "dc" dc-uri))
+(def ^:private ^Namespace sy-gen-namespace (Namespace/getNamespace "sy" sy-uri))
+(def ^:private ^Namespace rdf-gen-namespace (Namespace/getNamespace "rdf" rdf-uri))
+(def ^:private ^Namespace taxo-gen-namespace (Namespace/getNamespace "taxo" taxo-uri))
 
 (defn generate-simple-element
   "Create a JDOM2 Element with optional text content in namespace.

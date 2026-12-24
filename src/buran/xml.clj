@@ -18,6 +18,8 @@
             SAXParseException XMLReader]
            [org.xml.sax.helpers XMLFilterImpl]))
 
+(set! *warn-on-reflection* true)
+
 ;; Charset detection (ported from ROME XmlReader)
 
 (def ^:private buffer-size 4096)
@@ -130,23 +132,23 @@
                     (let [raw (.toUpperCase ^String (second m) Locale/ENGLISH)]
                       (subs raw 1 (dec (.length raw))))))))))))))
 
-(defn- raw-mismatch-message [bom guess xml-enc]
+(defn- ^String raw-mismatch-message [bom guess xml-enc]
   (format "Invalid encoding, BOM [%s] XML guess [%s] XML prolog [%s] encoding mismatch"
           bom guess xml-enc))
 
-(defn- raw-unknown-bom-message [bom guess xml-enc]
+(defn- ^String raw-unknown-bom-message [bom guess xml-enc]
   (format "Invalid encoding, BOM [%s] XML guess [%s] XML prolog [%s] unknown BOM"
           bom guess xml-enc))
 
-(defn- http-bom-message [mime ct-enc bom guess xml-enc]
+(defn- ^String http-bom-message [mime ct-enc bom guess xml-enc]
   (format "Invalid encoding, CT-MIME [%s] CT-Enc [%s] BOM [%s] XML guess [%s] XML prolog [%s], BOM must be NULL"
           mime ct-enc bom guess xml-enc))
 
-(defn- http-mismatch-message [mime ct-enc bom guess xml-enc]
+(defn- ^String http-mismatch-message [mime ct-enc bom guess xml-enc]
   (format "Invalid encoding, CT-MIME [%s] CT-Enc [%s] BOM [%s] XML guess [%s] XML prolog [%s], encoding mismatch"
           mime ct-enc bom guess xml-enc))
 
-(defn- http-invalid-mime-message [mime ct-enc bom guess xml-enc]
+(defn- ^String http-invalid-mime-message [mime ct-enc bom guess xml-enc]
   (format "Invalid encoding, CT-MIME [%s] CT-Enc [%s] BOM [%s] XML guess [%s] XML prolog [%s], Invalid MIME"
           mime ct-enc bom guess xml-enc))
 
@@ -407,7 +409,7 @@
                             (if (not= c3 \-)
                               (consume start (+ start 4))
                               (if-let [end (find-comment-end s (+ start 4))]
-                                (recur end)
+                                (recur (long end))
                                 [(subs s start) ""]))))))))))
 
             :else
@@ -531,7 +533,7 @@
 (def ^:private max-namespaces-property "xml.namespaces.max")
 (def ^:private max-namespaces-resource "rome.properties")
 
-(defn- read-classpath-properties [^URL url]
+(defn- ^Properties read-classpath-properties [^URL url]
   (let [properties (Properties.)]
     (with-open [stream (.openStream url)]
       (.load properties stream))
@@ -565,10 +567,16 @@
         filter   (proxy [XMLFilterImpl] []
                    (startDocument []
                      (.clear declared)
-                     (proxy-super startDocument))
+                     (proxy-call-with-super
+                      (fn [] (. ^XMLFilterImpl this startDocument))
+                      this
+                      "startDocument"))
                    (setDocumentLocator [loc]
                      (reset! locator loc)
-                     (proxy-super setDocumentLocator loc))
+                     (proxy-call-with-super
+                      (fn [] (. ^XMLFilterImpl this setDocumentLocator ^Locator loc))
+                      this
+                      "setDocumentLocator"))
                    (startPrefixMapping [prefix uri]
                      (let [key (str prefix "\u0000" uri)]
                        (when (and (.add declared key)
@@ -581,7 +589,11 @@
                                                     "configured globally and applied to each feed separately.")
                                                max max-namespaces-property)]
                            (throw (SAXParseException. message loc))))
-                       (proxy-super startPrefixMapping prefix uri))))]
+                       (proxy-call-with-super
+                        (fn [] (. ^XMLFilterImpl this startPrefixMapping
+                                  ^String prefix ^String uri))
+                        this
+                        "startPrefixMapping"))))]
     (.setParent ^XMLFilterImpl filter parent)
     filter))
 
@@ -635,9 +647,9 @@
 
 (defn- parse-reader [^SAXBuilder builder ^Reader reader heal?]
   (try
-    (let [reader (if heal?
-                   (StringReader. (heal-string (read-all reader)))
-                   reader)]
+    (let [^Reader reader (if heal?
+                           (StringReader. (heal-string (read-all reader)))
+                           reader)]
       (.build builder reader))
     (catch JDOMParseException e
       (throw (invalid-xml e)))
