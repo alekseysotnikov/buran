@@ -367,10 +367,13 @@ URL sources use Buran's `consume-http`, which opens the URL with `java.net.URLCo
 Native builds use Leiningen only (no extra build tooling). The build is pinned to **Oracle GraalVM 25.0.1**; `script/build-native.sh` refuses to run with any other GraalVM version and checks for PGO support (`--pgo-instrument`), which is not available in GraalVM Community Edition.
 
 ```bash
-script/build-native.sh          # outputs target/native/buran
+script/build-native.sh          # release build, PGO, outputs target/native/buran
+script/build-native-quick.sh    # optional dev quick build (-Ob, no PGO), outputs target/native/buran-quick
 script/native-smoke-test.sh     # diffs native vs JVM over the full corpus
 script/gen-native-metadata.sh   # regenerates reachability metadata
 ```
+
+- `script/build-native-quick.sh` is a dev-only iteration path: it compiles the same native profile with `-Ob` and no PGO, producing `target/native/buran-quick` instead of the release binary. It finishes much faster than the release build at the cost of runtime optimization; use `BURAN_NATIVE_BIN=target/native/buran-quick script/native-smoke-test.sh` to check behavior. Release builds and the default smoke-test binary remain `script/build-native.sh` / `target/native/buran`.
 
 - `script/build-native.sh` AOT-compiles `buran.cli` (`lein with-profile +native compile`) and runs `native-image` with `--no-fallback --initialize-at-build-time --enable-url-protocols=http,https -H:+AddAllCharsets -H:+ReportExceptionStackTraces -march=compatibility -Dburan.version=<version>`. It first builds an instrumented image (`--pgo-instrument`), profiles 42 CLI runs, and builds the final binary with `--pgo=<profiles>` (see [Native profile-guided optimization](#native-profile-guided-optimization)). The version in `buran --version` is read from `project.clj` and embedded at build time.
 - Reachability metadata for JDOM2 and Clojure reflection is committed at `resources/META-INF/native-image/buran/buran/reachability-metadata.json` and picked up automatically from the classpath. Regenerate it with `script/gen-native-metadata.sh` whenever code paths that touch reflection or resources change.

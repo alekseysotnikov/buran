@@ -196,6 +196,21 @@
     (is (str/includes? build-native "Oracle GraalVM with PGO support"))
     (is (not (str/includes? build-native "git add")))))
 
+(deftest native-quick-build-script-is-dev-only
+  (let [quick-file (io/file "script/build-native-quick.sh")]
+    (is (.isFile quick-file))
+    (when (.isFile quick-file)
+      (let [build-quick (slurp quick-file)]
+        (is (str/includes? build-quick "lein with-profile +native compile"))
+        (is (str/includes? build-quick "-Ob"))
+        (is (str/includes? build-quick "-march=compatibility"))
+        (is (str/includes? build-quick "-H:+AddAllCharsets"))
+        (is (re-find #"-o\s+\"?target/native/buran-quick\"?(?:\s|$)" build-quick))
+        (is (not (re-find #"-o\s+\"?target/native/buran\"?(?:\s|$)" build-quick)))
+        (is (not (str/includes? build-quick "--pgo")))
+        (is (not (str/includes? build-quick "BURAN_NATIVE_BUILD")))
+        (is (str/includes? build-quick "buran-quick"))))))
+
 (def ^:private reflection-warning-files
   ["src/buran/date.clj"
    "src/buran/xml.clj"
