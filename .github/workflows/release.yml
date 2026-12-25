@@ -178,8 +178,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           ls -l dist
+          NOTES_FILE="release-notes/${VERSION}.md"
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" dist/*.tar.gz dist/*.jar --clobber
+          elif [ -f "${NOTES_FILE}" ]; then
+            gh release create "${TAG}" dist/*.tar.gz dist/*.jar --notes-file "${NOTES_FILE}" --verify-tag
           else
             gh release create "${TAG}" dist/*.tar.gz dist/*.jar --generate-notes --verify-tag
           fi

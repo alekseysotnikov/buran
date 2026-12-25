@@ -149,6 +149,22 @@
     (is (not (str/includes? release "native-image-community")))
     (is (not (str/includes? release "graalvm-community")))))
 
+(deftest release-notes-published-from-versioned-file
+  (let [version (:version (project-map))
+        notes-file (io/file "release-notes" (str version ".md"))
+        workflow (slurp (io/file ".github/workflows/release.yml"))]
+    (is (.exists notes-file))
+    (is (str/includes? workflow "--notes-file"))
+    (is (str/includes? workflow "release-notes/${VERSION}.md"))
+    (when (.exists notes-file)
+      (let [notes (slurp notes-file)]
+        (is (str/includes? notes (str "Buran " version)))
+        (is (str/includes? notes "ROME"))
+        (is (str/includes? notes "JDOM2"))
+        (is (str/includes? notes "PGO"))
+        (is (str/includes? notes "Feed behavior notes"))
+        (is (str/includes? notes "buran.data"))))))
+
 (deftest third-party-attribution-present
   (let [notices (slurp (io/file "THIRD_PARTY_NOTICES.md"))]
     (is (str/includes? notices "ROME 2.2.0"))
