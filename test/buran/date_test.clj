@@ -11,6 +11,14 @@
       (finally
         (TimeZone/setDefault previous)))))
 
+(defn- with-time-zone [zone-id f]
+  (let [previous (TimeZone/getDefault)]
+    (try
+      (TimeZone/setDefault (TimeZone/getTimeZone zone-id))
+      (f)
+      (finally
+        (TimeZone/setDefault previous)))))
+
 (use-fixtures :each with-utc)
 
 (deftest w3c-date-time-parsing
@@ -127,3 +135,109 @@
                (date/format-rfc822 d Locale/US)))
         (is (= "2005-07-19T17:00:42Z"
                (date/format-w3c-date-time d Locale/US)))))))
+
+(deftest explicit-time-zone-parse-ignores-jvm-default
+  (let [explicit-zone (TimeZone/getTimeZone "GMT+02:00")
+        opts          {:time-zone explicit-zone}
+        w3c-date      #inst "2005-07-19T00:00:00.000-00:00"
+        rfc822-date   #inst "1970-01-01T00:00:02.000-00:00"]
+    (doseq [default-zone ["UTC" "America/Los_Angeles" "Asia/Tokyo"]]
+      (with-time-zone
+        default-zone
+        (fn []
+          (is (= w3c-date
+                 (date/parse-date "2005-07-19" Locale/US opts)))
+          (is (= w3c-date
+                 (date/parse-w3c-date-time "2005-07-19" Locale/US opts)))
+          (is (= rfc822-date
+                 (date/parse-rfc822 "Thu, 01 Jan 1970 00:00:02 GMT"
+                                    Locale/US opts))))))))
+
+(deftest explicit-time-zone-format-ignores-jvm-default
+  (let [d     #inst "2005-07-19T17:00:42.000-00:00"
+        gmt   (TimeZone/getTimeZone "GMT")
+        plus2 (TimeZone/getTimeZone "GMT+02:00")]
+    (doseq [default-zone ["UTC" "America/Los_Angeles" "Asia/Tokyo"]]
+      (with-time-zone
+        default-zone
+        (fn []
+          (is (= "2005-07-19T17:00:42Z"
+                 (date/format-w3c-date-time d Locale/US {:time-zone gmt})))
+          (is (= "2005-07-19T19:00:42Z"
+                 (date/format-w3c-date-time d Locale/US {:time-zone plus2})))
+          (is (= "Tue, 19 Jul 2005 19:00:42 GMT"
+                 (date/format-rfc822 d Locale/US {:time-zone plus2})))
+          (testing "default wrappers keep GMT policy"
+            (is (= "2005-07-19T17:00:42Z"
+                   (date/format-w3c-date-time d Locale/US)))
+            (is (= "Tue, 19 Jul 2005 17:00:42 GMT"
+                   (date/format-rfc822 d Locale/US)))))))))
+
+(deftest explicit-parse-options-control-leniency-and-fallback
+  (let [zone    (TimeZone/getTimeZone "UTC")
+        lenient {:time-zone zone :lenient? true}
+        strict  {:time-zone zone :lenient? false}]
+    (testing "leniency is explicit"
+      (is (= #inst "2005-03-02T00:00:00.000-00:00"
+             (date/parse-date "2005-02-30" Locale/US lenient)))
+      (is (nil? (date/parse-date "2005-02-30" Locale/US strict)))
+      (is (nil? (date/parse-w3c-date-time "2005-02-30" Locale/US strict)))
+      (is (= #inst "2005-03-02T00:00:00.000-00:00"
+             (date/parse-date "2005-02-30" Locale/US))))
+    (testing "RFC822 fallback locale is explicit"
+      (is (= #inst "1970-01-01T00:00:02.000-00:00"
+             (date/parse-rfc822 "Thu, 01 Jan 1970 00:00:02 GMT"
+                                Locale/ITALIAN
+                                {:time-zone zone :fallback-locale Locale/US})))
+      (is (nil? (date/parse-rfc822 "Thu, 01 Jan 1970 00:00:02 GMT"
+                                   Locale/ITALIAN
+                                   {:time-zone zone :fallback-locale nil})))
+      (is (= #inst "1970-01-01T00:00:02.000-00:00"
+             (date/parse-rfc822 "Thu, 01 Jan 1970 00:00:02 GMT"
+                                Locale/ITALIAN
+                                {:time-zone zone}))))))
+
+(deftest format-parse-round-trip-in-fixed-time-zone
+  (let [zone     (TimeZone/getTimeZone "UTC")
+        opts     {:time-zone zone}
+        base     946684800
+        span     (* 20 365 24 60 60)
+        instants (doall
+                  (for [i (range 200)]
+                    (Date. (* 1000
+                              (+ base
+                                 (mod (* (inc i) 104729) span))))))]
+    (doseq [d instants]
+      (is (= d
+             (date/parse-date (date/format-w3c-date-time d Locale/US opts)
+                              Locale/US opts)))
+      (is (= d
+             (date/parse-date (date/format-rfc822 d Locale/US opts)
+                              Locale/US opts))))))
+
+(deftest explicit-options-reuse-thread-local-formatter
+  (let [pattern "yyyy-MM-dd'T'HH:mmz"
+        cached  (#'date/cached-formatter pattern Locale/US)]
+    (date/parse-date "2005-07-19" Locale/US
+                     {:time-zone (TimeZone/getTimeZone "GMT+02:00")
+                      :lenient? false})
+    (is (identical? cached (#'date/cached-formatter pattern Locale/US)))))
+
+(deftest nil-and-error-semantics-preserved
+  (let [zone (TimeZone/getTimeZone "UTC")
+        opts {:time-zone zone}]
+    (is (thrown? NullPointerException (date/parse-date nil Locale/US)))
+    (is (thrown? NullPointerException (date/parse-date nil Locale/US opts)))
+    (is (thrown? NullPointerException (date/parse-rfc822 nil Locale/US)))
+    (is (thrown? NullPointerException (date/parse-rfc822 nil Locale/US opts)))
+    (is (thrown? NullPointerException (date/parse-w3c-date-time nil Locale/US)))
+    (is (thrown? NullPointerException (date/parse-w3c-date-time nil Locale/US opts)))
+    (is (thrown? NullPointerException (date/format-rfc822 nil Locale/US)))
+    (is (thrown? NullPointerException (date/format-rfc822 nil Locale/US opts)))
+    (is (thrown? NullPointerException (date/format-w3c-date-time nil Locale/US)))
+    (is (thrown? NullPointerException (date/format-w3c-date-time nil Locale/US opts)))
+    (is (nil? (date/parse-date "not a date" Locale/US opts)))
+    (is (nil? (date/parse-rfc822 "not a date" Locale/US opts)))
+    (is (nil? (date/parse-w3c-date-time "not a date" Locale/US opts)))
+    (is (= (date/parse-date "2005-07-19" Locale/US)
+           (date/parse-date "2005-07-19" Locale/US {})))))
