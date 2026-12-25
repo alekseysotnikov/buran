@@ -2,13 +2,17 @@
   :description "Bidirectional, data-driven RSS/Atom feed consumer, producer and feeds aggregator"
   :url "https://github.com/alekseysotnikov/buran"
   :main buran.cli
+  :source-paths ["src" "src-jvm"]
   :license {:name "MIT License"
             :url  "https://opensource.org/licenses/MIT"}
   :dependencies [[org.clojure/clojure "1.8.0"]
                  [org.jdom/jdom2 "2.0.6.1"]]
   :plugins [[lein-cloverage "1.1.1"]]
-  :profiles {:uberjar {:aot :all}
-             :native  {:aot :all}
+  :profiles {:jvm     {:source-paths ^:replace ["src" "src-jvm"]}
+             :uberjar {:aot :all}
+             :native  {:source-paths ^:replace ["src" "src-native"]
+                       :target-path "target/native-build"
+                       :aot :all}
              :linters {:dependencies [[org.clojure/clojure "1.10.0"]
                                       [clj-kondo "2019.07.18-alpha-SNAPSHOT"]]
                        :plugins      [[lein-kibit "0.1.7"]

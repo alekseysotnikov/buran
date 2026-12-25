@@ -31,13 +31,12 @@ echo "Building buran ${VERSION} with ${NATIVE_IMAGE_VERSION}"
 lein with-profile +native compile
 CP="$(lein with-profile +native classpath)"
 
-mkdir -p target/classes target/native
-printf '%s' "$VERSION" > target/classes/buran-version.txt
+mkdir -p target/native-build/classes target/native
+printf '%s' "$VERSION" > target/native-build/classes/buran-version.txt
 
 NATIVE_IMAGE_ARGS=(
   --no-fallback
   --initialize-at-build-time
-    --initialize-at-run-time=buran.date__init,buran.format.atom__init,buran.format.common__init,buran.format.rss__init
   --enable-url-protocols=http,https
   -H:+AddAllCharsets
   -H:+ReportExceptionStackTraces

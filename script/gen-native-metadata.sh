@@ -32,8 +32,8 @@ fi
 
 lein with-profile +native compile
 CP="$(lein with-profile +native classpath)"
-mkdir -p target/classes
-printf '%s' "$VERSION" > target/classes/buran-version.txt
+mkdir -p target/native-build/classes
+printf '%s' "$VERSION" > target/native-build/classes/buran-version.txt
 
 java -cp "$CP" clojure.main script/native_corpus.clj \
   --repo-root "$ROOT_DIR" \

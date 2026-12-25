@@ -1,5 +1,6 @@
 (ns buran.startup-test
   (:require [clojure.edn :as edn]
+            [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer :all])
   (:import [java.io File]))
@@ -7,21 +8,68 @@
 (def ^:private format-implementation-namespaces
   ['buran.format.rss 'buran.format.atom 'buran.format.common 'buran.date])
 
+(def ^:private jvm-source-dir "src-jvm")
+(def ^:private native-source-dir "src-native")
+
+(defn- project-map
+  []
+  (let [[_ _ version & kvs] (read-string (slurp "project.clj"))]
+    (assoc (apply hash-map kvs) :version version)))
+
+(defn- canonical-path
+  [entry]
+  (.getCanonicalPath (File. ^String entry)))
+
+(defn- classpath-entries
+  []
+  (str/split (System/getProperty "java.class.path")
+             (re-pattern (java.util.regex.Pattern/quote
+                          (System/getProperty "path.separator")))))
+
+(defn- source-classpath
+  []
+  (let [root (System/getProperty "user.dir")
+        sep (System/getProperty "path.separator")
+        excluded #{(canonical-path (str root File/separator "target" File/separator "classes"))
+                   (canonical-path (str root File/separator "target" File/separator "native-build" File/separator "classes"))}]
+    (->> (classpath-entries)
+         (remove #(contains? excluded (canonical-path %)))
+         (str/join sep))))
+
+(defn- profile-source-classpath
+  [runtime-dir]
+  (let [root (System/getProperty "user.dir")
+        sep (System/getProperty "path.separator")
+        excluded #{(canonical-path (str root File/separator "target" File/separator "classes"))
+                   (canonical-path (str root File/separator "target" File/separator "native-build" File/separator "classes"))
+                   (canonical-path (str root File/separator jvm-source-dir))
+                   (canonical-path (str root File/separator native-source-dir))}]
+    (->> (classpath-entries)
+         (remove #(contains? excluded (canonical-path %)))
+         (cons (canonical-path (str root File/separator runtime-dir)))
+         (str/join sep))))
+
 (defn- run-clojure
-  ([expression] (run-clojure [] expression))
-  ([java-opts expression]
+  ([expression] (run-clojure [] (source-classpath) {} expression))
+  ([java-opts expression] (run-clojure java-opts (source-classpath) {} expression))
+  ([java-opts classpath expression] (run-clojure java-opts classpath {} expression))
+  ([java-opts classpath env expression]
    (let [java-bin (str (System/getProperty "java.home") File/separator "bin"
                        File/separator "java")
-         pb (doto (ProcessBuilder.
-                   (vec (concat [java-bin] java-opts
-                                ["-cp" (System/getProperty "java.class.path")
-                                 "clojure.main" "-e" expression])))
-              (.redirectErrorStream true))
-         process (.start pb)
-         output (slurp (.getInputStream process))
-         exit (.waitFor process)]
-     (is (zero? exit) (str "subprocess failed:\n" output))
-     (edn/read-string (str/trim output)))))
+         pb (ProcessBuilder.
+             (vec (concat [java-bin] java-opts
+                          ["-cp" classpath
+                           "clojure.main" "-e" expression])))
+         process-env (.environment pb)]
+     (.putAll ^java.util.Map process-env ^java.util.Map env)
+     (when-not (contains? env "BURAN_NATIVE_BUILD")
+       (.remove ^java.util.Map process-env "BURAN_NATIVE_BUILD"))
+     (.redirectErrorStream pb true)
+     (let [process (.start pb)
+           output (slurp (.getInputStream process))
+           exit (.waitFor process)]
+       (is (zero? exit) (str "subprocess failed:\n" output))
+       (edn/read-string (str/trim output))))))
 
 (defn- loaded-namespaces-expression
   []
@@ -30,15 +78,14 @@
 
 (deftest requiring-format-does-not-load-format-implementations
   (let [expression (str "(require 'buran.format) "
-                        "(let [snapshot (fn [] (mapv #(boolean (find-ns %)) '"
-                        format-implementation-namespaces ")) "
-                        "before (snapshot) "
-                        "_ (do (count buran.format/feed-type-detectors) "
+                        "(let [snapshot (fn [] " (loaded-namespaces-expression) ") "
+                        "      before (snapshot) "
+                        "      _ (do (count buran.format/feed-type-detectors) "
                         "      (count buran.format/feed-type-generators) "
                         "      (every? fn? (vals buran.format/feed-type-generators))) "
-                        "after (snapshot)] "
+                        "      after (snapshot)] "
                         "(prn {:before before :after after}))")
-        result (run-clojure expression)]
+        result (run-clojure [] (profile-source-classpath jvm-source-dir) expression)]
     (is (= {:before [false false false false]
             :after  [false false false false]}
            result))))
@@ -46,20 +93,76 @@
 (deftest cli-requiring-does-not-load-format-implementations
   (let [expression (str "(require 'buran.cli) "
                         "(prn " (loaded-namespaces-expression) ")")
-        result (run-clojure expression)]
+        result (run-clojure [] (profile-source-classpath jvm-source-dir) expression)]
     (is (= [false false false false] result))))
 
-(deftest buildtime-native-image-preloads-format-implementations
+(deftest ambient-native-selection-flags-do-not-affect-jvm-profile
   (let [expression (str "(require 'buran.format) "
                         "(prn " (loaded-namespaces-expression) ")")]
-    (is (= [true true true true]
+    (is (= [false false false false]
            (run-clojure ["-Dorg.graalvm.nativeimage.imagecode=buildtime"]
+                        (profile-source-classpath jvm-source-dir)
                         expression)))
     (is (= [false false false false]
-           (run-clojure ["-Dorg.graalvm.nativeimage.imagecode=runtime"]
-                        expression)))))
+           (run-clojure [] (profile-source-classpath jvm-source-dir)
+                        {"BURAN_NATIVE_BUILD" "true"} expression)))))
 
-(deftest native-profile-aot-covers-lazy-format-namespaces
+(deftest profile-source-path-separation
+  (let [project (project-map)
+        profiles (:profiles project)
+        root-paths (set (:source-paths project))
+        jvm-paths (set (get-in profiles [:jvm :source-paths]))
+        native-paths (set (get-in profiles [:native :source-paths]))]
+    (is (contains? root-paths "src"))
+    (is (contains? root-paths jvm-source-dir))
+    (is (not (contains? root-paths native-source-dir)))
+    (is (contains? jvm-paths "src"))
+    (is (contains? jvm-paths jvm-source-dir))
+    (is (not (contains? jvm-paths native-source-dir)))
+    (is (contains? native-paths "src"))
+    (is (contains? native-paths native-source-dir))
+    (is (not (contains? native-paths jvm-source-dir)))
+    (is (= "target/native-build" (get-in profiles [:native :target-path])))))
+
+(deftest jvm-profile-dispatches-through-lazy-wrappers
+  (let [expression (str "(require 'buran.format 'buran.format.rss 'buran.format.atom) "
+                        "(let [parser-dispatch @(ns-resolve 'buran.format 'parser-dispatch) "
+                        "      generators buran.format/feed-type-generators] "
+                        "  (prn {:rss-parser (identical? (get parser-dispatch :rss20) "
+                        "                               buran.format.rss/parse-rss20) "
+                        "        :rss-generator (identical? (get generators \"rss_2.0\") "
+                        "                                   buran.format.rss/generate-rss20) "
+                        "        :atom-generator (identical? (get generators \"atom_1.0\") "
+                        "                                    buran.format.atom/generate-atom10)}))")
+        result (run-clojure [] (profile-source-classpath jvm-source-dir) expression)]
+    (is (= {:rss-parser false
+            :rss-generator false
+            :atom-generator false}
+           result))))
+
+(deftest native-profile-preloads-format-implementations-without-ambient-flags
+  (let [expression (str "(require 'buran.format) "
+                        "(prn " (loaded-namespaces-expression) ")")
+        result (run-clojure [] (profile-source-classpath native-source-dir) expression)]
+    (is (= [true true true true] result))))
+
+(deftest native-profile-dispatches-through-direct-vars
+  (let [expression (str "(require 'buran.format 'buran.format.rss 'buran.format.atom) "
+                        "(let [parser-dispatch @(ns-resolve 'buran.format 'parser-dispatch) "
+                        "      generators buran.format/feed-type-generators] "
+                        "  (prn {:rss-parser (identical? (get parser-dispatch :rss20) "
+                        "                               buran.format.rss/parse-rss20) "
+                        "        :rss-generator (identical? (get generators \"rss_2.0\") "
+                        "                                   buran.format.rss/generate-rss20) "
+                        "        :atom-generator (identical? (get generators \"atom_1.0\") "
+                        "                                    buran.format.atom/generate-atom10)}))")
+        result (run-clojure [] (profile-source-classpath native-source-dir) expression)]
+    (is (= {:rss-parser true
+            :rss-generator true
+            :atom-generator true}
+           result))))
+
+(deftest native-profile-aot-covers-format-namespaces
   (let [[_ _ _ & kvs] (read-string (slurp "project.clj"))
         native-aot (get-in (apply hash-map kvs) [:profiles :native :aot])]
     (is (or (= :all native-aot)
@@ -67,6 +170,45 @@
                     ['buran.cli 'buran.core 'buran.data 'buran.date 'buran.format
                      'buran.format.atom 'buran.format.common 'buran.format.rss
                      'buran.output 'buran.xml])))))
+
+(deftest native-build-scripts-use-separated-profile-target
+  (let [build-native (slurp (io/file "script/build-native.sh"))
+        metadata (slurp (io/file "script/gen-native-metadata.sh"))]
+    (is (not (str/includes? build-native "BURAN_NATIVE_BUILD")))
+    (is (not (str/includes? build-native "rm -rf target/classes")))
+    (is (not (str/includes? build-native "Restore JVM-mode AOT classes")))
+    (is (str/includes? build-native "lein with-profile +native compile"))
+    (is (str/includes? build-native "target/native-build/classes"))
+    (is (str/includes? metadata "target/native-build/classes"))
+    (is (not (str/includes? metadata "mkdir -p target/classes")))))
+
+(def ^:private reflection-warning-files
+  ["src/buran/date.clj"
+   "src/buran/xml.clj"
+   "src/buran/format/atom.clj"
+   "src/buran/format/common.clj"
+   "src/buran/format/rss.clj"])
+
+(defn- reflection-warning-probe-expression
+  []
+  (str "(require '[clojure.edn :as edn] '[clojure.string :as str]) "
+       "(mapv (fn [path] "
+       "        (let [f (java.io.File/createTempFile \"buran-warn\" \".clj\")] "
+       "          (try "
+       "            (spit f (str (slurp path) \"\\n(prn *warn-on-reflection*)\\n\")) "
+       "            (let [out (with-out-str (load-file (.getAbsolutePath f)))] "
+       "              (edn/read-string (str/trim out))) "
+       "            (finally (.delete f))))) "
+       (pr-str reflection-warning-files) ")"))
+
+(deftest reflection-warnings-enabled-on-jvm
+  (is (= [true true true true true]
+         (run-clojure (reflection-warning-probe-expression)))))
+
+(deftest reflection-warnings-guarded-during-native-image-init
+  (is (= [false false false false false]
+         (run-clojure ["-Dorg.graalvm.nativeimage.imagecode=buildtime"]
+                      (reflection-warning-probe-expression)))))
 
 (deftest format-loads-implementations-on-demand
   (let [expression (str "(require 'buran.format 'buran.xml) "
@@ -79,7 +221,7 @@
                         "      after-atom (mapv #(boolean (find-ns %)) '"
                         format-implementation-namespaces ")] "
                         "(prn {:after-rss after-rss :after-atom after-atom}))")
-        result (run-clojure expression)]
+        result (run-clojure [] (profile-source-classpath jvm-source-dir) expression)]
     (is (= {:after-rss  [true false true true]
             :after-atom [true true true true]}
            result))))
