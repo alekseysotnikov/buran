@@ -101,3 +101,85 @@
                                    {:rel "alternate" :href "https://example.com/alt"}])))
     (is (nil? (data/legacy-atom-link [{:rel "self" :href "https://example.com/self"}])))
     (is (nil? (data/legacy-atom-link nil)))))
+
+(def ^:private text-samples
+  ["alpha" "beta & gamma" "x < y > z" "line1\nline2"
+   "cdata <raw> & ]]>" " padded "])
+
+(def ^:private comment-samples
+  [" note " "cdata-ish <&>" "multi\nline" "comment"])
+
+(defn- random-choice [^java.util.Random r xs]
+  (nth xs (.nextInt r (count xs))))
+
+(defn- random-attrs [^java.util.Random r prefixes]
+  (let [prefix-choices (conj (vec prefixes) nil)
+        attr-count     (.nextInt r 4)]
+    (into {}
+          (for [i (range attr-count)]
+            (let [prefix (random-choice r prefix-choices)
+                  local  (str "attr" i)
+                  k      (if prefix
+                           (keyword prefix local)
+                           (keyword local))]
+              [k (random-choice r ["v1" "a&b" "123" "true" "x < y"])])))))
+
+(defn- random-element
+  ([^java.util.Random r prefixes depth]
+   (random-element r prefixes depth {}))
+  ([^java.util.Random r prefixes depth base-attrs]
+   (let [prefix-choice (conj (vec prefixes) nil)
+         prefix        (random-choice r prefix-choice)
+         local-name    (random-choice r ["item" "entry" "node"])
+         tag           (if prefix
+                         (keyword prefix local-name)
+                         (keyword local-name))
+         attrs         (merge base-attrs (random-attrs r prefixes))
+         child-count   (.nextInt r 4)
+         children      (vec
+                        (for [_ (range child-count)]
+                          (let [kind (.nextInt r 3)]
+                            (cond
+                              (= kind 0) (random-choice r text-samples)
+                              (= kind 1) [:!-- (random-choice r comment-samples)]
+                              (pos? depth) (random-element r prefixes (dec depth))
+                              :else (random-choice r text-samples)))))]
+     (into [tag attrs] children))))
+
+(defn- random-markup-form [^java.util.Random r]
+  (let [decls (into {}
+                    (remove nil?
+                            [(when (.nextBoolean r) ["foo" "urn:foo"])
+                             (when (.nextBoolean r) ["bar" "urn:bar"])]))
+        prefixes (vec (remove #(= "" %) (keys decls)))
+        decl-attrs (into {}
+                         (map (fn [[prefix uri]]
+                                [(if (empty? prefix)
+                                   :xmlns
+                                   (keyword "xmlns" prefix))
+                                 uri]))
+                         decls)]
+    [prefixes decl-attrs]))
+
+(defn- generated-markup-cases []
+  (for [seed (range 200)]
+    (let [r (java.util.Random. (long seed))
+          [prefixes decl-attrs] (random-markup-form r)]
+      [(random-element r prefixes 2 decl-attrs)])))
+
+(deftest foreign-markup-property-round-trips
+  (doseq [[i forms] (map-indexed vector (generated-markup-cases))]
+    (let [elems  (data/foreign-markup->jdom2 forms)
+          hiccup (data/foreign-markup->hiccup elems)
+          elems2 (data/foreign-markup->jdom2 hiccup)]
+      (is (= forms hiccup) (str "case " i " Hiccup->JDOM->Hiccup"))
+      (is (= hiccup (data/foreign-markup->hiccup elems2))
+          (str "case " i " second round-trip")))))
+
+(deftest foreign-markup-cdata-round-trip
+  (let [elem (Element. "p")]
+    (.addContent elem (org.jdom2.CDATA. "<raw> & text"))
+    (let [forms  (data/foreign-markup->hiccup [elem])
+          elems  (data/foreign-markup->jdom2 forms)]
+      (is (= [[:p {} "<raw> & text"]] forms))
+      (is (= forms (data/foreign-markup->hiccup elems))))))

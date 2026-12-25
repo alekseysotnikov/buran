@@ -8,6 +8,9 @@
     buran.date
     buran.xml
     buran.output
+    buran.format.jdom
+    buran.format.model
+    buran.format.modules
     buran.format.common
     buran.format.rss
     buran.format.atom

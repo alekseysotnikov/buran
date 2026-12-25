@@ -6,7 +6,8 @@
   (:import [java.io File]))
 
 (def ^:private format-implementation-namespaces
-  ['buran.format.rss 'buran.format.atom 'buran.format.common 'buran.date])
+  '[buran.format.rss buran.format.atom buran.format.common buran.date
+    buran.format.jdom buran.format.model buran.format.modules])
 
 (def ^:private jvm-source-dir "src-jvm")
 (def ^:private native-source-dir "src-native")
@@ -86,24 +87,24 @@
                         "      after (snapshot)] "
                         "(prn {:before before :after after}))")
         result (run-clojure [] (profile-source-classpath jvm-source-dir) expression)]
-    (is (= {:before [false false false false]
-            :after  [false false false false]}
+    (is (= {:before [false false false false false false false]
+            :after  [false false false false false false false]}
            result))))
 
 (deftest cli-requiring-does-not-load-format-implementations
   (let [expression (str "(require 'buran.cli) "
                         "(prn " (loaded-namespaces-expression) ")")
         result (run-clojure [] (profile-source-classpath jvm-source-dir) expression)]
-    (is (= [false false false false] result))))
+    (is (= [false false false false false false false] result))))
 
 (deftest ambient-native-selection-flags-do-not-affect-jvm-profile
   (let [expression (str "(require 'buran.format) "
                         "(prn " (loaded-namespaces-expression) ")")]
-    (is (= [false false false false]
+    (is (= [false false false false false false false]
            (run-clojure ["-Dorg.graalvm.nativeimage.imagecode=buildtime"]
                         (profile-source-classpath jvm-source-dir)
                         expression)))
-    (is (= [false false false false]
+    (is (= [false false false false false false false]
            (run-clojure [] (profile-source-classpath jvm-source-dir)
                         {"BURAN_NATIVE_BUILD" "true"} expression)))))
 
@@ -144,7 +145,7 @@
   (let [expression (str "(require 'buran.format) "
                         "(prn " (loaded-namespaces-expression) ")")
         result (run-clojure [] (profile-source-classpath native-source-dir) expression)]
-    (is (= [true true true true] result))))
+    (is (= [true true true true true true true] result))))
 
 (deftest native-profile-dispatches-through-direct-vars
   (let [expression (str "(require 'buran.format 'buran.format.rss 'buran.format.atom) "
@@ -185,6 +186,9 @@
 (def ^:private reflection-warning-files
   ["src/buran/date.clj"
    "src/buran/xml.clj"
+   "src/buran/format/jdom.clj"
+   "src/buran/format/model.clj"
+   "src/buran/format/modules.clj"
    "src/buran/format/atom.clj"
    "src/buran/format/common.clj"
    "src/buran/format/rss.clj"])
@@ -202,11 +206,11 @@
        (pr-str reflection-warning-files) ")"))
 
 (deftest reflection-warnings-enabled-on-jvm
-  (is (= [true true true true true]
+  (is (= [true true true true true true true true]
          (run-clojure (reflection-warning-probe-expression)))))
 
 (deftest reflection-warnings-guarded-during-native-image-init
-  (is (= [false false false false false]
+  (is (= [false false false false false false false false]
          (run-clojure ["-Dorg.graalvm.nativeimage.imagecode=buildtime"]
                       (reflection-warning-probe-expression)))))
 
@@ -222,6 +226,6 @@
                         format-implementation-namespaces ")] "
                         "(prn {:after-rss after-rss :after-atom after-atom}))")
         result (run-clojure [] (profile-source-classpath jvm-source-dir) expression)]
-    (is (= {:after-rss  [true false true true]
-            :after-atom [true true true true]}
+    (is (= {:after-rss  [true false true true true true true]
+            :after-atom [true true true true true true true]}
            result))))

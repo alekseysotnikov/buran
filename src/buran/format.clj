@@ -3,8 +3,7 @@
 ;; See THIRD_PARTY_NOTICES.md for the notice and license text.
 (ns buran.format
   "Native feed format dispatch and shared parse/generate error contract."
-  (:require [buran.data :as data]
-            [buran.format.runtime :as runtime]
+  (:require [buran.format.runtime :as runtime]
             [buran.output :as output]
             [clojure.string :as str])
   (:import [java.util Locale]
@@ -203,7 +202,7 @@
 
 (defn- invalid-hiccup?
   [throwable]
-  (typed-error? throwable ::data/invalid-hiccup))
+  (typed-error? throwable :buran.data/invalid-hiccup))
 
 (defn parse
   "Parse a JDOM2 Document into a Buran feed map.
