@@ -3,9 +3,6 @@
   Not part of the public API."
   (:import [org.jdom2 Content Document ProcessingInstruction]))
 
-(when-not (System/getProperty "org.graalvm.nativeimage.imagecode")
-  (set! *warn-on-reflection* true))
-
 (defn parse-int
   "Parse trimmed string as Integer, returning nil on nil or invalid input."
   [^String s]

@@ -142,34 +142,11 @@
 ;; ---------------------------------------------------------------------------
 ;; Parser and generator dispatch
 
-(defn- unimplemented-parser
-  [parser-id]
-  (fn [_document _locale]
-    (throw (UnsupportedOperationException.
-            (str "Parser not implemented for " (name parser-id))))))
-
 ;; Format implementations are selected by the active build profile's
 ;; buran.format.runtime namespace: lazy on the JVM, direct and preloaded in native
 ;; images. Parser functions take the parsed JDOM2 Document and Locale and return
-;; a Buran feed map. RSS tasks and Atom tasks replace these explicit entries.
+;; a Buran feed map.
 (def ^:private parser-dispatch runtime/parser-dispatch)
-
-(defn- placeholder-rss-generator
-  [feed-type]
-  (fn [feed]
-    ;; Keep the native Buran->wire conversion in the error path until the RSS
-    ;; generator task replaces this placeholder.
-    ((runtime/generator-fn 'buran.format.common 'buran->wire) feed)
-    (throw (UnsupportedOperationException.
-            (str "Generator not implemented for " feed-type)))))
-
-(defn- placeholder-atom-generator
-  [feed-type]
-  (fn [feed]
-    ;; Atom placeholders remain isolated here until buran-wh5.7.
-    ((runtime/generator-fn 'buran.format.common 'buran->synd) feed)
-    (throw (UnsupportedOperationException.
-            (str "Generator not implemented for " feed-type)))))
 
 ;; Explicit feed-type -> generator map for all ten ROME feed types. Each
 ;; generator takes a Buran feed map and returns a JDOM2 Document.

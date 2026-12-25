@@ -6,9 +6,6 @@
   (:require [buran.format.jdom :as jdom]
             [clojure.string :as str]))
 
-(when-not (System/getProperty "org.graalvm.nativeimage.imagecode")
-  (set! *warn-on-reflection* true))
-
 (def dc-uri "http://purl.org/dc/elements/1.1/")
 (def sy-uri "http://purl.org/rss/1.0/modules/syndication/")
 

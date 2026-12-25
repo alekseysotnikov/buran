@@ -10,8 +10,6 @@
            [org.jdom2 Content DocType Document Element EntityRef Namespace Text]
            [org.jdom2.output XMLOutputter]))
 
-(set! *warn-on-reflection* true)
-
 (def ^:private rdf-uri "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
 (def ^:private rss09-uri "http://my.netscape.com/rdf/simple/0.9/")
 (def ^:private rss10-uri "http://purl.org/rss/1.0/")

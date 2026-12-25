@@ -7,9 +7,6 @@
             [buran.format.model :as model]
             [buran.format.modules :as modules]))
 
-(when-not (System/getProperty "org.graalvm.nativeimage.imagecode")
-  (set! *warn-on-reflection* true))
-
 (def dc-uri model/dc-uri)
 (def sy-uri model/sy-uri)
 

@@ -14,8 +14,6 @@
            [org.jdom2.input SAXBuilder]
            [org.jdom2.output XMLOutputter]))
 
-(set! *warn-on-reflection* true)
-
 (def ^:private atom03-uri "http://purl.org/atom/ns#")
 (def ^:private ^Namespace atom03-ns (Namespace/getNamespace atom03-uri))
 (def ^:private ^Namespace no-ns Namespace/NO_NAMESPACE)

@@ -199,12 +199,14 @@
 (def ^:private reflection-warning-files
   ["src/buran/date.clj"
    "src/buran/xml.clj"
+   "src/buran/xml/config.clj"
    "src/buran/format/jdom.clj"
    "src/buran/format/model.clj"
    "src/buran/format/modules.clj"
    "src/buran/format/atom.clj"
    "src/buran/format/common.clj"
-   "src/buran/format/rss.clj"])
+   "src/buran/format/rss.clj"
+   "src/buran/format/primitives.clj"])
 
 (defn- reflection-warning-probe-expression
   []
@@ -218,14 +220,23 @@
        "            (finally (.delete f))))) "
        (pr-str reflection-warning-files) ")"))
 
-(deftest reflection-warnings-enabled-on-jvm
-  (is (= [true true true true true true true true]
-         (run-clojure (reflection-warning-probe-expression)))))
+(deftest reflection-warning-policy-is-centralized-build-configuration
+  (let [project (project-map)]
+    (is (true? (get-in project [:global-vars '*warn-on-reflection*])))
+    (doseq [path reflection-warning-files]
+      (let [source (slurp (io/file path))]
+        (is (not (str/includes? source "org.graalvm.nativeimage.imagecode"))
+            (str path " must not contain a per-namespace native-image check"))
+        (is (not (str/includes? source "*warn-on-reflection*"))
+            (str path " must not toggle reflection warnings at runtime"))))))
 
-(deftest reflection-warnings-guarded-during-native-image-init
-  (is (= [false false false false false false false false]
-         (run-clojure ["-Dorg.graalvm.nativeimage.imagecode=buildtime"]
-                      (reflection-warning-probe-expression)))))
+(deftest namespace-loading-does-not-toggle-reflection-warnings
+  (let [expected (vec (repeat (count reflection-warning-files) false))]
+    (is (= expected
+           (run-clojure (reflection-warning-probe-expression))))
+    (is (= expected
+           (run-clojure ["-Dorg.graalvm.nativeimage.imagecode=buildtime"]
+                        (reflection-warning-probe-expression))))))
 
 (deftest format-loads-implementations-on-demand
   (let [expression (str "(require 'buran.format 'buran.xml) "

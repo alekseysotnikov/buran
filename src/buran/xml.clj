@@ -18,8 +18,6 @@
             SAXParseException XMLReader]
            [org.xml.sax.helpers XMLFilterImpl]))
 
-(set! *warn-on-reflection* true)
-
 ;; Charset detection (ported from ROME XmlReader)
 
 (def ^:private buffer-size 4096)

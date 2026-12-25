@@ -9,9 +9,6 @@
   (:import [java.util Locale]
            [org.jdom2 Element Namespace]))
 
-(when-not (System/getProperty "org.graalvm.nativeimage.imagecode")
-  (set! *warn-on-reflection* true))
-
 (def ^:private dc-uri model/dc-uri)
 (def ^:private sy-uri model/sy-uri)
 (def ^:private rdf-uri "http://www.w3.org/1999/02/22-rdf-syntax-ns#")

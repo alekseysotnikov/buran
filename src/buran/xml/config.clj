@@ -5,9 +5,6 @@
   (:import [java.net URL]
            [java.util Properties WeakHashMap]))
 
-(when-not (System/getProperty "org.graalvm.nativeimage.imagecode")
-  (set! *warn-on-reflection* true))
-
 (def max-namespaces-property "xml.namespaces.max")
 (def ^:private default-max-namespaces 100)
 (def ^:private max-namespaces-resource "rome.properties")

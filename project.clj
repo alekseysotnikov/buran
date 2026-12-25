@@ -2,6 +2,7 @@
   :description "Bidirectional, data-driven RSS/Atom feed consumer, producer and feeds aggregator"
   :url "https://github.com/alekseysotnikov/buran"
   :main buran.cli
+  :global-vars {*warn-on-reflection* true}
   :source-paths ["src" "src-jvm"]
   :license {:name "MIT License"
             :url  "https://opensource.org/licenses/MIT"}

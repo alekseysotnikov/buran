@@ -389,3 +389,10 @@
                         (jdom/generate-foreign-markup target extracted)))
         (is (= 1 (count (.getChildren target))))
         (is (identical? target (.getParent ^Element (first extracted))))))))
+
+(deftest private-format-placeholders-removed
+  (doseq [sym '[unimplemented-parser
+                placeholder-rss-generator
+                placeholder-atom-generator]]
+    (is (not (contains? (ns-interns 'buran.format) sym))
+        (str "unused private placeholder remains: buran.format/" sym))))

@@ -7,8 +7,6 @@
   (:import [java.text ParsePosition SimpleDateFormat]
            [java.util Date Locale TimeZone]))
 
-(set! *warn-on-reflection* true)
-
 (def ^:private rfc822-format-pattern "EEE, dd MMM yyyy HH:mm:ss 'GMT'")
 (def ^:private w3c-format-pattern "yyyy-MM-dd'T'HH:mm:ss'Z'")
 (def ^:private ^TimeZone gmt-time-zone (TimeZone/getTimeZone "GMT"))

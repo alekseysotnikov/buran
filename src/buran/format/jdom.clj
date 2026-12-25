@@ -6,9 +6,6 @@
   (:import [java.util Locale]
            [org.jdom2 Attribute Comment Element Namespace Parent Text]))
 
-(when-not (System/getProperty "org.graalvm.nativeimage.imagecode")
-  (set! *warn-on-reflection* true))
-
 (def ^:private xml-namespace-uri "http://www.w3.org/XML/1998/namespace")
 
 (defn- invalid-hiccup
