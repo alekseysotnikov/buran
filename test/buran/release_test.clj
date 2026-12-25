@@ -1,5 +1,6 @@
 (ns buran.release-test
   (:require [clojure.java.io :as io]
+            [clojure.java.shell :as sh]
             [clojure.string :as str]
             [clojure.test :refer :all]))
 
@@ -11,6 +12,25 @@
   (set (map (fn [[artifact version]]
               [(str artifact) version])
             dependencies)))
+
+(defn- delete-tree [file]
+  (doseq [entry (reverse (file-seq file))]
+    (.delete entry)))
+
+(defn- generate-pom []
+  (let [dir (java.io.File/createTempFile "buran-pom-" "")]
+    (.delete dir)
+    (.mkdirs dir)
+    (try
+      (io/copy (io/file "project.clj") (io/file dir "project.clj"))
+      (let [{:keys [exit out err]} (sh/sh "lein" "pom" :dir (.getPath dir))]
+        (when-not (zero? exit)
+          (throw (ex-info "lein pom failed" {:exit exit :out out :err err})))
+        (slurp (io/file dir "pom.xml")))
+      (finally
+        (delete-tree dir)))))
+
+(def ^:private pom-content (delay (generate-pom)))
 
 (deftest final-runtime-dependencies-only
   (let [project (project-map)]
@@ -49,7 +69,7 @@
     (is (re-find #"clojure/core\.clj" metadata))))
 
 (deftest pom-matches-final-dependencies
-  (let [pom (slurp (io/file "pom.xml"))]
+  (let [pom @pom-content]
     (is (not (re-find #"(?i)rometools|rome\.properties|slf4j" pom)))
     (is (re-find #"(?s)<artifactId>clojure</artifactId>\s*<version>1\.8\.0</version>" pom))
     (is (re-find #"(?s)<artifactId>jdom2</artifactId>\s*<version>2\.0\.6\.1</version>" pom))))
@@ -61,7 +81,7 @@
 
 (deftest version-is-0-3-0-everywhere
   (let [project (project-map)
-        pom     (slurp (io/file "pom.xml"))
+        pom     @pom-content
         readme  (slurp (io/file "README.md"))]
     (is (= "0.3.0" (:version project)))
     (is (re-find #"(?s)<version>0\.3\.0</version>" pom))
