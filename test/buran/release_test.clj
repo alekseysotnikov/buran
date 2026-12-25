@@ -100,6 +100,14 @@
     (is (str/includes? readme "JceKeyStore.engineLoad"))
     (is (str/includes? readme "no CLI-controlled input path"))))
 
+(deftest readme-documents-native-heap-decision
+  (let [readme (slurp (io/file "README.md"))]
+    (is (str/includes? readme "### Native heap configuration"))
+    (is (str/includes? readme "80% of physical RAM"))
+    (is (str/includes? readme "225.6-257.0 MiB"))
+    (is (str/includes? readme "297 MiB"))
+    (is (str/includes? readme "default is retained"))))
+
 (deftest third-party-attribution-present
   (let [notices (slurp (io/file "THIRD_PARTY_NOTICES.md"))]
     (is (str/includes? notices "ROME 2.2.0"))

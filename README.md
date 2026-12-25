@@ -382,6 +382,12 @@ script/gen-native-metadata.sh   # regenerates reachability metadata
 
 GraalVM's native-image security report says **"Binary includes Java deserialization."** Build-report and analysis call-tree tracing show this reachability comes from the JDK HTTPS trust-store initialization path: `sun.security.ssl.SSLContextImpl$DefaultManagersHolder` initializes `TrustStoreManager`, which calls `KeyStore.load` and `JceKeyStore.engineLoad`, which constructs `java.io.ObjectInputStream`. Buran's own source has no serialization API calls, and feed bytes, URLs, headers, files, and CLI arguments never reach `ObjectInputStream.readObject`. The deserialization warning is therefore accepted for the enabled JDK HTTPS support: there is no CLI-controlled input path to Java deserialization.
 
+### Native heap configuration
+
+Buran keeps the GraalVM default maximum heap: 80% of physical RAM (`-R:MaximumHeapSizePercent=80`). `script/build-native.sh` does not set an explicit `-R:MaximumHeapSizePercent` or `-R:MaxHeapSize`; this heap value is an upper bound and does not preallocate memory.
+
+On a macOS arm64 host with 8 GiB RAM and GraalVM 25.0.1, `/usr/bin/time -l` measured these native peak RSS values across three runs: `--version` 10.2-10.8 MiB, `--help` 8.7-8.9 MiB, `consume nasa --full` 32.1-32.4 MiB, `consume stackoverflow --full` 26.4-26.9 MiB, synthetic 1 MB atom/rss `consume --full` 85.4-94.0 MiB, synthetic 10 MB atom/rss `consume --full` 225.6-257.0 MiB, `convert` atom-10mb to compact RSS 257.5-297.2 MiB, and `produce` nasa/stackoverflow compact 20.5-26.0 MiB. The largest observed peak (297 MiB) is far below the 6.4 GiB default cap (80% of 8 GiB). An explicit fixed cap would be host-dependent and a lower limit would risk OOM on large feeds, so the default is retained.
+
 ## Feed behavior notes
 
 Buran's public feed data structure and `buran.core` signatures are unchanged, with these behavior and migration notes:
