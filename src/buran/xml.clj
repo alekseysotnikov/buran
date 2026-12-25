@@ -5,11 +5,11 @@
   "Internal XML runtime around JDOM2.
   Charset detection and XML healing behavior are ported from ROME 2.2.0
   (XmlReader, XmlFixerReader, and SAXBuilderFactory)."
-  (:require [clojure.string :as str])
+  (:require [buran.xml.config :as xml-config]
+            [clojure.string :as str])
   (:import [java.io BufferedInputStream ByteArrayInputStream File FileReader
             IOException InputStream InputStreamReader Reader StringReader]
-           [java.net URL]
-           [java.util HashSet Locale Properties]
+           [java.util HashSet Locale]
            [javax.xml.parsers ParserConfigurationException SAXParserFactory]
            [org.jdom2 Document JDOMException]
            [org.jdom2.input DOMBuilder JDOMParseException SAXBuilder]
@@ -570,38 +570,6 @@
 
 ;; JDOM2 SAXBuilder setup, security, and namespace limit
 
-(def ^:private default-max-namespaces 100)
-(def ^:private max-namespaces-property "xml.namespaces.max")
-(def ^:private max-namespaces-resource "rome.properties")
-
-(defn- ^Properties read-classpath-properties [^URL url]
-  (let [properties (Properties.)]
-    (with-open [stream (.openStream url)]
-      (.load properties stream))
-    properties))
-
-(defn- configured-max-namespaces []
-  (let [loader    (or (.getContextClassLoader (Thread/currentThread))
-                      (.getClassLoader clojure.lang.RT))
-        resources (enumeration-seq (.getResources ^ClassLoader loader
-                                                  max-namespaces-resource))]
-    (loop [urls  resources
-           value nil]
-      (if-let [url (first urls)]
-        (let [properties (read-classpath-properties url)
-              property   (.getProperty properties max-namespaces-property)]
-          (recur (next urls) (if property property value)))
-        (if (nil? value)
-          default-max-namespaces
-          (let [trimmed (.trim ^String value)]
-            (try
-              (Integer/parseInt trimmed)
-              (catch NumberFormatException e
-                (throw (IllegalStateException.
-                        (str "Invalid value '" trimmed "' for " max-namespaces-property
-                             " in rome.properties, an integer is required")
-                        e))))))))))
-
 (defn- namespace-limiting-filter [^XMLReader parent max]
   (let [declared (HashSet.)
         locator  (atom nil)
@@ -628,7 +596,7 @@
                                                     "the limit with the property '%s' in a rome.properties file on "
                                                     "the classpath (a negative value disables it). The limit is "
                                                     "configured globally and applied to each feed separately.")
-                                               max max-namespaces-property)]
+                                               max xml-config/max-namespaces-property)]
                            (throw (SAXParseException. message loc))))
                        (proxy-call-with-super
                         (fn [] (. ^XMLFilterImpl this startPrefixMapping
@@ -656,9 +624,9 @@
     (isValidating [_]
       false)))
 
-(defn- secure-sax-builder [allow-doctypes]
+(defn- secure-sax-builder [allow-doctypes max-namespaces]
   (let [builder (SAXBuilder. ^XMLReaderJDOMFactory
-                 (secure-reader-factory (configured-max-namespaces)))]
+                 (secure-reader-factory max-namespaces))]
     (.setEntityResolver builder
                         (reify EntityResolver
                           (resolveEntity [_ public-id system-id]
@@ -670,6 +638,12 @@
     (.setFeature builder "http://apache.org/xml/features/disallow-doctype-decl" (not allow-doctypes))
     (.setExpandEntities builder false)
     builder))
+
+(defn- sax-builder [allow-doctypes max-namespaces]
+  (secure-sax-builder (boolean allow-doctypes)
+                      (if (some? max-namespaces)
+                        max-namespaces
+                        (xml-config/configured-max-namespaces))))
 
 ;; Error wrapping and input normalization
 
@@ -733,10 +707,12 @@
   Options:
     :xml-healer-on - default true; applies to String, File, Reader, InputStream
     :allow-doctypes - default false
-    :validate - accepted for ROME behavior parity; currently a no-op"
+    :validate - accepted for ROME behavior parity; currently a no-op
+    :max-namespaces - optional namespace limit; negative disables
+                      (default from rome.properties, or 100)"
   ([source]
    (parse source {}))
-  ([source {:keys [xml-healer-on allow-doctypes]
+  ([source {:keys [xml-healer-on allow-doctypes max-namespaces]
             :or   {xml-healer-on true
                    allow-doctypes false}}]
    (let [heal? (boolean xml-healer-on)]
@@ -748,32 +724,32 @@
        (parse-w3c-dom source)
 
        (string? source)
-       (parse-reader (secure-sax-builder (boolean allow-doctypes))
+       (parse-reader (sax-builder allow-doctypes max-namespaces)
                      ^String source
                      heal?)
 
        (instance? File source)
        (let [reader (FileReader. ^File source)]
          (try
-           (parse-reader (secure-sax-builder (boolean allow-doctypes))
+           (parse-reader (sax-builder allow-doctypes max-namespaces)
                          reader
                          heal?)
            (finally
              (.close reader))))
 
        (instance? Reader source)
-       (parse-reader (secure-sax-builder (boolean allow-doctypes))
+       (parse-reader (sax-builder allow-doctypes max-namespaces)
                      ^Reader source
                      heal?)
 
        (instance? InputStream source)
        (let [reader (input-stream-reader ^InputStream source)]
-         (parse-reader (secure-sax-builder (boolean allow-doctypes))
+         (parse-reader (sax-builder allow-doctypes max-namespaces)
                        reader
                        heal?))
 
        (instance? InputSource source)
-       (parse-input-source (secure-sax-builder (boolean allow-doctypes))
+       (parse-input-source (sax-builder allow-doctypes max-namespaces)
                            ^InputSource source)
 
        :else

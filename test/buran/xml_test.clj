@@ -260,6 +260,63 @@
          (is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 5))
                                         "title")))))))
 
+(deftest namespace-limit-explicit-option
+  (testing "max-1, max, and max+1 boundaries"
+    (is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 2)
+                                              {:max-namespaces 3})
+                                   "title")))
+    (is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 3)
+                                              {:max-namespaces 3})
+                                   "title")))
+    (let [msg (thrown-message #(xml/parse (atom-feed-with-namespaces 4)
+                                          {:max-namespaces 3}))]
+      (is (str/includes? msg
+                         "Invalid XML: Error on line 1: Document declares more than 3 distinct namespaces."))))
+  (testing "negative max-namespaces disables the limit"
+    (is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 150)
+                                              {:max-namespaces -1})
+                                   "title"))))
+  (testing "explicit option overrides classpath rome.properties"
+    (with-rome-properties ["xml.namespaces.max=1"]
+      #(is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 5)
+                                                 {:max-namespaces 5})
+                                      "title"))))
+    (with-rome-properties ["xml.namespaces.max=100"]
+      (fn []
+        (is (str/includes?
+             (thrown-message #(xml/parse (atom-feed-with-namespaces 2)
+                                         {:max-namespaces 1}))
+             "Document declares more than 1 distinct namespaces.")))))
+  (testing "explicit option bypasses malformed classpath configuration"
+    (with-rome-properties ["xml.namespaces.max=not-a-number"]
+      #(is (= "Feed" (root-child-text (xml/parse (atom-feed-with-namespaces 1)
+                                                 {:max-namespaces 5})
+                                      "title"))))))
+
+(deftest namespace-limit-property
+  (let [rng      (java.util.Random. 424242)
+        prefixes ["p" "q" "r"]
+        uris     ["urn:example:a" "urn:example:b" "urn:example:c"]]
+    (dotimes [_ 100]
+      (let [decl-count (.nextInt rng 8)
+            declarations (vec (repeatedly decl-count
+                                          #(let [prefix (nth prefixes (.nextInt rng (count prefixes)))
+                                                 uri    (nth uris (.nextInt rng (count uris)))]
+                                             [prefix uri])))
+            distinct     (count (set declarations))
+            max          (dec (.nextInt rng 7))
+            feed         (str "<?xml version=\"1.0\"?><feed><title>Feed</title>"
+                              (apply str (for [[prefix uri] declarations]
+                                           (format "<item xmlns:%s=\"%s\"/>" prefix uri)))
+                              "</feed>")
+            exceeded?    (and (not (neg? max)) (> distinct max))]
+        (if exceeded?
+          (is (str/includes?
+               (thrown-message #(xml/parse feed {:max-namespaces max}))
+               (format "Document declares more than %d distinct namespaces." max)))
+          (is (= "Feed" (root-child-text (xml/parse feed {:max-namespaces max})
+                                         "title"))))))))
+
 (deftest invalid-xml-error
   (let [e (try
             (xml/parse "<invalid rss>")
