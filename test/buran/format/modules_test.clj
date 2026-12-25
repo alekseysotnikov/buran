@@ -1,7 +1,10 @@
 (ns buran.format.modules-test
   (:require [buran.format.model :as model]
             [buran.format.modules :as modules]
-            [clojure.test :refer :all])
+            [clojure.test :refer :all]
+            [clojure.test.check.clojure-test :refer [defspec]]
+            [clojure.test.check.generators :as gen]
+            [clojure.test.check.properties :as prop])
   (:import [java.util Locale]
            [org.jdom2 Element Namespace]))
 
@@ -54,6 +57,91 @@
     (is (= ["gen-one" "gen-two" "gen-one"]
            (mapv #(.getName ^Element %)
                  (.getChildren element))))))
+
+(def ^:private dispatch-uris
+  ["urn:module:a" "urn:module:b" "urn:module:c" "urn:module:d"])
+
+(def ^:private dispatch-uri-gen
+  (gen/elements dispatch-uris))
+
+(defspec parse-modules-arbitrary-table-property 100
+  (prop/for-all [present     (gen/vector dispatch-uri-gen 0 8)
+                 requested   (gen/vector dispatch-uri-gen 0 8)
+                 parser-uris (gen/vector dispatch-uri-gen 0 4)
+                 locale      (gen/elements [Locale/US Locale/ITALIAN])]
+                (let [root (Element. "root")]
+                  (doseq [uri present]
+                    (.addContent root (Element. "item" (Namespace/getNamespace uri))))
+                  (let [present-set (set present)
+                        parser-set  (set parser-uris)
+                        calls       (atom [])
+                        parsers     (into {}
+                                          (for [uri parser-set]
+                                            [uri (fn [^Element r ^Locale loc]
+                                                   (swap! calls conj [uri (.getName r) loc])
+                                                   {:uri uri
+                                                    :root-identical? (identical? r root)
+                                                    :locale loc})]))
+                        result      (modules/parse-modules root requested locale parsers)
+                        expected-uris (filter (fn [uri]
+                                                (and (contains? present-set uri)
+                                                     (contains? parser-set uri)))
+                                              requested)
+                        expected-result (mapv (fn [uri]
+                                                {:uri uri
+                                                 :root-identical? true
+                                                 :locale locale})
+                                              expected-uris)
+                        expected-calls  (mapv (fn [uri] [uri "root" locale])
+                                              expected-uris)]
+                    (and (= expected-result (vec result))
+                         (= expected-calls @calls))))))
+
+(defspec generate-modules-arbitrary-table-property 100
+  (prop/for-all [module-uris (gen/vector dispatch-uri-gen 0 8)
+                 allowed-uris (gen/vector dispatch-uri-gen 0 8)
+                 generator-specs
+                 (gen/vector
+                  (gen/let [uri dispatch-uri-gen
+                            descriptor? gen/boolean]
+                    [uri descriptor?])
+                  0 5)]
+                (let [table-spec (into {} (map (fn [[uri descriptor?]]
+                                                 [uri descriptor?]))
+                                       generator-specs)
+                      calls      (atom [])
+                      make-fn    (fn [uri]
+                                   (fn [module ^Element element]
+                                     (swap! calls conj [uri (:n module)])
+                                     (.addContent element (Element. (str "gen-" (subs uri (count "urn:module:")))))
+                                     element))
+                      generators (into {}
+                                       (for [[uri descriptor?] table-spec
+                                             :let [f (make-fn uri)]]
+                                         [uri (if descriptor?
+                                                {:uri        uri
+                                                 :namespaces []
+                                                 :generate   f}
+                                                f)]))
+                      modules    (vec (map-indexed (fn [i uri] {:uri uri :n i})
+                                                   module-uris))
+                      element    (Element. "root")
+                      result     (modules/generate-modules modules element
+                                                           allowed-uris generators)
+                      allowed-set (set allowed-uris)
+                      expected-calls (vec
+                                      (for [module modules
+                                            :when (and (contains? allowed-set (:uri module))
+                                                       (contains? table-spec (:uri module)))]
+                                        [(:uri module) (:n module)]))
+                      expected-children (mapv (fn [[uri _]]
+                                                (str "gen-" (subs uri (count "urn:module:"))))
+                                              expected-calls)
+                      actual-children   (mapv (fn [^Element child] (.getName child))
+                                              (.getChildren element))]
+                  (and (identical? element result)
+                       (= expected-calls @calls)
+                       (= expected-children actual-children)))))
 
 (deftest built-in-module-policy-tables
   (testing "built-in module parser table follows the requested URI order"

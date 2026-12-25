@@ -1,7 +1,10 @@
 (ns buran.data-test
   (:require [buran.data :as data]
             [buran.xml :as xml]
-            [clojure.test :refer :all])
+            [clojure.test :refer :all]
+            [clojure.test.check.clojure-test :refer [defspec]]
+            [clojure.test.check.generators :as gen]
+            [clojure.test.check.properties :as prop])
   (:import [org.jdom2 Element]))
 
 (defn- invalid-hiccup-data [f]
@@ -183,3 +186,104 @@
           elems  (data/foreign-markup->jdom2 forms)]
       (is (= [[:p {} "<raw> & text"]] forms))
       (is (= forms (data/foreign-markup->hiccup elems))))))
+
+(def ^:private markup-xml-namespace-uri
+  "http://www.w3.org/XML/1998/namespace")
+(def ^:private markup-prefixes ["a" "b" "c"])
+(def ^:private markup-prefix-uris
+  {"a" "urn:a" "b" "urn:b" "c" "urn:c"})
+(def ^:private markup-names ["root" "item" "node" "entry"])
+(def ^:private markup-attr-values ["" "v" "a&b" "x < y" " padded "])
+(def ^:private markup-text-values ["text" "a&b" "x < y" " padded " "line1\nline2"])
+(def ^:private markup-comment-values [" note " "cdata <&>" "multi\nline" "comment"])
+
+(defn- markup-decl-key [prefix]
+  (if (empty? prefix)
+    :xmlns
+    (keyword "xmlns" prefix)))
+
+(defn- markup-declarations-gen [ctx]
+  (gen/fmap
+   (fn [prefixes]
+     (reduce (fn [decls prefix]
+               (let [uri (get markup-prefix-uris prefix)]
+                 (if (= uri (get ctx prefix))
+                   decls
+                   (assoc decls prefix uri))))
+             {}
+             (distinct prefixes)))
+   (gen/vector (gen/elements markup-prefixes) 0 3)))
+
+(defn- markup-tag-gen [ctx]
+  (let [prefixes (vec (remove (fn [prefix]
+                                (or (empty? prefix)
+                                    (= "xml" prefix)
+                                    (empty? (get ctx prefix))))
+                              (keys ctx)))]
+    (gen/let [prefix (gen/elements (conj prefixes nil))
+              local-name (gen/elements markup-names)]
+      (if prefix
+        (keyword prefix local-name)
+        (keyword local-name)))))
+
+(defn- markup-attr-key-gen [ctx]
+  (let [prefixes (vec (remove (fn [prefix]
+                                (or (empty? prefix)
+                                    (= "xml" prefix)
+                                    (empty? (get ctx prefix))))
+                              (keys ctx)))]
+    (gen/let [prefix (gen/elements (conj prefixes nil))
+              local-name (gen/elements ["attr0" "attr1" "attr2" "lang" "href"])]
+      (if prefix
+        (keyword prefix local-name)
+        (keyword local-name)))))
+
+(defn- markup-attrs-gen [ctx]
+  (gen/fmap
+   (fn [entries] (into {} entries))
+   (gen/vector
+    (gen/let [k (markup-attr-key-gen ctx)
+              v (gen/elements markup-attr-values)]
+      [k v])
+    0 3)))
+
+(def ^:private markup-text-child-gen
+  (gen/elements markup-text-values))
+
+(def ^:private markup-comment-child-gen
+  (gen/fmap (fn [text] [:!-- text])
+            (gen/elements markup-comment-values)))
+
+(defn- markup-element-gen [ctx depth]
+  (gen/bind
+   (markup-declarations-gen ctx)
+   (fn [decls]
+     (let [ctx (merge ctx decls)]
+       (gen/let [tag     (markup-tag-gen ctx)
+                 attrs   (markup-attrs-gen ctx)
+                 children
+                 (if (pos? depth)
+                   (gen/vector
+                    (gen/one-of [markup-text-child-gen
+                                 markup-comment-child-gen
+                                 (markup-element-gen ctx (dec depth))])
+                    0 3)
+                   (gen/vector
+                    (gen/one-of [markup-text-child-gen markup-comment-child-gen])
+                    0 3))]
+         (into [tag (merge attrs (into {}
+                                       (map (fn [[prefix uri]]
+                                              [(markup-decl-key prefix) uri]))
+                                       decls))]
+               children))))))
+
+(def ^:private markup-forms-gen
+  (gen/vector (markup-element-gen {"xml" markup-xml-namespace-uri} 2) 1 4))
+
+(defspec foreign-markup-round-trip-property 100
+  (prop/for-all [forms markup-forms-gen]
+                (let [elements  (data/foreign-markup->jdom2 forms)
+                      hiccup    (data/foreign-markup->hiccup elements)
+                      elements2 (data/foreign-markup->jdom2 hiccup)]
+                  (and (= forms hiccup)
+                       (= hiccup (data/foreign-markup->hiccup elements2))))))

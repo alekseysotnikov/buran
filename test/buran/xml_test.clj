@@ -2,7 +2,10 @@
   (:require [buran.xml :as xml]
             [clojure.java.io :as io]
             [clojure.string :as str]
-            [clojure.test :refer :all])
+            [clojure.test :refer :all]
+            [clojure.test.check.clojure-test :refer [defspec]]
+            [clojure.test.check.generators :as gen]
+            [clojure.test.check.properties :as prop])
   (:import [java.io ByteArrayInputStream ByteArrayOutputStream File FileOutputStream
             StringReader]
            [java.net URL URLClassLoader]
@@ -413,6 +416,147 @@
                                    "title")))
     (is (str/starts-with? (thrown-message #(xml/parse text))
                           "Invalid XML: Error on line 1: DOCTYPE is disallowed"))))
+
+(def ^:private healer-entity-token-cases
+  [["abc" "abc"]
+   ["123" "123"]
+   ["a b" "a b"]
+   ["&copy;" "&#169;"]
+   ["&nbsp;" "&#160;"]
+   ["&amp;" "&#38;"]
+   ["&lt;" "&#60;"]
+   ["&quot;" "&#34;"]
+   ["&#169;" "&#169;"]
+   ["&#x26;" "&#x26;"]
+   ["&bogus;" "&bogus;"]
+   ["&COPY;" "&COPY;"]
+   ["&" "&amp;"]])
+
+(defspec healer-normalizes-text-entities-property 100
+  (prop/for-all [tokens (gen/vector (gen/elements healer-entity-token-cases) 0 10)]
+                (let [input    (str "<feed><title>"
+                                    (str/join " " (map first tokens))
+                                    "</title></feed>")
+                      expected (str "<feed><title>"
+                                    (str/join " " (map second tokens))
+                                    "</title></feed>")]
+                  (= expected (#'xml/heal-string input)))))
+
+(def ^:private healer-alphabet
+  ["<" ">" "&" ";" "/" "!" "-" "[" "]" " " "\n" "\t"
+   "a" "b" "c" ";" "#" "1" "?" "'" "\"" "="])
+
+(defspec healer-reaching-fixed-point-property 200
+  (prop/for-all [chars (gen/vector (gen/elements healer-alphabet) 0 40)]
+                (let [passes (inc (count chars))
+                      healed (loop [i 0
+                                    s (apply str chars)]
+                               (if (< i passes)
+                                 (recur (inc i) (#'xml/heal-string s))
+                                 s))]
+                  (= healed (#'xml/heal-string healed)))))
+
+(def ^:private cdata-alphabet
+  ["<" ">" "&" ";" "a" " " "\n"])
+
+(defspec healer-preserves-cdata-property 100
+  (prop/for-all [chars (gen/vector (gen/elements cdata-alphabet) 0 30)]
+                (let [text (str "<feed><title><![CDATA["
+                                (apply str chars)
+                                "]]></title></feed>")]
+                  (= text (#'xml/heal-string text)))))
+
+(def ^:private leading-noise-pieces
+  [" " "\n" "\t" "\r\n" "<!-- c -->" "<!--x-->"])
+
+(defspec healer-trims-leading-noise-property 100
+  (prop/for-all [pieces (gen/vector (gen/elements leading-noise-pieces) 0 5)]
+                (= "<feed/>"
+                   (#'xml/heal-string (str (apply str pieces) "<feed/>")))))
+
+(def ^:private encoding-cases
+  [{:charset "UTF-8" :prolog "UTF-8" :bom [0xEF 0xBB 0xBF]
+    :http-charset "UTF-8"
+    :chars ["a" "Z" " " "\u00e9" "\u65e5" "\u20ac"]}
+   {:charset "UTF-8" :prolog "UTF-8" :bom nil
+    :http-charset "UTF-8"
+    :chars ["a" "Z" " " "\u00e9" "\u65e5" "\u20ac"]}
+   {:charset "UTF-16BE" :prolog "UTF-16" :bom [0xFE 0xFF]
+    :http-charset "UTF-16"
+    :chars ["a" "Z" " " "\u00e9" "\u65e5" "\u20ac"]}
+   {:charset "UTF-16LE" :prolog "UTF-16" :bom [0xFF 0xFE]
+    :http-charset "UTF-16"
+    :chars ["a" "Z" " " "\u00e9" "\u65e5" "\u20ac"]}
+   {:charset "ISO-8859-1" :prolog "ISO-8859-1" :bom nil
+    :http-charset "ISO-8859-1"
+    :chars ["a" "Z" " " "\u00e9" "\u00fc" "\u00a3" "\u00a9"]}])
+
+(def ^:private encoding-mimes
+  ["application/xml" "text/xml" "application/atom+xml" "text/feed+xml"])
+
+(def ^:private encoding-sample-gen
+  (gen/let [case-map (gen/elements encoding-cases)
+            mime     (gen/elements encoding-mimes)
+            chars    (gen/vector (gen/elements (:chars case-map)) 0 12)]
+    {:case case-map :mime mime :title (apply str chars)}))
+
+(defn- encode-encoding-case [case-map ^String xml-text]
+  (let [body (encode-bytes xml-text (:charset case-map))]
+    (if-let [bom (:bom case-map)]
+      (prefixed-bytes bom body)
+      body)))
+
+(defspec encoding-detection-round-trip-property 100
+  (prop/for-all [{:keys [case mime title]} encoding-sample-gen]
+                (let [xml-text  (str "<?xml version=\"1.0\" encoding=\""
+                                     (:prolog case)
+                                     "\"?><feed><title>"
+                                     title
+                                     "</title></feed>")
+                      bytes     (encode-encoding-case case xml-text)
+                      raw-text  (slurp (xml/input-stream-reader (ByteArrayInputStream. bytes)))
+                      http-text (slurp (xml/http-stream-reader
+                                        (ByteArrayInputStream. bytes)
+                                        (str mime "; charset=" (:http-charset case))
+                                        false
+                                        "US-ASCII"))]
+                  (and (= xml-text raw-text)
+                       (= xml-text http-text)))))
+
+(def ^:private namespace-limit-prefixes ["" "p" "q" "r"])
+(def ^:private namespace-limit-uris ["urn:a" "urn:b" "urn:c" "urn:d"])
+(def ^:private namespace-limit-decls-gen
+  (gen/vector
+   (gen/let [prefix (gen/elements namespace-limit-prefixes)
+             uri    (gen/elements namespace-limit-uris)]
+     [prefix uri])
+   0 10))
+
+(defspec namespace-limit-property-check 100
+  (prop/for-all [decls namespace-limit-decls-gen
+                 max-ns (gen/elements [-2 -1 0 1 2 3 4 5 6 7 8])]
+                (let [feed (str "<?xml version=\"1.0\"?><feed><title>Feed</title>"
+                                (apply str
+                                       (for [[prefix uri] decls]
+                                         (if (empty? prefix)
+                                           (format "<item xmlns=\"%s\"/>" uri)
+                                           (format "<item xmlns:%s=\"%s\"/>" prefix uri))))
+                                "</feed>")
+                      distinct-count (count (set decls))
+                      exceeded?      (and (not (neg? max-ns)) (> distinct-count max-ns))]
+                  (if exceeded?
+                    (let [e (try
+                              (xml/parse feed {:max-namespaces max-ns})
+                              nil
+                              (catch Throwable t t))]
+                      (and (instance? clojure.lang.ExceptionInfo e)
+                           (= :buran/parse-error (:type (ex-data e)))
+                           (str/includes?
+                            (.getMessage e)
+                            (format "Document declares more than %d distinct namespaces."
+                                    max-ns))))
+                    (= "Feed"
+                       (root-child-text (xml/parse feed {:max-namespaces max-ns}) "title"))))))
 
 (deftest input-type-healing-parity
   (let [xml-text (str " \n<!-- c -->\n<?xml version=\"1.0\"?>"

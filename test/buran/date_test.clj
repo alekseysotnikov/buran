@@ -1,6 +1,9 @@
 (ns buran.date-test
   (:require [buran.date :as date]
-            [clojure.test :refer :all])
+            [clojure.test :refer :all]
+            [clojure.test.check.clojure-test :refer [defspec]]
+            [clojure.test.check.generators :as gen]
+            [clojure.test.check.properties :as prop])
   (:import [java.util Date Locale TimeZone]))
 
 (defn- with-utc [f]
@@ -222,6 +225,23 @@
                      {:time-zone (TimeZone/getTimeZone "GMT+02:00")
                       :lenient? false})
     (is (identical? cached (#'date/cached-formatter pattern Locale/US)))))
+
+(def ^:private round-trip-locales
+  [Locale/US Locale/ITALIAN Locale/GERMANY Locale/FRANCE])
+
+(def ^:private round-trip-opts
+  {:time-zone (TimeZone/getTimeZone "UTC")})
+
+(defspec date-format-parse-round-trip-property 100
+  (prop/for-all [seconds (gen/choose 946684800 1577836800)
+                 locale  (gen/elements round-trip-locales)]
+                (let [d   (Date. (long (* 1000 (long seconds))))
+                      w3c (date/format-w3c-date-time d locale round-trip-opts)
+                      rfc (date/format-rfc822 d locale round-trip-opts)]
+                  (and (= d (date/parse-w3c-date-time w3c locale round-trip-opts))
+                       (= d (date/parse-date w3c locale round-trip-opts))
+                       (= d (date/parse-rfc822 rfc locale round-trip-opts))
+                       (= d (date/parse-date rfc locale round-trip-opts))))))
 
 (deftest nil-and-error-semantics-preserved
   (let [zone (TimeZone/getTimeZone "UTC")

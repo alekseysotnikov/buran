@@ -13,6 +13,7 @@
              :native  {:source-paths ^:replace ["src" "src-native"]
                        :target-path "target/native-build"
                        :aot :all}
+             :test    {:dependencies [[org.clojure/test.check "1.1.1"]]}
              :linters {:dependencies [[org.clojure/clojure "1.10.0"]
                                       [clj-kondo "2019.07.18-alpha-SNAPSHOT"]]
                        :plugins      [[lein-kibit "0.1.7"]
