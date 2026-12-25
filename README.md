@@ -377,6 +377,11 @@ script/gen-native-metadata.sh   # regenerates reachability metadata
 - `script/native-smoke-test.sh` compares the native binary against the JVM CLI over all fixtures × all 10 feed types × every command, file/stdin/stdout, HTTP cases served by a local `com.sun.net.httpserver.HttpServer` (no external network), and error paths, including exit codes and streams.
 - CircleCI runs the native build and smoke test on `ghcr.io/graalvm/native-image-community:25.0.1` and stores the binary as an artifact.
 - [Release workflow](.github/workflows/release.yml) (`<version>` tags or `workflow_dispatch`) builds Linux/macOS amd64/arm64 archives, publishes the GitHub Release, and updates `Formula/buran.rb` on `master`. [Clojars workflow](.github/workflows/clojars.yml) deploys the jar using `CLOJARS_USERNAME` and `CLOJARS_TOKEN` secrets.
+
+### Native security note
+
+GraalVM's native-image security report says **"Binary includes Java deserialization."** Build-report and analysis call-tree tracing show this reachability comes from the JDK HTTPS trust-store initialization path: `sun.security.ssl.SSLContextImpl$DefaultManagersHolder` initializes `TrustStoreManager`, which calls `KeyStore.load` and `JceKeyStore.engineLoad`, which constructs `java.io.ObjectInputStream`. Buran's own source has no serialization API calls, and feed bytes, URLs, headers, files, and CLI arguments never reach `ObjectInputStream.readObject`. The deserialization warning is therefore accepted for the enabled JDK HTTPS support: there is no CLI-controlled input path to Java deserialization.
+
 ## Feed behavior notes
 
 Buran's public feed data structure and `buran.core` signatures are unchanged, with these behavior and migration notes:

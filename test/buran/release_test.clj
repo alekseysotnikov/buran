@@ -93,6 +93,13 @@
     (is (str/includes? readme "buran.data"))
     (is (str/includes? readme "ROME/Synd* interop"))))
 
+(deftest readme-documents-native-deserialization-risk
+  (let [readme (slurp (io/file "README.md"))]
+    (is (str/includes? readme "### Native security note"))
+    (is (str/includes? readme "Binary includes Java deserialization"))
+    (is (str/includes? readme "JceKeyStore.engineLoad"))
+    (is (str/includes? readme "no CLI-controlled input path"))))
+
 (deftest third-party-attribution-present
   (let [notices (slurp (io/file "THIRD_PARTY_NOTICES.md"))]
     (is (str/includes? notices "ROME 2.2.0"))
