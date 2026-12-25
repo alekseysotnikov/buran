@@ -8,7 +8,7 @@
                  [org.jdom/jdom2 "2.0.6.1"]]
   :plugins [[lein-cloverage "1.1.1"]]
   :profiles {:uberjar {:aot :all}
-             :native  {:aot [buran.cli]}
+             :native  {:aot :all}
              :linters {:dependencies [[org.clojure/clojure "1.10.0"]
                                       [clj-kondo "2019.07.18-alpha-SNAPSHOT"]]
                        :plugins      [[lein-kibit "0.1.7"]

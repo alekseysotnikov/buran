@@ -4,13 +4,15 @@
 (ns buran.format
   "Native feed format dispatch and shared parse/generate error contract."
   (:require [buran.data :as data]
-            [buran.format.atom :as atom]
-            [buran.format.common :as common]
-            [buran.format.rss :as rss]
             [buran.output :as output]
             [clojure.string :as str])
   (:import [java.util Locale]
            [org.jdom2 Attribute DocType Document Element Namespace]))
+
+;; During native-image build, preload format implementations so the native
+;; runtime never has to load or compile namespaces dynamically.
+(when (= "buildtime" (System/getProperty "org.graalvm.nativeimage.imagecode"))
+  (require 'buran.format.atom 'buran.format.common 'buran.format.rss))
 
 (def ^:private rdf-uri "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
 (def ^:private rss09-uri "http://my.netscape.com/rdf/simple/0.9/")
@@ -151,27 +153,52 @@
     (throw (UnsupportedOperationException.
             (str "Parser not implemented for " (name parser-id))))))
 
+;; Format implementations are loaded on first parse/generate so startup and
+;; feed-type detection do not eagerly load RSS/Atom/common classes.
+(defn- resolve-format-fn
+  [ns-sym var-sym]
+  (delay
+    (when-not (find-ns ns-sym)
+      (require ns-sym))
+    (let [v (ns-resolve ns-sym var-sym)]
+      (when-not v
+        (throw (IllegalStateException.
+                (str "Unable to resolve " ns-sym "/" var-sym))))
+      @v)))
+
+(defn- lazy-parser
+  [ns-sym var-sym]
+  (let [parser (resolve-format-fn ns-sym var-sym)]
+    (fn [document locale]
+      (@parser document locale))))
+
+(defn- lazy-generator
+  [ns-sym var-sym]
+  (let [generator (resolve-format-fn ns-sym var-sym)]
+    (fn [feed]
+      (@generator feed))))
+
 ;; Parser functions take the parsed JDOM2 Document and Locale and return a
 ;; Buran feed map. RSS tasks and Atom tasks replace these explicit entries.
 (def ^:private parser-dispatch
-  {:rss090    rss/parse-rss090
-   :rss091n   rss/parse-rss091n
-   :rss091u   rss/parse-rss091u
-   :rss092    rss/parse-rss092
-   :rss093    rss/parse-rss093
-   :rss094    rss/parse-rss094
-   :rss10     rss/parse-rss10
-   :rss20-wns rss/parse-rss20-wns
-   :rss20     rss/parse-rss20
-   :atom10    atom/parse-atom10
-   :atom03    atom/parse-atom03})
+  {:rss090    (lazy-parser 'buran.format.rss 'parse-rss090)
+   :rss091n   (lazy-parser 'buran.format.rss 'parse-rss091n)
+   :rss091u   (lazy-parser 'buran.format.rss 'parse-rss091u)
+   :rss092    (lazy-parser 'buran.format.rss 'parse-rss092)
+   :rss093    (lazy-parser 'buran.format.rss 'parse-rss093)
+   :rss094    (lazy-parser 'buran.format.rss 'parse-rss094)
+   :rss10     (lazy-parser 'buran.format.rss 'parse-rss10)
+   :rss20-wns (lazy-parser 'buran.format.rss 'parse-rss20-wns)
+   :rss20     (lazy-parser 'buran.format.rss 'parse-rss20)
+   :atom10    (lazy-parser 'buran.format.atom 'parse-atom10)
+   :atom03    (lazy-parser 'buran.format.atom 'parse-atom03)})
 
 (defn- placeholder-rss-generator
   [feed-type]
   (fn [feed]
     ;; Keep the native Buran->wire conversion in the error path until the RSS
     ;; generator task replaces this placeholder.
-    (common/buran->wire feed)
+    ((lazy-generator 'buran.format.common 'buran->wire) feed)
     (throw (UnsupportedOperationException.
             (str "Generator not implemented for " feed-type)))))
 
@@ -179,23 +206,23 @@
   [feed-type]
   (fn [feed]
     ;; Atom placeholders remain isolated here until buran-wh5.7.
-    (common/buran->synd feed)
+    ((lazy-generator 'buran.format.common 'buran->synd) feed)
     (throw (UnsupportedOperationException.
             (str "Generator not implemented for " feed-type)))))
 
 ;; Explicit feed-type -> generator map for all ten ROME feed types. Each
 ;; generator takes a Buran feed map and returns a JDOM2 Document.
 (def feed-type-generators
-  {"rss_0.9"   rss/generate-rss090
-   "rss_0.91N" rss/generate-rss091n
-   "rss_0.91U" rss/generate-rss091u
-   "rss_0.92"  rss/generate-rss092
-   "rss_0.93"  rss/generate-rss093
-   "rss_0.94"  rss/generate-rss094
-   "rss_1.0"   rss/generate-rss10
-   "rss_2.0"   rss/generate-rss20
-   "atom_1.0"  atom/generate-atom10
-   "atom_0.3"  atom/generate-atom03})
+  {"rss_0.9"   (lazy-generator 'buran.format.rss 'generate-rss090)
+   "rss_0.91N" (lazy-generator 'buran.format.rss 'generate-rss091n)
+   "rss_0.91U" (lazy-generator 'buran.format.rss 'generate-rss091u)
+   "rss_0.92"  (lazy-generator 'buran.format.rss 'generate-rss092)
+   "rss_0.93"  (lazy-generator 'buran.format.rss 'generate-rss093)
+   "rss_0.94"  (lazy-generator 'buran.format.rss 'generate-rss094)
+   "rss_1.0"   (lazy-generator 'buran.format.rss 'generate-rss10)
+   "rss_2.0"   (lazy-generator 'buran.format.rss 'generate-rss20)
+   "atom_1.0"  (lazy-generator 'buran.format.atom 'generate-atom10)
+   "atom_0.3"  (lazy-generator 'buran.format.atom 'generate-atom03)})
 
 ;; ---------------------------------------------------------------------------
 ;; Error wrapping

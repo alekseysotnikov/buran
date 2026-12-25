@@ -37,6 +37,7 @@ printf '%s' "$VERSION" > target/classes/buran-version.txt
 NATIVE_IMAGE_ARGS=(
   --no-fallback
   --initialize-at-build-time
+    --initialize-at-run-time=buran.date__init,buran.format.atom__init,buran.format.common__init,buran.format.rss__init
   --enable-url-protocols=http,https
   -H:+AddAllCharsets
   -H:+ReportExceptionStackTraces
