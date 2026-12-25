@@ -5,11 +5,12 @@
   "Native Atom 0.3 and 1.0 parsers and generators ported from ROME 2.2.0."
   (:require [buran.date :as date]
             [buran.format.common :as common]
+            [buran.format.primitives :as primitives]
             [clojure.string :as str])
   (:import [java.io StringReader]
            [java.nio.charset StandardCharsets]
            [java.util Base64 Locale]
-           [org.jdom2 Content Document Element Namespace ProcessingInstruction]
+           [org.jdom2 Content Document Element Namespace]
            [org.jdom2.input SAXBuilder]
            [org.jdom2.output XMLOutputter]))
 
@@ -53,17 +54,6 @@
         without-padding (.replace encoded "=" "")
         decoded-bytes  (.decode (Base64/getMimeDecoder) without-padding)]
     (String. decoded-bytes)))
-
-(defn- style-sheet
-  [^Document document]
-  (loop [contents (seq (.getContent document))]
-    (when-let [^Content content (first contents)]
-      (if (instance? ProcessingInstruction content)
-        (let [^ProcessingInstruction pi content]
-          (if (= "text/xsl" (.getPseudoAttributeValue pi "type"))
-            (.getPseudoAttributeValue pi "href")
-            (recur (next contents))))
-        (recur (next contents))))))
 
 ;; ---------------------------------------------------------------------------
 ;; JDOM2 -> Atom 0.3 wire
@@ -148,7 +138,7 @@
 (defn- parse-feed-wire
   [^Element root ^Locale locale]
   (let [document       (.getDocument root)
-        style          (style-sheet document)
+        style          (primitives/style-sheet document)
         title          (.getChild root "title" atom03-ns)
         link-elements  (.getChildren root "link" atom03-ns)
         alternate      (parse-links link-elements true)
@@ -730,13 +720,6 @@
   (when element
     (.getText element)))
 
-(defn- parse-atom10-long
-  [value]
-  (when value
-    (try
-      (Long/parseLong (.trim ^String value))
-      (catch Exception _ nil))))
-
 ;; ---------------------------------------------------------------------------
 ;; JDOM2 -> Atom 1.0 wire
 
@@ -765,7 +748,7 @@
         href     (atom10-attr-value element "href")
         title    (atom10-attr-value element "title")
         hreflang (atom10-attr-value element "hreflang")
-        length   (parse-atom10-long (atom10-attr-value element "length"))]
+        length   (primitives/parse-long-or (atom10-attr-value element "length") nil)]
     {:href     href
      :rel      (if (some? rel) rel "alternate")
      :type     type
@@ -926,7 +909,7 @@
 (defn- parse-atom10-feed-wire
   [^Element root ^Locale locale]
   (let [[metadata entry-elements others] (scan-atom10-feed root locale)
-        style    (style-sheet (.getDocument root))
+        style    (primitives/style-sheet (.getDocument root))
         modules  (if (module-namespace-present? others atom10-parse-feed-module-uri-set)
                    (common/parse-modules root atom10-parse-feed-module-uris locale)
                    [])

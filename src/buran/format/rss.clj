@@ -4,9 +4,10 @@
 (ns buran.format.rss
   "Native RSS parser implementations ported from ROME 2.2.0."
   (:require [buran.date :as date]
-            [buran.format.common :as common])
+            [buran.format.common :as common]
+            [buran.format.primitives :as primitives])
   (:import [java.util Locale]
-           [org.jdom2 Content DocType Document Element EntityRef Namespace ProcessingInstruction Text]
+           [org.jdom2 Content DocType Document Element EntityRef Namespace Text]
            [org.jdom2.output XMLOutputter]))
 
 (set! *warn-on-reflection* true)
@@ -41,39 +42,11 @@
     (assoc m k (.getText child))
     m))
 
-(defn- parse-int
-  [^String s]
-  (when s
-    (try
-      (Integer/valueOf (.trim s))
-      (catch Exception _
-        nil))))
-
-(defn- parse-long-or
-  [^String s default]
-  (if (nil? s)
-    default
-    (try
-      (Long/parseLong (.trim s))
-      (catch Exception _
-        default))))
-
 (defn- blank-string?
   [^String s]
   (or (nil? s)
       (zero? (.length s))
       (zero? (.length (.trim s)))))
-
-(defn- style-sheet
-  [^Document document]
-  (loop [contents (seq (.getContent document))]
-    (when-let [^Content c (first contents)]
-      (if (instance? ProcessingInstruction c)
-        (let [^ProcessingInstruction pi c]
-          (if (= "text/xsl" (.getPseudoAttributeValue pi "type"))
-            (.getPseudoAttributeValue pi "href")
-            (recur (next contents))))
-        (recur (next contents))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Shared parser values
@@ -126,7 +99,7 @@
                     (assoc enclosure :url url)
                     enclosure)
         enclosure (assoc enclosure
-                         :length (parse-long-or (.getAttributeValue e-enclosure "length") 0))
+                         :length (primitives/parse-long-or (.getAttributeValue e-enclosure "length") 0))
         enclosure (if-let [type (.getAttributeValue e-enclosure "type")]
                     (assoc enclosure :type type)
                     enclosure)]
@@ -191,12 +164,12 @@
   [^Element e-image ^Namespace rss-ns]
   (when-let [image (parse-rss090-image e-image rss-ns)]
     (let [image (if-let [^Element width (.getChild e-image "width" rss-ns)]
-                  (if-let [value (parse-int (.getText width))]
+                  (if-let [value (primitives/parse-int (.getText width))]
                     (assoc image :width value)
                     image)
                   image)
           image (if-let [^Element height (.getChild e-image "height" rss-ns)]
-                  (if-let [value (parse-int (.getText height))]
+                  (if-let [value (primitives/parse-int (.getText height))]
                     (assoc image :height value)
                     image)
                   image)
@@ -326,7 +299,7 @@
   (let [^Element root (.getRootElement document)
         ^Element e-channel (.getChild root "channel" rss-ns)
         channel (assoc (common/new-rss-channel feed-type)
-                       :style-sheet (style-sheet document))
+                       :style-sheet (primitives/style-sheet document))
         channel (-> channel
                     (with-child-text e-channel "title" rss-ns :title)
                     (with-child-text e-channel "link" rss-ns :link)
@@ -426,7 +399,7 @@
                   (assoc channel :categories categories)
                   channel)
         channel (if-let [^Element e-ttl (.getChild e-channel "ttl" rss-ns)]
-                  (if-let [ttl (parse-int (.getText e-ttl))]
+                  (if-let [ttl (primitives/parse-int (.getText e-ttl))]
                     (assoc channel :ttl ttl)
                     channel)
                   channel)]
