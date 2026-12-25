@@ -1,34 +1,28 @@
 (ns buran.core-test
   (:require
-    [buran.core :refer :all]
-    [clojure.test :refer :all])
+   [buran.core :refer :all]
+   [clojure.test :refer :all])
   (:import [com.sun.net.httpserver HttpExchange HttpHandler HttpServer]
            [java.io ByteArrayInputStream File FileOutputStream StringWriter]
            [java.net InetSocketAddress URL]
            [java.nio.charset StandardCharsets]))
-
 
 (def short-feed {:info    {:feed-type "atom_1.0"
                            :title     "Feed title"}
                  :entries [{:title       "Entry title"
                             :description {:value "entry description"}}]})
 
-
 (def short-feed-str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\r\n  <title>Feed title</title>\r\n  <subtitle />\r\n  <entry>\r\n    <title>Entry title</title>\r\n    <author>\r\n      <name />\r\n    </author>\r\n    <summary>entry description</summary>\r\n  </entry>\r\n</feed>\r\n")
-
 
 (def ^:private unicode-title (str "caf" \u00e9))
 
-
 (def ^:private latin1-misdecoded-title (str "caf" \u00c3 \u00a9))
-
 
 (def ^:private unicode-feed-str
   (str "<?xml version=\"1.0\"?>"
        "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
        "<title>" unicode-title "</title>"
        "<entry><title>E</title></entry></feed>"))
-
 
 (defn- write-http-response
   [^HttpExchange exchange content-type body]
@@ -39,7 +33,6 @@
     (.sendResponseHeaders exchange 200 (alength bytes))
     (with-open [os (.getResponseBody exchange)]
       (.write os bytes))))
-
 
 (defn- with-http-server
   [path handler f]
@@ -56,7 +49,6 @@
       (f (str "http://127.0.0.1:" (.getPort (.getAddress server)) path))
       (finally
         (.stop server 0)))))
-
 
 (deftest produce-feed
   (let [expected "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<feed xmlns=\"http://www.w3.org/2005/Atom\"><title>Feed title</title><subtitle /><entry><title>Entry title</title><author><name /></author><summary>entry description</summary></entry></feed>\r\n"]
@@ -79,12 +71,10 @@
                   :pretty-print false})
         (is (= expected (slurp pathname)))))))
 
-
 (deftest produce-pretty-printed-feed
   (testing "Producing pretty printed feed"
     (is (= (produce short-feed)
            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\r\n  <title>Feed title</title>\r\n  <subtitle />\r\n  <entry>\r\n    <title>Entry title</title>\r\n    <author>\r\n      <name />\r\n    </author>\r\n    <summary>entry description</summary>\r\n  </entry>\r\n</feed>\r\n"))))
-
 
 (deftest shrink-feed
   (is (= {:a {:aa 1}
@@ -112,7 +102,6 @@
                   :j [{:ja nil}]
                   :k "abc"
                   :l [{:a []}]}))))
-
 
 (deftest shrink-preserves-false-and-drops-empty-sets
   (is (= {:flag   false
@@ -188,11 +177,9 @@
                          :entries [{:title       "Entry title 2"
                                     :description {:value "entry description 2"}}]}))))
 
-
 (deftest consume-from-string
   (is (= short-feed (shrink (consume short-feed-str))))
   (is (= short-feed (shrink (consume {:from short-feed-str})))))
-
 
 (deftest consume-from-input-stream
   (testing "from InputStream"
@@ -200,11 +187,9 @@
   (testing "from a thunk returning InputStream"
     (is (= short-feed (shrink (consume {:from #(ByteArrayInputStream. (.getBytes short-feed-str "UTF-8"))}))))))
 
-
 (deftest consume-http-test
   (testing "from input stream"
     (is (= short-feed (shrink (consume-http {:from (ByteArrayInputStream. (.getBytes short-feed-str))}))))))
-
 
 (deftest consume-http-file-charset-options
   (let [file (File. "target/unicode-feed.xml")]
@@ -217,7 +202,6 @@
       (is (not= unicode-title
                 (get-in (consume-http {:from file})
                         [:info :title]))))))
-
 
 (deftest consume-http-url-charset-options
   (testing "URL sources honor :default-encoding"
@@ -245,7 +229,6 @@
                  (get-in (consume-http {:from url :lenient false})
                          [:info :title]))))))))
 
-
 (deftest consume-http-url-headers
   (with-http-server "/header.xml"
     (fn [^HttpExchange exchange]
@@ -257,7 +240,6 @@
         (is (= "Feed title"
                (get-in (consume-http {:from from :headers {"X-Test" "yes"}})
                        [:info :title])))))))
-
 
 (deftest consume-http-input-stream-content-type
   (let [stream       #(ByteArrayInputStream. (.getBytes ^String unicode-feed-str StandardCharsets/UTF_8))
@@ -280,7 +262,6 @@
                                        :headers {"Content-Type" content-type}})
                         [:info :title]))))))
 
-
 (deftest negative-consume-http
   (let [{:keys [error message]} (consume-http "invalid://url")]
     (is (instance? Throwable error))
@@ -288,7 +269,6 @@
   (let [{:keys [error message]} (consume-http {:from "invalid://url"})]
     (is (instance? Throwable error))
     (is (= "unknown protocol: invalid" message))))
-
 
 (deftest negative-consume
   (testing "throwable"
@@ -303,7 +283,6 @@
       (is (instance? Throwable error))
       (is (string? message)))))
 
-
 (deftest consume-produce-roundtrip
   (is (= short-feed (-> short-feed
                         produce
@@ -313,7 +292,6 @@
                             consume
                             shrink
                             produce))))
-
 
 (deftest feed-description-roundtrip
   (testing "missing Atom subtitle keeps a nil description"
@@ -330,7 +308,6 @@
   (testing "explicit empty Atom subtitle maps to nil"
     (let [feed (consume "<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed xmlns=\"http://www.w3.org/2005/Atom\"><title>T</title><subtitle></subtitle><entry><title>E</title></entry></feed>")]
       (is (nil? (get-in feed [:info :description]))))))
-
 
 (deftest consume-produce-preserves-text-whitespace
   (let [atom-summary  "  entry  text\n line  "
@@ -365,7 +342,6 @@
         (is (.contains ^String produced rss-feed-desc))
         (is (.contains ^String produced rss-item-desc))))))
 
-
 (deftest consume-produce-preserves-foreign-markup-whitespace
   (let [xml                (str "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:w=\"urn:w\">"
                                 "<title>T</title>"
@@ -385,7 +361,6 @@
           (is (.contains ^String produced fragment)))
         (is (= produced produced-again))))))
 
-
 (deftest produce-text-fidelity-targets
   (let [xml      (str "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:w=\"urn:w\">"
                       "<title>T</title>"
@@ -402,7 +377,6 @@
     (is (= expected (slurp file)))
     (produce {:feed feed :to writer :pretty-print false})
     (is (= expected (str writer)))))
-
 
 (def real-feed '{:info    {:description    "most recent 30 from stackoverflow.com"
                            :feed-type      "atom_1.0"
@@ -484,7 +458,6 @@
                             :updated-date   #inst "2020-02-15T23:34:26.000-00:00"
                             :uri            "https://stackoverflow.com/q/60243053"}]})
 
-
 (deftest real-feed-roundtrip
   (is (= real-feed (-> real-feed
                        produce
@@ -493,7 +466,6 @@
                        produce
                        consume
                        shrink))))
-
 
 (deftest empty-rss-description-roundtrip
   (let [xml      (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -514,13 +486,11 @@
     (is (nil? (get-in reparsed [:info :description])))
     (is (= parsed reparsed))))
 
-
 (deftest feed-utilities
   (is (= 2 (count (:entries (filter-entries #(= "Bob" (:author %)) real-feed)))))
   (is (= ["Bob" "Bob" "Jim"] (->> (sort-entries-by :author real-feed)
                                   :entries
                                   (map :author)))))
-
 
 (def foreign-markup-feed-str
   (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -535,10 +505,8 @@
        "<group xmlns=\"urn:grp\"><inner>hi</inner></group>"
        "</entry></feed>"))
 
-
 (def expected-feed-foreign-markup
   [[:foo/feed-extra {:foo/a "1" :xmlns/foo "urn:foo"} "hello"]])
-
 
 (def expected-entry-foreign-markup
   [[:foo/entry-extra {:xlink/href  "http://example.com"
@@ -551,7 +519,6 @@
     "cdata<text>"]
    [:foo/empty {:xmlns/foo "urn:foo"}]
    [:group {:xmlns "urn:grp"} [:inner {} "hi"]]])
-
 
 (deftest foreign-markup-convert
   (testing "consume converts feed and entry foreign markup to Hiccup"
@@ -575,7 +542,6 @@
       (is (= [[:w/block {:xmlns/w "urn:w"} "\n  " [:w/child {}] "\n"]]
              (:foreign-markup (first (:entries parsed))))))))
 
-
 (deftest foreign-markup-dropped-content
   (let [xml    (str "<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:w=\"urn:w\">"
                     "<title>T</title><entry><title>E</title>"
@@ -585,7 +551,6 @@
     (is (= [[:w/block {:xmlns/w "urn:w"} [:w/child {}]]]
            (:foreign-markup (first (:entries parsed)))))))
 
-
 (deftest foreign-markup-produce
   (let [feed-with #(hash-map :info           {:feed-type "atom_1.0"
                                               :title     "Feed"}
@@ -594,7 +559,7 @@
     (testing "nil and empty vector mean no foreign markup"
       (doseq [value [nil []]]
         (is (nil? (:foreign-markup
-                    (consume (produce {:feed (feed-with value)})))))))
+                   (consume (produce {:feed (feed-with value)})))))))
     (testing "attrs map is optional in Hiccup forms"
       (let [parsed (consume (produce {:feed (feed-with [[:plain "text"]
                                                         [:empty]])}))]
@@ -612,7 +577,6 @@
                                       :pretty-print false}))]
         (is (= form (:foreign-markup parsed)))))))
 
-
 (deftest foreign-markup-after-shrink
   (let [shrunk (shrink {:foreign-markup [[:plain {} "text"] [:empty {}]]})]
     (is (= {:foreign-markup [[:plain "text"] [:empty]]} shrunk))
@@ -622,7 +586,6 @@
                                            :foreign-markup (:foreign-markup shrunk)}}))]
       (is (= [[:plain {} "text"] [:empty {}]]
              (:foreign-markup parsed))))))
-
 
 (deftest foreign-markup-validation
   (let [feed-with #(hash-map :info           {:feed-type "atom_1.0"
@@ -652,7 +615,6 @@
        links
        "</feed>"))
 
-
 (deftest atom-self-link-normalization
   (let [self-url      "https://example.com/feed.atom"
         alternate-url "https://example.com/"
@@ -673,7 +635,6 @@
       (let [parsed (consume (atom-feed-with-links alt-link))]
         (is (= alternate-url (get-in parsed [:info :link])))))))
 
-
 (defn- atom-feed-with-namespaces [extra-namespaces]
   (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
        "<feed xmlns=\"http://www.w3.org/2005/Atom\""
@@ -684,7 +645,6 @@
        "<id>urn:feed</id>"
        "<updated>2020-01-01T00:00:00Z</updated>"
        "</feed>"))
-
 
 (deftest namespace-limit
   (testing "feed at the default namespace limit parses"
@@ -700,7 +660,6 @@
                           (consume {:from            (atom-feed-with-namespaces 100)
                                     :throw-exception true})))))
 
-
 (deftest xml-healer-dos-regression
   (let [xml        (str "<?xml version=\"1.0\"?>"
                         "<rss version=\"2.0\"><channel>"
@@ -715,7 +674,6 @@
     (is (< elapsed-ms 5000)
         (str "XML healing took " elapsed-ms " ms"))))
 
-
 (def ^:private doctype-feed-str
   (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
        "<!DOCTYPE feed>"
@@ -724,7 +682,6 @@
        "<id>urn:feed</id>"
        "<updated>2020-01-01T00:00:00Z</updated>"
        "</feed>"))
-
 
 (deftest allow-doctypes-isolation
   (doseq [_ (range 2)]
@@ -738,7 +695,6 @@
                                :throw-exception true})
                      [:info :title]))))))
 
-
 (deftest compact-timezone-offset
   (let [xml    (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
                     "<feed xmlns=\"http://www.w3.org/2005/Atom\">"
@@ -749,7 +705,6 @@
         parsed (consume xml)]
     (is (= #inst "2005-07-19T14:30:42.000-00:00"
            (-> parsed :entries first :updated-date)))))
-
 
 (deftest rfc822-english-dates-with-non-us-locale
   (let [rss-with-date #(str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -768,7 +723,6 @@
                            :locale java.util.Locale/ITALIAN})
                  :entries first :published-date))))))
 
-
 (deftest atom-03-base64-content-whitespace
   (let [xml    (str "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
                     "<feed version=\"0.3\" xmlns=\"http://purl.org/atom/ns#\">\n"
@@ -783,7 +737,6 @@
         parsed (consume xml)]
     (is (= "Example <b>Atom</b>"
            (-> parsed :entries first :contents first :value)))))
-
 
 (deftest consume-http-user-agent-default-and-override
   (let [seen (atom [])]
@@ -804,7 +757,6 @@
                          [:info :title]))))
         (is (= ["buran" "custom-test-agent"] @seen))))))
 
-
 (deftest validate-option-is-accepted-no-op
   (doseq [validate [false true]]
     (is (= "Feed title"
@@ -812,7 +764,6 @@
                              :validate        validate
                              :throw-exception true})
                    [:info :title])))))
-
 
 (deftest consume-throw-exception-carries-parse-error-category
   (let [e (try
@@ -823,7 +774,6 @@
     (is (instance? Throwable (.getCause e)))
     (is (.startsWith (.getMessage e) "Invalid XML:"))))
 
-
 (deftest produce-throw-exception-carries-generate-error-category
   (let [e (try
             (produce {:feed            {:info {}}
@@ -831,7 +781,6 @@
             (catch Throwable t t))]
     (is (= :buran/generate-error (:type (ex-data e))))
     (is (= "Feed type cannot be null" (.getMessage e)))))
-
 
 (deftest produce-invalid-hiccup-keeps-data-category
   (let [e (try
