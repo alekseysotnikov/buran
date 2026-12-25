@@ -108,6 +108,27 @@
     (is (str/includes? readme "297 MiB"))
     (is (str/includes? readme "default is retained"))))
 
+(deftest readme-documents-native-pgo-decision
+  (let [readme (slurp (io/file "README.md"))]
+    (is (str/includes? readme "### Native profile-guided optimization"))
+    (is (str/includes? readme "--pgo-instrument"))
+    (is (str/includes? readme "--pgo="))
+    (is (str/includes? readme "default.iprof"))
+    (is (str/includes? readme "42/42"))
+    (is (str/includes? readme "Oracle GraalVM"))
+    (is (str/includes? readme "not available in GraalVM Community Edition"))
+    (is (str/includes? readme "container-registry.oracle.com/graalvm/native-image:25.0.1"))))
+
+(deftest native-ci-uses-pgo-capable-oracle-graalvm
+  (let [circleci (slurp (io/file ".circleci/config.yml"))
+        release (slurp (io/file ".github/workflows/release.yml"))]
+    (is (str/includes? circleci "container-registry.oracle.com/graalvm/native-image:25.0.1"))
+    (is (not (str/includes? circleci "native-image-community")))
+    (is (str/includes? release "container-registry.oracle.com/graalvm/native-image:25.0.1"))
+    (is (str/includes? release "distribution: 'graalvm'"))
+    (is (not (str/includes? release "native-image-community")))
+    (is (not (str/includes? release "graalvm-community")))))
+
 (deftest third-party-attribution-present
   (let [notices (slurp (io/file "THIRD_PARTY_NOTICES.md"))]
     (is (str/includes? notices "ROME 2.2.0"))

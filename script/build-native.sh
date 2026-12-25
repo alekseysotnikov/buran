@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the standalone native CLI binary at target/native/buran.
-# Requires GraalVM 25.0.1 (native-image on PATH).
+# Requires Oracle GraalVM 25.0.1 (native-image with PGO support on PATH).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -17,6 +17,11 @@ NATIVE_IMAGE_VERSION="$(native-image --version 2>&1 | head -n 1)"
 if ! printf '%s\n' "$NATIVE_IMAGE_VERSION" | grep -Eq "(^|[^0-9.])${REQUIRED_GRAALVM//./\\.}([^0-9.]|$)"; then
   echo "error: GraalVM ${REQUIRED_GRAALVM} is required, found: ${NATIVE_IMAGE_VERSION}" >&2
   echo "Install GraalVM ${REQUIRED_GRAALVM} and put its bin directory first on PATH." >&2
+  exit 1
+fi
+
+if ! native-image --help 2>&1 | grep -- '--pgo-instrument' >/dev/null; then
+  echo "error: Oracle GraalVM with PGO support is required (--pgo-instrument/--pgo); PGO is not available in GraalVM Community Edition" >&2
   exit 1
 fi
 
@@ -46,8 +51,65 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   NATIVE_IMAGE_ARGS+=("-H:NativeLinkerOption=-mmacosx-version-min=14.0")
 fi
 
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/buran-native-pgo.XXXXXX")"
+cleanup() {
+  rm -rf "$WORK_DIR"
+}
+trap cleanup EXIT
+
+INSTRUMENTED_BIN="$WORK_DIR/buran-instrumented"
+echo "Building instrumented native image for PGO profiling"
 native-image \
   "${NATIVE_IMAGE_ARGS[@]}" \
+  --pgo-instrument \
+  -Dburan.version="$VERSION" \
+  -cp "$CP" \
+  buran.cli \
+  -o "$INSTRUMENTED_BIN"
+
+PGO_PROFILES=()
+profile_run() {
+  local run_dir="$WORK_DIR/profile-run-$(printf '%02d' $(( ${#PGO_PROFILES[@]} + 1 )))"
+  mkdir -p "$run_dir"
+  (cd "$run_dir" && "$INSTRUMENTED_BIN" "$@" >/dev/null)
+  local profile_file="$run_dir/default.iprof"
+  if [[ ! -s "$profile_file" ]]; then
+    echo "error: instrumented binary did not write $profile_file for: $*" >&2
+    exit 1
+  fi
+  PGO_PROFILES+=("$profile_file")
+}
+
+FIXTURE_DIR="$ROOT_DIR/test/buran/fixtures"
+EDN_DIR="$ROOT_DIR/bench/feeds/fixture-edn"
+
+profile_run --version
+profile_run --help
+for fixture in "$FIXTURE_DIR"/*.xml; do
+  profile_run consume "$fixture"
+  profile_run consume "$fixture" --full
+done
+for name in hn-rss nasa rdf-slashdot stackoverflow; do
+  fixture="$FIXTURE_DIR/$name.xml"
+  for type in rss_2.0 atom_1.0; do
+    profile_run convert "$fixture" --type "$type"
+    profile_run convert "$fixture" --type "$type" --compact
+  done
+done
+for edn in "$EDN_DIR"/*.edn; do
+  profile_run produce "$edn"
+done
+
+if [[ "${#PGO_PROFILES[@]}" -ne 42 ]]; then
+  echo "error: expected 42 PGO profile runs, got ${#PGO_PROFILES[@]}" >&2
+  exit 1
+fi
+
+PGO_LIST="$(IFS=,; echo "${PGO_PROFILES[*]}")"
+echo "Building profile-guided native image (${#PGO_PROFILES[@]} profiles)"
+native-image \
+  "${NATIVE_IMAGE_ARGS[@]}" \
+  --pgo="$PGO_LIST" \
   -Dburan.version="$VERSION" \
   -cp "$CP" \
   buran.cli \

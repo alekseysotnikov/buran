@@ -364,7 +364,7 @@ URL sources use Buran's `consume-http`, which opens the URL with `java.net.URLCo
 
 ### Building from source
 
-Native builds use Leiningen only (no extra build tooling). The build is pinned to **GraalVM 25.0.1**; `script/build-native.sh` refuses to run with any other GraalVM version.
+Native builds use Leiningen only (no extra build tooling). The build is pinned to **Oracle GraalVM 25.0.1**; `script/build-native.sh` refuses to run with any other GraalVM version and checks for PGO support (`--pgo-instrument`), which is not available in GraalVM Community Edition.
 
 ```bash
 script/build-native.sh          # outputs target/native/buran
@@ -372,11 +372,11 @@ script/native-smoke-test.sh     # diffs native vs JVM over the full corpus
 script/gen-native-metadata.sh   # regenerates reachability metadata
 ```
 
-- `script/build-native.sh` AOT-compiles `buran.cli` (`lein with-profile +native compile`) and runs `native-image` with `--no-fallback --initialize-at-build-time --enable-url-protocols=http,https -H:+AddAllCharsets -H:+ReportExceptionStackTraces -march=compatibility -Dburan.version=<version>`. The version in `buran --version` is read from `project.clj` and embedded at build time.
+- `script/build-native.sh` AOT-compiles `buran.cli` (`lein with-profile +native compile`) and runs `native-image` with `--no-fallback --initialize-at-build-time --enable-url-protocols=http,https -H:+AddAllCharsets -H:+ReportExceptionStackTraces -march=compatibility -Dburan.version=<version>`. It first builds an instrumented image (`--pgo-instrument`), profiles 42 CLI runs, and builds the final binary with `--pgo=<profiles>` (see [Native profile-guided optimization](#native-profile-guided-optimization)). The version in `buran --version` is read from `project.clj` and embedded at build time.
 - Reachability metadata for JDOM2 and Clojure reflection is committed at `resources/META-INF/native-image/buran/buran/reachability-metadata.json` and picked up automatically from the classpath. Regenerate it with `script/gen-native-metadata.sh` whenever code paths that touch reflection or resources change.
 - `script/native-smoke-test.sh` compares the native binary against the JVM CLI over all fixtures × all 10 feed types × every command, file/stdin/stdout, HTTP cases served by a local `com.sun.net.httpserver.HttpServer` (no external network), and error paths, including exit codes and streams.
-- CircleCI runs the native build and smoke test on `ghcr.io/graalvm/native-image-community:25.0.1` and stores the binary as an artifact.
-- [Release workflow](.github/workflows/release.yml) (`<version>` tags or `workflow_dispatch`) builds Linux/macOS amd64/arm64 archives, publishes the GitHub Release, and updates `Formula/buran.rb` on `master`. [Clojars workflow](.github/workflows/clojars.yml) deploys the jar using `CLOJARS_USERNAME` and `CLOJARS_TOKEN` secrets.
+- CircleCI runs the native build and smoke test on `container-registry.oracle.com/graalvm/native-image:25.0.1` and stores the binary as an artifact.
+- [Release workflow](.github/workflows/release.yml) (`<version>` tags or `workflow_dispatch`) builds Linux/macOS amd64/arm64 archives with Oracle GraalVM 25.0.1, publishes the GitHub Release, and updates `Formula/buran.rb` on `master`. [Clojars workflow](.github/workflows/clojars.yml) deploys the jar using `CLOJARS_USERNAME` and `CLOJARS_TOKEN` secrets.
 
 ### Native security note
 
@@ -387,6 +387,22 @@ GraalVM's native-image security report says **"Binary includes Java deserializat
 Buran keeps the GraalVM default maximum heap: 80% of physical RAM (`-R:MaximumHeapSizePercent=80`). `script/build-native.sh` does not set an explicit `-R:MaximumHeapSizePercent` or `-R:MaxHeapSize`; this heap value is an upper bound and does not preallocate memory.
 
 On a macOS arm64 host with 8 GiB RAM and GraalVM 25.0.1, `/usr/bin/time -l` measured these native peak RSS values across three runs: `--version` 10.2-10.8 MiB, `--help` 8.7-8.9 MiB, `consume nasa --full` 32.1-32.4 MiB, `consume stackoverflow --full` 26.4-26.9 MiB, synthetic 1 MB atom/rss `consume --full` 85.4-94.0 MiB, synthetic 10 MB atom/rss `consume --full` 225.6-257.0 MiB, `convert` atom-10mb to compact RSS 257.5-297.2 MiB, and `produce` nasa/stackoverflow compact 20.5-26.0 MiB. The largest observed peak (297 MiB) is far below the 6.4 GiB default cap (80% of 8 GiB). An explicit fixed cap would be host-dependent and a lower limit would risk OOM on large feeds, so the default is retained.
+
+### Native profile-guided optimization
+
+`script/build-native.sh` builds a PGO-optimized binary by default. It first builds an instrumented image with `--pgo-instrument`, runs 42/42 representative CLI profile runs over the committed fixture corpus (`--version`, `--help`, `consume` over all eight fixtures in default and `--full` modes, `convert` over four representative fixtures across RSS 2.0/Atom 1.0 and pretty/compact output, and `produce` over all eight fixture EDN inputs), and then builds `target/native/buran` with `--pgo=<comma-separated profile files>`.
+
+Each instrumented run writes `default.iprof` in its own temporary directory created with `mktemp -d`. The script collects those profiles for `--pgo=`, removes the temporary directory with a `trap` on exit, and never commits, stages, or ships profile files; rebuilding from the tracked fixtures regenerates them. The instrumented binary is temporary and is not shipped.
+
+On a macOS arm64 host with 8 GiB RAM and Oracle GraalVM 25.0.1, comparing non-PGO and PGO builds of the same source over 42 measured CLI scenarios gave:
+
+- Binary size: 50,544,792 bytes -> 39,350,840 bytes (-22.1%).
+- Wall-time median improvement: -10.5%, ranging from -1.6% to -35.5%; no scenario regressed. Category medians: consume -12.9%, convert -8.7%, produce -7.8%, startup -3.6%, synthetic 1 MB/10 MB consume -28.3%.
+- Peak resident memory was lower in every measured scenario, with reductions from 1.7% to 16.2%.
+- `script/native-smoke-test.sh`: 175/175 cases matched between JVM and native binaries.
+- Build cost: `script/build-native.sh` took 7m28s total with PGO (instrumented build 4m16s, optimized build 2m41s, plus the profile runs and setup) versus a 3m19s non-PGO `native-image` build, roughly doubling native build time.
+
+The throughput, startup, memory, and size improvements are consistent across every scenario measured, so PGO is adopted in `script/build-native.sh`. PGO (`--pgo-instrument`/`--pgo`) is available in Oracle GraalVM and is not available in GraalVM Community Edition, so `script/build-native.sh` checks `native-image --help` for `--pgo-instrument` and requires Oracle GraalVM 25.0.1. CI and release native jobs therefore use Oracle GraalVM 25.0.1: `container-registry.oracle.com/graalvm/native-image:25.0.1` in containers and `distribution: 'graalvm'` in `graalvm/setup-graalvm`. CI impact: each native job compiles twice (instrumented and optimized) and runs the 42 profile cases, roughly doubling clean native build time.
 
 ## Feed behavior notes
 

@@ -48,7 +48,7 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     container:
-      image: ghcr.io/graalvm/native-image-community:25.0.1
+      image: container-registry.oracle.com/graalvm/native-image:25.0.1
     env:
       LEIN_ROOT: "true"
     steps:
@@ -112,7 +112,7 @@ jobs:
       - uses: graalvm/setup-graalvm@v1
         with:
           java-version: '25.0.1'
-          distribution: 'graalvm-community'
+          distribution: 'graalvm'
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Leiningen
         run: |

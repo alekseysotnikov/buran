@@ -183,6 +183,19 @@
     (is (str/includes? metadata "target/native-build/classes"))
     (is (not (str/includes? metadata "mkdir -p target/classes")))))
 
+(deftest native-build-script-uses-profile-guided-optimization
+  (let [build-native (slurp (io/file "script/build-native.sh"))]
+    (is (str/includes? build-native "--pgo-instrument"))
+    (is (str/includes? build-native "--pgo="))
+    (is (str/includes? build-native "default.iprof"))
+    (is (str/includes? build-native "mktemp -d"))
+    (is (str/includes? build-native "trap"))
+    (is (str/includes? build-native "test/buran/fixtures"))
+    (is (str/includes? build-native "bench/feeds/fixture-edn"))
+    (is (str/includes? build-native "native-image --help 2>&1"))
+    (is (str/includes? build-native "Oracle GraalVM with PGO support"))
+    (is (not (str/includes? build-native "git add")))))
+
 (def ^:private reflection-warning-files
   ["src/buran/date.clj"
    "src/buran/xml.clj"
