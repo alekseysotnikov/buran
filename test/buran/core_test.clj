@@ -128,6 +128,49 @@
   (is (= #{false 1}
          (shrink #{false 1 nil "" #{}}))))
 
+(deftest shrink-preserves-collection-types-and-metadata
+  (testing "maps preserve concrete type and metadata"
+    (let [meta-map (with-meta {:a "" :b 1} {:source :test})
+          shrunk   (shrink meta-map)]
+      (is (= {:b 1} shrunk))
+      (is (instance? clojure.lang.PersistentArrayMap shrunk))
+      (is (= {:source :test} (meta shrunk))))
+    (let [hash-map (into {} (map (fn [i] [(keyword (str "k" i)) (if (even? i) nil i)])
+                                 (range 20)))
+          expected (into {} (map (fn [i] [(keyword (str "k" i)) i])
+                                 (filter odd? (range 20))))
+          shrunk   (shrink hash-map)]
+      (is (= expected shrunk))
+      (is (instance? clojure.lang.PersistentHashMap shrunk))))
+  (testing "sorted collections preserve order and type"
+    (let [shrunk (shrink (sorted-map "b" "" "a" 1 "c" nil))]
+      (is (= (sorted-map "a" 1) shrunk))
+      (is (= ["a"] (vec (keys shrunk))))
+      (is (instance? clojure.lang.PersistentTreeMap shrunk)))
+    (let [shrunk (shrink (sorted-set 3 1 2))]
+      (is (= #{1 2 3} shrunk))
+      (is (= [1 2 3] (vec shrunk)))
+      (is (instance? clojure.lang.PersistentTreeSet shrunk)))
+    (let [shrunk (shrink (sorted-set "b" "" "a"))]
+      (is (= #{"a" "b"} shrunk))
+      (is (= ["a" "b"] (vec shrunk)))))
+  (testing "vectors, sets, lists, and lazy seqs match existing behavior"
+    (let [v (with-meta [1 "" nil] {:m 1})
+          shrunk (shrink v)]
+      (is (= [1] shrunk))
+      (is (instance? clojure.lang.PersistentVector shrunk))
+      (is (= {:m 1} (meta shrunk))))
+    (let [s (with-meta #{1 "" nil} {:m 1})
+          shrunk (shrink s)]
+      (is (= #{1} shrunk))
+      (is (instance? clojure.lang.PersistentHashSet shrunk))
+      (is (= {:m 1} (meta shrunk))))
+    (let [shrunk (shrink (list 1 "" nil 2 false))]
+      (is (= '(false 2 1) shrunk))
+      (is (instance? clojure.lang.PersistentList shrunk)))
+    (let [shrunk (shrink (map identity [1 "" nil 2 false]))]
+      (is (= '(false 2 1) shrunk))
+      (is (instance? clojure.lang.PersistentList shrunk)))))
 
 (deftest combine-feeds-test
   (is (= {:info    {:feed-type "atom_1.0"

@@ -168,22 +168,66 @@
 (defn filter-entries [pred feed]
   (update-in feed [:entries] #(filter pred %)))
 
+(declare shrink)
+
+(defn- shrink-map!
+  [s k v]
+  (let [v' (shrink v)]
+    (if (some? v')
+      (assoc! s k v')
+      s)))
+
+(defn- shrink-map
+  [s k v]
+  (let [v' (shrink v)]
+    (if (some? v')
+      (assoc s k v')
+      s)))
+
+(defn- shrink-conj!
+  [s v]
+  (let [v' (shrink v)]
+    (if (some? v')
+      (conj! s v')
+      s)))
+
+(defn- shrink-conj
+  [s v]
+  (let [v' (shrink v)]
+    (if (some? v')
+      (conj s v')
+      s)))
+
 (defn shrink
   "Removes from `x` any nil, empty string, or empty collection values"
   [x]
   (cond
-    (map? x) (not-empty
-              (reduce-kv
-               (fn [s k v]
-                 (let [v' (shrink v)]
-                   (if (some? v')
-                     (assoc s k v')
-                     s)))
-               (empty x)
-               x))
+    (map? x)
+    (let [base   (empty x)
+          shrunk (cond
+                   (instance? clojure.lang.PersistentArrayMap base)
+                   (reduce-kv shrink-map base x)
 
-    (string? x) (not-empty x)
+                   (instance? clojure.lang.IEditableCollection base)
+                   (let [result (persistent! (reduce-kv shrink-map! (transient base) x))]
+                     (if-let [m (meta base)]
+                       (with-meta result m)
+                       result))
 
-    (or (sequential? x) (set? x)) (not-empty (into (empty x) (keep shrink x)))
+                   :else
+                   (reduce-kv shrink-map base x))]
+      (if (zero? (count shrunk)) nil shrunk))
+
+    (string? x) (if (.isEmpty ^String x) nil x)
+
+    (or (sequential? x) (set? x))
+    (let [base   (empty x)
+          shrunk (if (instance? clojure.lang.IEditableCollection base)
+                   (let [result (persistent! (reduce shrink-conj! (transient base) x))]
+                     (if-let [m (meta base)]
+                       (with-meta result m)
+                       result))
+                   (reduce shrink-conj base x))]
+      (if (zero? (count shrunk)) nil shrunk))
 
     :else x))
