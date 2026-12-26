@@ -81,7 +81,20 @@ profile_run() {
 }
 
 FIXTURE_DIR="$ROOT_DIR/test/buran/fixtures"
-EDN_DIR="$ROOT_DIR/bench/feeds/fixture-edn"
+EDN_DIR="$WORK_DIR/fixture-edn"
+mkdir -p "$EDN_DIR"
+BURAN_FIXTURE_DIR="$FIXTURE_DIR" BURAN_EDN_DIR="$EDN_DIR" java -cp "$CP" clojure.main -e '
+(require (quote [buran.core :as buran]) (quote [clojure.java.io :as io]))
+(let [fixture-dir (io/file (System/getenv "BURAN_FIXTURE_DIR"))
+      edn-dir (io/file (System/getenv "BURAN_EDN_DIR"))]
+  (doseq [fixture (sort-by #(.getName %) (.listFiles fixture-dir))]
+    (when (and (.isFile fixture) (.endsWith (.getName fixture) ".xml"))
+      (let [name (.getName fixture)
+            base (.substring name 0 (- (count name) 4))]
+        (spit (io/file edn-dir (str base ".edn"))
+              (str (pr-str (buran/consume {:from fixture})) "\n")
+              :encoding "UTF-8")))))
+'
 
 profile_run --version
 profile_run --help
