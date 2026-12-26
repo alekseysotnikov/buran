@@ -181,3 +181,7 @@
       (is (str/includes? source "ROME 2.2.0") file)
       (is (str/includes? source "Apache License, Version 2.0") file)
       (is (str/includes? source "THIRD_PARTY_NOTICES.md") file))))
+
+(deftest ci-cloverage-activates-test-profile
+  (let [circleci (slurp (io/file ".circleci/config.yml"))]
+    (is (str/includes? circleci "lein with-profile +test cloverage --codecov"))))
