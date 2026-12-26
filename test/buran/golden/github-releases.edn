@@ -1,0 +1,102 @@
+{:fixture "github-releases.xml",
+ :parsed
+ {:info
+  {:description nil,
+   :encoding nil,
+   :feed-type "atom_1.0",
+   :style-sheet nil,
+   :docs nil,
+   :copyright nil,
+   :published-date #inst "2020-02-22T16:41:11.000-00:00",
+   :icon nil,
+   :title "Release notes from buran",
+   :author nil,
+   :categories (),
+   :language nil,
+   :link "https://github.com/alekseysotnikov/buran/releases",
+   :contributors (),
+   :web-master nil,
+   :generator nil,
+   :image nil,
+   :managing-editor nil,
+   :uri "tag:github.com,2008:https://github.com/alekseysotnikov/buran/releases",
+   :authors (),
+   :links
+   ({:hreflang nil,
+     :title nil,
+     :href "https://github.com/alekseysotnikov/buran/releases",
+     :type "text/html",
+     :rel "alternate",
+     :length 0}
+    {:hreflang nil,
+     :title nil,
+     :href "https://github.com/alekseysotnikov/buran/releases.atom",
+     :type "application/atom+xml",
+     :rel "self",
+     :length 0})},
+  :entries
+  ({:description nil,
+    :updated-date #inst "2020-02-22T16:46:15.000-00:00",
+    :comments nil,
+    :foreign-markup
+    [[:media/thumbnail
+      {:height "30",
+       :width "30",
+       :url "https://avatars.githubusercontent.com/u/1889355?s=60&v=4",
+       :xmlns/media "http://search.yahoo.com/mrss/"}]],
+    :published-date nil,
+    :title "Bugfixing",
+    :author "alekseysotnikov",
+    :categories (),
+    :link "https://github.com/alekseysotnikov/buran/releases/tag/1.3.4",
+    :contributors (),
+    :uri "tag:github.com,2008:Repository/144896043/1.3.4",
+    :contents
+    ({:mode nil,
+      :type "html",
+      :value "<ul>\n<li>if <code>:throw-exception false</code> then do not throw an exception</li>\n</ul>"}),
+    :authors ({:name "alekseysotnikov", :email nil, :uri nil}),
+    :enclosures (),
+    :links
+    ({:hreflang nil,
+      :title nil,
+      :href "https://github.com/alekseysotnikov/buran/releases/tag/1.3.4",
+      :type "text/html",
+      :rel "alternate",
+      :length 0})}),
+  :foreign-markup nil},
+ :outputs
+ {["rss_0.91N" false] {:error-message "Invalid rss_0.91N feed, channel descriptionshort of 1 length"},
+  ["rss_0.9" false]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns=\"http://my.netscape.com/rdf/simple/0.9/\"><channel><title>Release notes from buran</title><link>https://github.com/alekseysotnikov/buran/releases</link><description /></channel><item><title>Bugfixing</title><link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link><media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" /></item></rdf:RDF>\r\n",
+  ["rss_2.0" false]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\"><channel><title>Release notes from buran</title><link>https://github.com/alekseysotnikov/buran/releases</link><description /><pubDate>Sat, 22 Feb 2020 16:41:11 GMT</pubDate><dc:date>2020-02-22T16:41:11Z</dc:date><item><title>Bugfixing</title><link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link><media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" /><content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded><guid isPermaLink=\"false\">tag:github.com,2008:Repository/144896043/1.3.4</guid><dc:creator>alekseysotnikov</dc:creator></item></channel></rss>\r\n",
+  ["rss_0.93" true]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" version=\"0.93\">\r\n  <channel>\r\n    <title>Release notes from buran</title>\r\n    <link>https://github.com/alekseysotnikov/buran/releases</link>\r\n    <description />\r\n    <pubDate>Sat, 22 Feb 2020 16:41:11 GMT</pubDate>\r\n    <item>\r\n      <title>Bugfixing</title>\r\n      <link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link>\r\n      <media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" />\r\n      <content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded>\r\n    </item>\r\n  </channel>\r\n</rss>\r\n",
+  ["atom_0.3" false] {:error-message "Invalid mode [null]"},
+  ["rss_0.94" false]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" version=\"0.94\"><channel><title>Release notes from buran</title><link>https://github.com/alekseysotnikov/buran/releases</link><description /><pubDate>Sat, 22 Feb 2020 16:41:11 GMT</pubDate><item><title>Bugfixing</title><link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link><media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" /><content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded></item></channel></rss>\r\n",
+  ["rss_1.0" false]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns=\"http://purl.org/rss/1.0/\" xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><channel rdf:about=\"tag:github.com,2008:https://github.com/alekseysotnikov/buran/releases\"><title>Release notes from buran</title><link>https://github.com/alekseysotnikov/buran/releases</link><description /><items><rdf:Seq><rdf:li rdf:resource=\"tag:github.com,2008:Repository/144896043/1.3.4\" /></rdf:Seq></items><dc:date>2020-02-22T16:41:11Z</dc:date></channel><item rdf:about=\"tag:github.com,2008:Repository/144896043/1.3.4\"><title>Bugfixing</title><link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link><media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" /><content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded><dc:creator>alekseysotnikov</dc:creator></item></rdf:RDF>\r\n",
+  ["rss_0.91N" true] {:error-message "Invalid rss_0.91N feed, channel descriptionshort of 1 length"},
+  ["atom_0.3" true] {:error-message "Invalid mode [null]"},
+  ["atom_1.0" true]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">\r\n  <title>Release notes from buran</title>\r\n  <link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/alekseysotnikov/buran/releases\" />\r\n  <link rel=\"self\" type=\"application/atom+xml\" href=\"https://github.com/alekseysotnikov/buran/releases.atom\" />\r\n  <subtitle />\r\n  <id>tag:github.com,2008:https://github.com/alekseysotnikov/buran/releases</id>\r\n  <updated>2020-02-22T16:41:11Z</updated>\r\n  <dc:date>2020-02-22T16:41:11Z</dc:date>\r\n  <entry>\r\n    <title>Bugfixing</title>\r\n    <link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/alekseysotnikov/buran/releases/tag/1.3.4\" />\r\n    <author>\r\n      <name>alekseysotnikov</name>\r\n    </author>\r\n    <id>tag:github.com,2008:Repository/144896043/1.3.4</id>\r\n    <updated>2020-02-22T16:46:15Z</updated>\r\n    <content type=\"html\">&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content>\r\n    <media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" />\r\n    <dc:creator>alekseysotnikov</dc:creator>\r\n  </entry>\r\n</feed>\r\n",
+  ["atom_1.0" false]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<feed xmlns=\"http://www.w3.org/2005/Atom\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><title>Release notes from buran</title><link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/alekseysotnikov/buran/releases\" /><link rel=\"self\" type=\"application/atom+xml\" href=\"https://github.com/alekseysotnikov/buran/releases.atom\" /><subtitle /><id>tag:github.com,2008:https://github.com/alekseysotnikov/buran/releases</id><updated>2020-02-22T16:41:11Z</updated><dc:date>2020-02-22T16:41:11Z</dc:date><entry><title>Bugfixing</title><link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/alekseysotnikov/buran/releases/tag/1.3.4\" /><author><name>alekseysotnikov</name></author><id>tag:github.com,2008:Repository/144896043/1.3.4</id><updated>2020-02-22T16:46:15Z</updated><content type=\"html\">&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content><media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" /><dc:creator>alekseysotnikov</dc:creator></entry></feed>\r\n",
+  ["rss_0.93" false]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" version=\"0.93\"><channel><title>Release notes from buran</title><link>https://github.com/alekseysotnikov/buran/releases</link><description /><pubDate>Sat, 22 Feb 2020 16:41:11 GMT</pubDate><item><title>Bugfixing</title><link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link><media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" /><content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded></item></channel></rss>\r\n",
+  ["rss_0.94" true]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" version=\"0.94\">\r\n  <channel>\r\n    <title>Release notes from buran</title>\r\n    <link>https://github.com/alekseysotnikov/buran/releases</link>\r\n    <description />\r\n    <pubDate>Sat, 22 Feb 2020 16:41:11 GMT</pubDate>\r\n    <item>\r\n      <title>Bugfixing</title>\r\n      <link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link>\r\n      <media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" />\r\n      <content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded>\r\n    </item>\r\n  </channel>\r\n</rss>\r\n",
+  ["rss_0.91U" true] {:error-message "Invalid rss_0.91U feed, channel descriptionshort of 1 length"},
+  ["rss_0.92" true]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" version=\"0.92\">\r\n  <channel>\r\n    <title>Release notes from buran</title>\r\n    <link>https://github.com/alekseysotnikov/buran/releases</link>\r\n    <description />\r\n    <pubDate>Sat, 22 Feb 2020 16:41:11 GMT</pubDate>\r\n    <item>\r\n      <title>Bugfixing</title>\r\n      <link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link>\r\n      <media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" />\r\n      <content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded>\r\n    </item>\r\n  </channel>\r\n</rss>\r\n",
+  ["rss_2.0" true]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\">\r\n  <channel>\r\n    <title>Release notes from buran</title>\r\n    <link>https://github.com/alekseysotnikov/buran/releases</link>\r\n    <description />\r\n    <pubDate>Sat, 22 Feb 2020 16:41:11 GMT</pubDate>\r\n    <dc:date>2020-02-22T16:41:11Z</dc:date>\r\n    <item>\r\n      <title>Bugfixing</title>\r\n      <link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link>\r\n      <media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" />\r\n      <content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded>\r\n      <guid isPermaLink=\"false\">tag:github.com,2008:Repository/144896043/1.3.4</guid>\r\n      <dc:creator>alekseysotnikov</dc:creator>\r\n    </item>\r\n  </channel>\r\n</rss>\r\n",
+  ["rss_1.0" true]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns=\"http://purl.org/rss/1.0/\" xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">\r\n  <channel rdf:about=\"tag:github.com,2008:https://github.com/alekseysotnikov/buran/releases\">\r\n    <title>Release notes from buran</title>\r\n    <link>https://github.com/alekseysotnikov/buran/releases</link>\r\n    <description />\r\n    <items>\r\n      <rdf:Seq>\r\n        <rdf:li rdf:resource=\"tag:github.com,2008:Repository/144896043/1.3.4\" />\r\n      </rdf:Seq>\r\n    </items>\r\n    <dc:date>2020-02-22T16:41:11Z</dc:date>\r\n  </channel>\r\n  <item rdf:about=\"tag:github.com,2008:Repository/144896043/1.3.4\">\r\n    <title>Bugfixing</title>\r\n    <link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link>\r\n    <media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" />\r\n    <content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded>\r\n    <dc:creator>alekseysotnikov</dc:creator>\r\n  </item>\r\n</rdf:RDF>\r\n",
+  ["rss_0.9" true]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns=\"http://my.netscape.com/rdf/simple/0.9/\">\r\n  <channel>\r\n    <title>Release notes from buran</title>\r\n    <link>https://github.com/alekseysotnikov/buran/releases</link>\r\n    <description />\r\n  </channel>\r\n  <item>\r\n    <title>Bugfixing</title>\r\n    <link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link>\r\n    <media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" />\r\n  </item>\r\n</rdf:RDF>\r\n",
+  ["rss_0.91U" false] {:error-message "Invalid rss_0.91U feed, channel descriptionshort of 1 length"},
+  ["rss_0.92" false]
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" version=\"0.92\"><channel><title>Release notes from buran</title><link>https://github.com/alekseysotnikov/buran/releases</link><description /><pubDate>Sat, 22 Feb 2020 16:41:11 GMT</pubDate><item><title>Bugfixing</title><link>https://github.com/alekseysotnikov/buran/releases/tag/1.3.4</link><media:thumbnail xmlns:media=\"http://search.yahoo.com/mrss/\" height=\"30\" width=\"30\" url=\"https://avatars.githubusercontent.com/u/1889355?s=60&amp;v=4\" /><content:encoded>&lt;ul&gt;\n&lt;li&gt;if &lt;code&gt;:throw-exception false&lt;/code&gt; then do not throw an exception&lt;/li&gt;\n&lt;/ul&gt;</content:encoded></item></channel></rss>\r\n"}}
