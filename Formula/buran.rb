@@ -1,30 +1,30 @@
 class Buran < Formula
   desc "RSS/Atom feed CLI (standalone native binary)"
   homepage "https://github.com/alekseysotnikov/buran"
-  version "0.2.2"
+  version "0.3.0"
   license "MIT"
 
   on_macos do
     on_intel do
-      url "https://github.com/alekseysotnikov/buran/releases/download/0.2.2/buran-0.2.2-macos-amd64.tar.gz"
-      sha256 "991cd0553529260a9fc0a43d2b172f30b4e999a046f9b142ec6a42c5636b7061"
+      url "https://github.com/alekseysotnikov/buran/releases/download/0.3.0/buran-0.3.0-macos-amd64.tar.gz"
+      sha256 "1299a33e8594ab2f81a63aeeebf7d73cef231f0e9c1d8761e9c80179c091c4bb"
     end
 
     on_arm do
-      url "https://github.com/alekseysotnikov/buran/releases/download/0.2.2/buran-0.2.2-macos-arm64.tar.gz"
-      sha256 "1f8f7802434a9e663da59efb843467ae0f6dfb6a6e1ed5a0b8b1e23bed5c51bf"
+      url "https://github.com/alekseysotnikov/buran/releases/download/0.3.0/buran-0.3.0-macos-arm64.tar.gz"
+      sha256 "e17c59be1c3aa4cb88b742ec6d2419e65608ffd6ae6c0a7822fe328f7a591759"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/alekseysotnikov/buran/releases/download/0.2.2/buran-0.2.2-linux-amd64.tar.gz"
-      sha256 "67dcc8f864e2fa8ab54cb6f5e603271f97ae4c52a83b717b0d1e541157e8bd52"
+      url "https://github.com/alekseysotnikov/buran/releases/download/0.3.0/buran-0.3.0-linux-amd64.tar.gz"
+      sha256 "8f4ff472190073935bf05f123af248d264ca90a89390b89ac77861563faa533a"
     end
 
     on_arm do
-      url "https://github.com/alekseysotnikov/buran/releases/download/0.2.2/buran-0.2.2-linux-arm64.tar.gz"
-      sha256 "18d3e60c0029f7bdf66de23ece246b60bd9a03050478c791e859f7cc5905a9e1"
+      url "https://github.com/alekseysotnikov/buran/releases/download/0.3.0/buran-0.3.0-linux-arm64.tar.gz"
+      sha256 "42192e22a27a7639af9564baf8543750d7efca84dca3b70b686add6dbdaed810"
     end
   end
 
